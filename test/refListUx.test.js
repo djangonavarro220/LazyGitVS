@@ -22,7 +22,7 @@ const renderedPreview = commitPatchPreviewHtml({ title: 'Commit abc1234', hash: 
 assert(renderedPreview.includes('Test Author · 2 hours ago'), 'Rich commit preview should retain the full relative date');
 assert(gitService.includes('%(upstream:track)'), 'Branches must parse ahead/behind from git metadata instead of showing raw branch stdout');
 assert(gitService.includes('--pretty=format:%h%x09%D%x09%s%x09%an%x09%ar'), 'Commits must fetch author/date fields for semantic UI rows');
-assert(gitService.includes("git(args, workspaceRoot(), { LC_ALL: 'C', LANG: 'C' })"), 'Commit relative ages must use a stable English locale before compacting');
+assert(gitService.includes("refreshGit(args, workspaceRoot(), { LC_ALL: 'C', LANG: 'C' })"), 'Commit relative ages must use a stable English locale before compacting');
 assert(panelRows.includes('export function branchRow(sel: boolean, branch: Branch, index: number): string'), 'Branches need a dedicated semantic renderer, not the generic raw row');
 assert(panelRows.includes("export function commitRow(sel: boolean, commit: Commit, index: number, klass = ''): string"), 'Commits need a dedicated semantic renderer with independent range/copied visual classes, not the generic raw row');
 assert(panelRows.includes('class="hash-pill"'), 'Commit hashes should render as VS Code-styled pills');

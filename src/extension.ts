@@ -20,7 +20,7 @@ import { appendIgnore, branchLogArgs, closeLazyGitVSPreviewTabsIfSingle, commitF
 import { deletedGhostDecorations, editorLineRange, excludeRangeLines, hunkChangedEditorRanges, rangeLineSet } from './hunkEditorDecorations';
 import { planAndPerformReflogAction, type ReflogDirection } from './undoRedo';
 import { panelBlockNavigationBindings } from './panelKeyboardRouter';
-import { gutterBadge } from './gutterBadge'; import { LatestWinsAsyncGate } from './previewRequestGate';
+import { gutterBadge } from './gutterBadge'; import { LatestWinsAsyncGate } from './previewRequestGate'; import { performanceSnapshot, recordInputMessage, recordPanelRender, recordRenderFanout } from './performanceMetrics';
 import { COMMIT_FILE_RANGE_MESSAGE, CommitFilesController, canInspectSingleCommit, commitFilesFocusMessageAllowed, commitFilesHostMessageAllowed, commitFilesRowIdentity, createCommitFilesHostContext, isCommitFilesOwnerRepositoryCurrent, readOnlyCommitFileHunkState } from './commitFilesController';
 import { EMPTY_COMMIT_RANGE, clampCommitRange, extendNonStickyCommitRange, findCommitIndexByHash, hasVisibleCopiedCommit, isCommitInRange, moveCommitSelection, pasteCopiedCommits as pasteCherryPickBuffer, resetCherryPickBuffer, toggleCopiedCommitRange, toggleStickyCommitRange, type CherryPickBuffer, type CommitRangeSelection } from './commitCherryPick'; import { dropSelectedCommits } from './commitDrop'; import { discardCommitFileChanges } from './commitFileDiscard'; import { FIXUP_MENU_ITEMS, FIXUP_MENU_TITLE, fixupSelectedCommits } from './commitFixup'; import { nativeCreateFixupCommitMenuItem } from './commitCreateFixupUi'; import { squashSelectedCommits } from './commitSquash';
 import { chooseApplyFixupCommitsAction, commitAutosquashMenuItem } from './commitAutosquash'; import { commitEditMenuItem } from './commitEdit'; import { commitMoveMenuItem } from './commitMove'; import { commitRewordMenuItem } from './commitReword';
@@ -169,7 +169,7 @@ class LazyGitVSController {
         if (!this.commitFilesController.active && requestedCapability) return;
         if (this.commitFilesController.active && panel === 'commits' && !(type === 'focusArea' ? commitFilesFocusRequestAllowed() : commitFilesRequestAllowed())) return;
         if (['checkoutCommitFile', 'discardCommitFile', 'copyCommitFileInfo'].includes(type) && !commitFilesRequestAllowed()) return;
-        if (type === 'dogfoodBoundary') recordDogfoodBoundary(String(message.event ?? 'unknown'), { panel, key: String(message.key ?? '') });
+        if (type === 'dogfoodBoundary') recordDogfoodBoundary(String(message.event ?? 'unknown'), { panel, key: String(message.key ?? '') }); recordInputMessage(type, panel);
         if (type === 'focusArea') { if (message.area === 'panel' && this.activeViewPanel() !== panel) { const previousViewPanel = this.activeViewPanel(); this.ownsModeStatus = true; this.webviewKeyboardOwner = true; this.activePanel = panel; this.setFocusArea('panel'); void vscode.commands.executeCommand('setContext', 'lazygitvs.keyboardMode', true); void this.updateActiveViewContext(); this.persistNavigationState(); if (previousViewPanel !== panel) this.render(previousViewPanel); } else this.setFocusArea(message.area === 'panel' ? 'panel' : 'none'); const transition = this.pendingPanelFocusTransition; if (message.area === 'panel' && transition?.to === panel) { recordDogfoodBoundary('panelFocus', { ...transition, activeView: this.activeViewPanel() }); this.pendingPanelFocusTransition = undefined; } }
         if (type === 'commandPalette') await this.openCommandPalette();
         if (type === 'move') await this.move(panel, message.delta);
@@ -446,7 +446,7 @@ class LazyGitVSController {
       },
       workspace: {
         root: workspaceRoot(),
-        activeRoot: getActiveWorkspaceRoot()
+        activeRoot: getActiveWorkspaceRoot(), performance: performanceSnapshot(), refreshCoordinator: this.refreshCoordinator.stats()
       }
     };
   }
@@ -1627,12 +1627,12 @@ class LazyGitVSController {
     await new Promise(resolve => setTimeout(resolve, 850));
     this.explosion = false; this.statusLine = '💥 Nuked working tree'; this.renderAll();
   }
-  private renderAll() { this.persistNavigationState(); this.statusTreeProvider?.refresh(); for (const panel of PANEL_ORDER) this.render(panel); }
-  private renderFocusedPanels(previousViewPanel: ViewPanel, activeViewPanel: ViewPanel) { this.persistNavigationState(); if (previousViewPanel === 'status' || activeViewPanel === 'status') this.statusTreeProvider?.refresh(); if (previousViewPanel !== activeViewPanel) this.render(previousViewPanel); this.render(activeViewPanel); }
-  private renderActivePanel(viewPanel: ViewPanel) { this.persistNavigationState(); if (viewPanel === 'status') this.statusTreeProvider?.refresh(); this.render(viewPanel); }
+  private recordRenderFanout(kind: 'all' | 'active' | 'focused', panels: number) { recordRenderFanout(kind, panels); } private renderAll() { this.recordRenderFanout('all', PANEL_ORDER.length); this.persistNavigationState(); this.statusTreeProvider?.refresh(); for (const panel of PANEL_ORDER) this.render(panel); }
+  private renderFocusedPanels(previousViewPanel: ViewPanel, activeViewPanel: ViewPanel) { this.recordRenderFanout?.('focused', previousViewPanel === activeViewPanel ? 1 : 2); this.persistNavigationState(); if (previousViewPanel === 'status' || activeViewPanel === 'status') this.statusTreeProvider?.refresh(); if (previousViewPanel !== activeViewPanel) this.render(previousViewPanel); this.render(activeViewPanel); }
+  private renderActivePanel(viewPanel: ViewPanel) { this.recordRenderFanout?.('active', 1); this.persistNavigationState(); if (viewPanel === 'status') this.statusTreeProvider?.refresh(); this.render(viewPanel); }
   private render(viewPanel: ViewPanel) {
     const view = this.views.get(viewPanel);
-    if (!view) return;
+    if (!view) return; recordPanelRender(viewPanel);
     const panel = this.panelForView(viewPanel);
     const title = this.title(panel);
     const isActiveView = this.activeViewPanel() === viewPanel;

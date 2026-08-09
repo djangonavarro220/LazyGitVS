@@ -48,6 +48,12 @@ function deferred() {
   assert.equal(renderedRepo, 'repo-b', 'awaiting explicit selection must guarantee the selected repository data is rendered');
   assert.equal(coordinator.isInFlight, false, 'the coordinator must become idle after draining the pending selection');
   assert.equal(coordinator.hasPending, false, 'the coordinator must not leave a redundant background refresh queued');
+  assert.deepEqual(coordinator.stats(), {
+    requests: 2,
+    runs: 2,
+    coalescedRequests: 1,
+    previewRequests: 1
+  }, 'refresh measurement must preserve the burst/coalescing baseline');
 
   console.log('refreshSelectionCoalescing tests passed');
 })().catch(error => {

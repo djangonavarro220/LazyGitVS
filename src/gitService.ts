@@ -3,6 +3,7 @@ import * as cp from 'child_process';
 import * as path from 'path';
 import { cloneGitConfig } from './lazygitConfig';
 import { detectGitOperationState, type GitOperationState } from './gitOperationState';
+import { recordDiscoveryCompleted, recordDiscoveryStarted, recordGitCall, type PerformanceGitOrigin } from './performanceMetrics';
 
 export type ChangedFile = { xy: string; path: string; staged: boolean; untracked: boolean };
 export type LazyGitGitRuntimeConfig = ReturnType<typeof cloneGitConfig>;
@@ -42,17 +43,25 @@ export function workspaceRoot(): string {
   return folder.uri.fsPath;
 }
 
-export function git(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}): Promise<string> {
+export function git(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}, origin: PerformanceGitOrigin = 'other'): Promise<string> {
   return new Promise((resolve, reject) => {
+    const started = process.hrtime.bigint();
     cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...envOverrides } }, (err, stdout, stderr) => {
+      recordGitCall(args[0] ?? '<empty>', origin, Number(process.hrtime.bigint() - started) / 1e6);
       if (err) reject(new Error((stderr || stdout || err.message).trim())); else resolve(stdout);
     });
   });
 }
 
+function refreshGit(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}) {
+  return git(args, cwd, envOverrides, 'refresh');
+}
+
 export function gitInput(args: string[], input: string, cwd = workspaceRoot()): Promise<string> {
   return new Promise((resolve, reject) => {
+    const started = process.hrtime.bigint();
     const child = cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+      recordGitCall(args[0] ?? '<empty>', 'other', Number(process.hrtime.bigint() - started) / 1e6);
       if (err) reject(new Error((stderr || stdout || err.message).trim())); else resolve(stdout);
     });
     child.stdin?.end(input);
@@ -61,7 +70,11 @@ export function gitInput(args: string[], input: string, cwd = workspaceRoot()): 
 
 function gitMaybe(args: string[], cwd: string): Promise<string> {
   return new Promise(resolve => {
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 }, (_err, stdout) => resolve(String(stdout ?? '')));
+    const started = process.hrtime.bigint();
+    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 }, (_err, stdout) => {
+      recordGitCall(args[0] ?? '<empty>', 'discovery', Number(process.hrtime.bigint() - started) / 1e6);
+      resolve(String(stdout ?? ''));
+    });
   });
 }
 
@@ -142,6 +155,7 @@ async function addWorkspaceScannedRepositories(roots: Map<string, string>): Prom
 }
 
 export async function discoverWorkspaceRepositories(): Promise<WorkspaceRepository[]> {
+  recordDiscoveryStarted();
   const folders = vscode.workspace.workspaceFolders ?? [];
   const roots = new Map<string, string>();
   const branchHints = new Map<string, string>();
@@ -167,13 +181,15 @@ export async function discoverWorkspaceRepositories(): Promise<WorkspaceReposito
     changeCount: await pendingChangeCountForRepo(repoPath),
     operation: detectGitOperationState(repoPath)
   })));
-  return repos.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+  const sortedRepos = repos.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+  recordDiscoveryCompleted(sortedRepos.length);
+  return sortedRepos;
 }
 
 export async function changedFiles(gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig()): Promise<ChangedFile[]> {
   const renameThreshold = Number(gitConfig.renameSimilarityThreshold);
   const renameArg = Number.isInteger(renameThreshold) && renameThreshold >= 0 && renameThreshold <= 100 ? `--find-renames=${renameThreshold}%` : '--find-renames=50%';
-  const out = await git(['status', '--untracked-files=all', '--porcelain', '-z', renameArg]);
+  const out = await refreshGit(['status', '--untracked-files=all', '--porcelain', '-z', renameArg]);
   const parts = out.split('\0').filter(Boolean);
   const files: ChangedFile[] = [];
   for (let i = 0; i < parts.length; i++) {
@@ -194,14 +210,14 @@ function parseAheadBehind(track: string): { ahead: number; behind: number } {
 }
 
 export async function branches(): Promise<Branch[]> {
-  const out = await git(['branch', '--all', '--format=%(HEAD)%09%(refname:short)%09%(upstream:short)%09%(upstream:track)']);
+  const out = await refreshGit(['branch', '--all', '--format=%(HEAD)%09%(refname:short)%09%(upstream:short)%09%(upstream:track)']);
   const items: Branch[] = out.split('\n').filter(Boolean).map(line => {
     const [head, raw, upstream = '', track = ''] = line.split('\t');
     const kind = raw.startsWith('remotes/') ? 'remote' : 'local';
     const name = kind === 'remote' ? raw.replace(/^remotes\//, '') : raw;
     return { name, label: name, current: head.trim() === '*', kind, upstream, ...parseAheadBehind(track) };
   });
-  const worktrees = await git(['worktree', 'list', '--porcelain']).catch(() => '');
+  const worktrees = await refreshGit(['worktree', 'list', '--porcelain']).catch(() => '');
   for (const line of worktrees.split('\n')) if (line.startsWith('branch ')) { const name = line.slice(7).replace(/^refs\/heads\//, ''); if (!items.some(b => b.kind === 'worktree' && b.name === name)) items.push({ name, label: name, current: false, kind: 'worktree', upstream: '', ahead: 0, behind: 0 }); }
   return items.sort((a, b) => {
     if (a.current !== b.current) return a.current ? -1 : 1;
@@ -211,7 +227,7 @@ export async function branches(): Promise<Branch[]> {
 }
 
 export async function tags(): Promise<Tag[]> {
-  const out = await git(['for-each-ref', '--sort=-creatordate', '--format=%(refname:short)%09%(creatordate:short)%09%(subject)', 'refs/tags']);
+  const out = await refreshGit(['for-each-ref', '--sort=-creatordate', '--format=%(refname:short)%09%(creatordate:short)%09%(subject)', 'refs/tags']);
   return out.split('\n').filter(Boolean).map(line => {
     const [name, date = '', ...subject] = line.split('\t');
     return { name, date, subject: subject.join('\t') };
@@ -219,7 +235,7 @@ export async function tags(): Promise<Tag[]> {
 }
 
 export async function remotes(): Promise<Remote[]> {
-  const out = await git(['remote', '-v']);
+  const out = await refreshGit(['remote', '-v']);
   const map = new Map<string, Remote>();
   for (const line of out.split('\n').filter(Boolean)) {
     const match = line.match(/^(\S+)\s+(\S+)\s+\((fetch|push)\)$/);
@@ -235,7 +251,7 @@ export async function remotes(): Promise<Remote[]> {
 export async function commits(ref?: string): Promise<Commit[]> {
   const args = ['log', '--decorate=short', '--max-count=80', '--pretty=format:%h%x09%D%x09%s%x09%an%x09%ar'];
   if (ref) args.push(ref, '--');
-  const out = await git(args, workspaceRoot(), { LC_ALL: 'C', LANG: 'C' });
+  const out = await refreshGit(args, workspaceRoot(), { LC_ALL: 'C', LANG: 'C' });
   return out.split('\n').filter(Boolean).map(line => {
     const [hash, refs, subject = '', author = '', relativeDate = ''] = line.split('\t');
     return { hash, refs, subject, author, relativeDate, graph: '' };
@@ -250,7 +266,7 @@ export function compactRefs(refs: string): string {
 }
 
 export async function stashes(): Promise<Stash[]> {
-  const out = await git(['stash', 'list', '--pretty=format:%gd%x09%s']);
+  const out = await refreshGit(['stash', 'list', '--pretty=format:%gd%x09%s']);
   return out.split('\n').filter(Boolean).map(line => { const [ref, ...msg] = line.split('\t'); return { ref, message: msg.join('\t') }; });
 }
 
