@@ -1,101 +1,5164 @@
 {
-  "schemaVersion": 1,
-  "upstream": {
-    "repository": "https://github.com/jesseduffield/lazygit",
-    "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
-    "tree": "d75186f512a0cb6e58914a6257be5db6293cc559",
-    "archive": "test/fixtures/lazygit-bea025f5b7abbefe306a252826f1ccb2482baa00.tar.gz",
-    "archiveSha256": "79f8949328b37c3cb380fc6ba5ad6e1315646f9de2bf0b8f53b03b5fca375cd2",
-    "provenance": "The committed portable archive is verified byte-for-byte, by embedded Git commit ID, and by reconstructed Git tree before evidence is read"
+  "schemaVersion": 2,
+  "schema": "lazygit-vs-parity-ledger/v2",
+  "status": "CENSUS_INCOMPLETE",
+  "reviewedAt": "2026-08-09",
+  "censusPath": "docs/lazygit-parity-census.json",
+  "summary": {
+    "bindingRows": 294,
+    "functionalContracts": 234,
+    "totalRows": 528,
+    "byVerdict": {
+      "MISSING": 331,
+      "PARTIAL": 194,
+      "EXACT": 2,
+      "VS_CODE_EXCEPTION": 1
+    },
+    "bindingByVerdict": {
+      "MISSING": 246,
+      "PARTIAL": 46,
+      "EXACT": 2
+    },
+    "contractByVerdict": {
+      "MISSING": 85,
+      "PARTIAL": 148,
+      "VS_CODE_EXCEPTION": 1
+    }
   },
-  "reviewedLgvs": {
-    "repository": "https://github.com/djangonavarro220/LazyGitVS",
-    "commit": "9c2bd12a4780a6b68edf137383aa9ceb2fd3a39d",
-    "tree": "ece8650ce5edcc05e4d154c9c3e4f8c7babe1bc1"
+  "sources": {
+    "upstreamPinned": {
+      "repository": "https://github.com/jesseduffield/lazygit",
+      "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+      "tree": "d75186f512a0cb6e58914a6257be5db6293cc559",
+      "archive": "test/fixtures/lazygit-bea025f5b7abbefe306a252826f1ccb2482baa00.tar.gz",
+      "archiveSha256": "79f8949328b37c3cb380fc6ba5ad6e1315646f9de2bf0b8f53b03b5fca375cd2",
+      "offlineReproducible": true,
+      "provenance": "Committed gzip archive is verified by SHA-256, embedded Git commit ID, and reconstructed tree."
+    },
+    "upstreamCurrent": {
+      "repository": "https://github.com/jesseduffield/lazygit",
+      "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+      "tree": "aa7049ef7d18135e0e71b34c3b89cd98254680b9",
+      "date": "2026-08-08",
+      "commitDate": "2026-08-08T17:59:43+02:00",
+      "offlineReproducible": false,
+      "provenance": "Current checkout SHA/date are drift metadata only; no current archive is committed."
+    },
+    "lgvs": {
+      "repository": "https://github.com/djangonavarro220/LazyGitVS",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "tree": "574dc7709075293469ec0ddf3bb96097eb597663",
+      "offlineReproducible": true,
+      "provenance": "Reviewed source is the immutable base commit recorded in the lane."
+    }
   },
-  "reviewedAt": "2026-07-11",
-  "rows": [
-    {
-      "id": "branches.enter",
-      "surface": "Local branches",
-      "key": "<enter>",
-      "upstreamBehavior": "View commits",
-      "lgvsBehavior": "Open the Commits panel scoped to the selected branch",
-      "parity": "exact",
-      "claim": "`docs/keybindings/Keybindings_en.md` extract and this audit's generated keybinding dump list Local branches `<enter>` as **View commits** (`Local branches` lines in this file), matching LGVS `Branches` Enter routing to `enterBranchCommits()` / the `4 Commits` panel scoped to the selected branch. `Space` remains the checkout action.",
-      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
-      "lgvsCommit": "6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8",
-      "reviewedAt": "2026-07-11",
-      "upstreamEvidence": [
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/pkg/gui/controllers/switch_to_sub_commits_controller.go#L45-L52", "path": "pkg/gui/controllers/switch_to_sub_commits_controller.go", "startLine": 45, "endLine": 52, "tokens": ["self.viewCommits", "opts.Config.Universal.GoInto", "self.c.Tr.ViewCommits"] },
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L200-L200", "path": "docs/keybindings/Keybindings_en.md", "startLine": 200, "endLine": 200, "tokens": ["View commits"] }
+  "provenance": {
+    "laneArtifacts": [
+      {
+        "artifact": "lane1-global-status.json",
+        "sha256": "62d58411bcfc753253f4966a6b724318c093b5621a6a3a5110bf319ab3a3ad1d",
+        "rawRows": 132
+      },
+      {
+        "artifact": "lane2-files-main.json",
+        "sha256": "d2b01bfdc5e779ea3197b4babb96fb281a0df7bd97e3f0b9f3335223a7ef00a8",
+        "rawRows": 42
+      },
+      {
+        "artifact": "lane3-branches-commits.json",
+        "sha256": "fea739f87d97b17b10327b85d5dc92074d4edb86982781c04bd296452e086c40",
+        "rawRows": 20
+      },
+      {
+        "artifact": "lane4-secondary-panels.json",
+        "sha256": "cdc7f0b2ea1d2d4cbd81b1541c4344fef1f27ddf34915a81b79af2071d815b80",
+        "rawRows": 14
+      },
+      {
+        "artifact": "lane5-config-crosscutting.json",
+        "sha256": "ff2048c9456feff35b901f00c1dbf0b5b32d251a5ba36883873bff9a675acdb8",
+        "rawRows": 29
+      }
+    ],
+    "auditInventory": {
+      "path": "docs/lazygit-parity-audit.md",
+      "sha256": "719e89f2c09d3c17bbeefed785870204794c2783e2007dbf614a75f163dad15b",
+      "rows": 294
+    },
+    "sourceTrees": {
+      "upstreamPinned": "d75186f512a0cb6e58914a6257be5db6293cc559",
+      "upstreamCurrent": "aa7049ef7d18135e0e71b34c3b89cd98254680b9",
+      "lgvs": "574dc7709075293469ec0ddf3bb96097eb597663"
+    },
+    "reconciliationInventory": {
+      "path": "docs/lazygit-parity-reconciliation.json",
+      "schema": "lazygit-vs-parity-reconciliation/v1"
+    }
+  },
+  "coverage": {
+    "bindings": {
+      "discovered": 294,
+      "classified": 294,
+      "reconciled": 294,
+      "expected": 294,
+      "byVerdict": {
+        "MISSING": 246,
+        "PARTIAL": 46,
+        "EXACT": 2
+      }
+    },
+    "functionalContracts": {
+      "rawLaneRows": 237,
+      "duplicateRawIds": 3,
+      "uniqueNormalized": 234,
+      "classified": 234,
+      "reconciled": 234,
+      "byVerdict": {
+        "MISSING": 85,
+        "PARTIAL": 148,
+        "VS_CODE_EXCEPTION": 1
+      }
+    },
+    "knownSets": {
+      "dynamicMenus": 32,
+      "operationStateVariants": 35,
+      "behaviorChangingConfig": 34,
+      "represented": true
+    },
+    "sourceReconciliation": {
+      "auditBindingRows": 294,
+      "laneRawContractRows": 237,
+      "normalizedContractRows": 234,
+      "duplicateStableIdsResolved": 3,
+      "allStableIdsUnique": true
+    },
+    "knownSetMembers": {
+      "dynamicMenus": [
+        "commits.bisect",
+        "dynamic-patch-options",
+        "files.copy-menu",
+        "files.reset-upstream",
+        "files.reset-worktree",
+        "files.stash",
+        "global.confirmMenu",
+        "global.createPatchOptionsMenu",
+        "global.diffingMenu",
+        "global.extrasMenu",
+        "global.filteringMenu",
+        "global.optionMenu",
+        "menu.command-log-focus",
+        "menu.command-log-toggle",
+        "menu.diffing",
+        "menu.extras",
+        "menu.filtering",
+        "menu.options",
+        "menu.patch",
+        "menu.recent",
+        "patch-builder-custom",
+        "patch.apply-stale-error",
+        "patch.parse",
+        "patch.rename-newfile-binary",
+        "patch.transform-range-reverse",
+        "recovery.bisect",
+        "recovery.bisect-reset",
+        "recovery.cherry-reset",
+        "remotes-enter-target",
+        "stash-actions-files",
+        "stash-create",
+        "tags-enter-target"
       ],
-      "lgvsEvidence": [
-        { "url": "https://github.com/djangonavarro220/LazyGitVS/blob/6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8/src/extension.ts#L1670-L1681", "commit": "6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8", "path": "src/extension.ts", "startLine": 1670, "endLine": 1681, "tokens": ["enterBranchCommits", "commits(b.name)", "focusPanel('commits')"] }
+      "operationStateVariants": [
+        "conflicts.edit-file",
+        "conflicts.files-menu",
+        "conflicts.follow-up",
+        "conflicts.keep-both",
+        "conflicts.mark-resolved",
+        "conflicts.next-conflict",
+        "conflicts.next-hunk",
+        "conflicts.open-file",
+        "conflicts.ours",
+        "conflicts.pick-both",
+        "conflicts.pick-hunk",
+        "conflicts.prev-conflict",
+        "conflicts.prev-hunk",
+        "conflicts.theirs",
+        "conflicts.undo",
+        "files.conflict-menu",
+        "global.createRebaseOptionsMenu",
+        "menu.operation",
+        "operation.cherry-pick.abort",
+        "operation.cherry-pick.continue",
+        "operation.cherry-pick.skip",
+        "operation.merge.abort",
+        "operation.merge.continue",
+        "operation.rebase.abort",
+        "operation.rebase.continue",
+        "operation.rebase.skip",
+        "operation.revert.abort",
+        "operation.revert.continue",
+        "operation.revert.skip",
+        "rebase.todo-engine",
+        "recovery.branch-rebase",
+        "recovery.interactive-rebase",
+        "recovery.rebase-pick",
+        "status.operation-state",
+        "variant-conflict"
+      ],
+      "behaviorChangingConfig": [
+        "L5-01",
+        "L5-02",
+        "L5-03",
+        "L5-04",
+        "L5-05",
+        "L5-06",
+        "L5-07",
+        "L5-08",
+        "L5-09",
+        "L5-10",
+        "L5-11",
+        "L5-12",
+        "L5-13",
+        "L5-14",
+        "L5-15",
+        "L5-16",
+        "L5-17",
+        "L5-18",
+        "L5-19",
+        "L5-20",
+        "L5-21",
+        "L5-22",
+        "L5-23",
+        "L5-24",
+        "L5-25",
+        "L5-26",
+        "L5-27",
+        "L5-28",
+        "L5-29",
+        "config-and-layout",
+        "config-defaults",
+        "config.defaults-bindings",
+        "global.editConfig",
+        "status.edit-config"
       ]
     },
+    "evidenceClosure": {
+      "status": "OPEN",
+      "deficientRows": 331,
+      "listedMissingSet": 331,
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    }
+  },
+  "missingSet": [
     {
-      "id": "commits.C",
-      "surface": "Commits",
-      "key": "C",
-      "upstreamBehavior": "Copy (cherry-pick)",
-      "lgvsBehavior": "Store only the current commit hash for a later V paste/cherry-pick; selected ranges and copy-selection cancellation/reset are not implemented",
-      "parity": "gap",
-      "claim": "Commit `C` is **Copy (cherry-pick)** and invokes upstream's copy-range path. LGVS preserves delayed `V` paste but stores only the current hash; selected ranges and cancellation/reset semantics remain an explicit gap in the canonical ledger.",
-      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
-      "lgvsCommit": "6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8",
-      "reviewedAt": "2026-07-11",
-      "upstreamEvidence": [
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/pkg/gui/controllers/basic_commits_controller.go#L108-L123", "path": "pkg/gui/controllers/basic_commits_controller.go", "startLine": 108, "endLine": 123, "tokens": ["copyRange", "ResetCherryPick", "CherryPickCopy"] },
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/pkg/config/user_config.go#L1139-L1144", "path": "pkg/config/user_config.go", "startLine": 1139, "endLine": 1144, "tokens": ["CherryPickCopy", "PasteCommits", "ResetCherryPick"] },
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L87-L87", "path": "docs/keybindings/Keybindings_en.md", "startLine": 87, "endLine": 87, "tokens": ["Reset copied"] },
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L102-L102", "path": "docs/keybindings/Keybindings_en.md", "startLine": 102, "endLine": 102, "tokens": ["Paste (cherry-pick)"] },
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L117-L117", "path": "docs/keybindings/Keybindings_en.md", "startLine": 117, "endLine": 117, "tokens": ["Copy (cherry-pick)", "cancel the selection"] }
-      ],
-      "lgvsEvidence": [
-        { "url": "https://github.com/djangonavarro220/LazyGitVS/blob/6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8/src/extension.ts#L1281-L1282", "commit": "6b8a981c5d5dd4d081bad1405ccfba64a26b8eb8", "path": "src/extension.ts", "startLine": 1281, "endLine": 1282, "tokens": ["cherryPickCommitHashes = [c.hash]", "Paste copied commits", "git(['cherry-pick'"] }
-      ]
+      "rowId": "L5-01",
+      "reason": "semantic-absence-evidence-not-yet-closed"
     },
     {
-      "id": "commits.enter",
-      "surface": "Commits",
-      "key": "<enter>",
-      "upstreamBehavior": "View files",
-      "lgvsBehavior": "Drill into files changed by the selected commit",
-      "parity": "exact",
-      "claim": "Commits `<enter>` is listed as **View files**, matching LGVS `enterCommit()` drilling from the commit list into commit files and previewing the first file diff.",
-      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
-      "lgvsCommit": "c7604c36e6777b1f157266f7509543ad9461b062",
-      "reviewedAt": "2026-07-11",
-      "upstreamEvidence": [
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L121-L121", "path": "docs/keybindings/Keybindings_en.md", "startLine": 121, "endLine": 121, "tokens": ["View files"] }
-      ],
-      "lgvsEvidence": [
-        { "url": "https://github.com/djangonavarro220/LazyGitVS/blob/c7604c36e6777b1f157266f7509543ad9461b062/src/extension.ts#L1483-L1494", "commit": "c7604c36e6777b1f157266f7509543ad9461b062", "path": "src/extension.ts", "startLine": 1483, "endLine": 1494, "tokens": ["enterCommit", "commitFiles(c.hash)", "openCurrent('commits'"] }
-      ]
+      "rowId": "L5-02",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-04",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-07",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-08",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-11",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-13",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-16",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-17",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-18",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-19",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-20",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-21",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-22",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-23",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-24",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-28",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "L5-29",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.a.toggle-all-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.c-o.copy-path-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.c.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.d.discard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.e.edit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.empty.collapse-all-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.empty.expand-all-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.empty.toggle-file-tree-view",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.o.open-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.space.toggle-file-included-in-patch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commit-files.y.copy-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.a.amend",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.a.amend-commit-attribute",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.b.mark-as-base-commit-for-rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.b.view-bisect-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-j.move-commit-down-one",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-k.move-commit-up-one",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-l.view-log-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-r.reset-copied-cherry-picked-commits-selection",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.c.set-fixup-message",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.d.drop",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.e.edit-start-interactive-rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.empty.select-commits-of-current-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.f.create-fixup-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.f.fixup",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.g.open-pull-request-in-browser",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.i.start-interactive-rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.n.create-new-branch-off-of-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.n.move-commits-to-new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.p.pick",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.r.reword",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.r.reword-with-editor",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.s.apply-fixup-commits",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.s.squash",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.t.revert",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.t.tag-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.v.paste-cherry-pick",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.commits.y.copy-commit-attribute-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.confirmation-panel.c-o.copy-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.a.amend-last-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.a.stage-all",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c-b.filter-files-by-status",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c-f.find-base-commit-for-fixup",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c-o.copy-path-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c.commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.c.commit-changes-using-git-editor",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.d.discard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.d.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.e.edit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.empty.collapse-all-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.empty.expand-all-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.empty.toggle-file-tree-view",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.enter.stage-lines-collapse-directory",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.f.fetch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.g.view-upstream-reset-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.i.ignore-or-exclude-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.m.view-merge-conflict-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.o.open-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.r.refresh-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.s.stash",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.s.view-stash-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.space.stage",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.w.commit-changes-without-pre-commit-hook",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.files.y.copy-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.backslashpipe.cycle-pagers",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-e.view-diffing-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-p.view-custom-patch-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-r.switch-to-a-recent-repo",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-s.view-filter-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-w.toggle-whitespace",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.c-z.suspend-the-application",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.decrease-diff-context-size",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.decrease-rename-similarity-threshold",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.execute-shell-command",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.increase-diff-context-size",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.increase-rename-similarity-threshold",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.next-screen-mode-normal-half-fullscreen",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.prev-screen-mode",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.empty.view-command-log-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.esc.cancel",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.m.view-merge-rebase-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.p.pull",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.p.push",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.pgdown-fn-down-shift-j.scroll-down-main-window",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.pgup-fn-up-shift-k.scroll-up-main-window",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.r.refresh",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.global-keybindings.w.view-diffing-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.list-panel-navigation.empty.next-tab",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.list-panel-navigation.empty.previous-tab",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.list-panel-navigation.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.list-panel-navigation.h.scroll-left",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.list-panel-navigation.l.scroll-right",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.c-o.copy-branch-name-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.c-y.copy-pull-request-url-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.c.checkout-by-name",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.d.delete",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.empty.checkout-previous-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.f.fast-forward",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.f.force-checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.g.open-pull-request-in-browser",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.i.show-git-flow-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.m.merge",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.n.move-commits-to-new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.n.new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.o.create-pull-request",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.o.view-create-pull-request-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.r.rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.r.rename-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.s.sort-order",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.t.new-tag",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.u.view-upstream-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.local-branches.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.b.pick-all-hunks",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.down.next-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.e.edit-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.left.previous-conflict",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.m.view-merge-conflict-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.o.open-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.right.next-conflict",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.space.pick-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.up.previous-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-merging.z.undo",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-normal.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-normal.mouse-wheel-down-fn-up.scroll-down",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-normal.mouse-wheel-up-fn-down.scroll-up",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.a.toggle-hunk-selection",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.c-o.copy-selected-text-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.d.remove-lines-from-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.e.edit-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.esc.exit-custom-patch-builder",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.left.go-to-previous-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.o.open-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.right.go-to-next-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.space.toggle-lines-in-patch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-patch-building.v.toggle-range-select",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.a.toggle-hunk-selection",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.c-f.find-base-commit-for-fixup",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.c-o.copy-selected-text-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.c.commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.c.commit-changes-using-git-editor",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.d.discard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.e.edit-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.e.edit-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.left.go-to-previous-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.o.open-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.right.go-to-next-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.space.stage",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.v.toggle-range-select",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.main-panel-staging.w.commit-changes-without-pre-commit-hook",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.0.focus-main-view",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.c-r.reset-copied-cherry-picked-commits-selection",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.c.copy-cherry-pick",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.empty.filter-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.empty.select-commits-of-current-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.enter.view-commits",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.n.create-new-branch-off-of-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.n.move-commits-to-new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.o.open-commit-in-browser",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.reflog.y.copy-commit-attribute-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.c-o.copy-branch-name-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.d.delete",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.enter.view-commits",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.m.merge",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.n.new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.r.rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.s.sort-order",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.u.set-as-upstream",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remote-branches.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.d.remove",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.e.edit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.enter.view-branches",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.f.add-fork-remote",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.f.fetch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.remotes.n.new-remote",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.secondary.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.d.drop",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.enter.view-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.g.pop",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.n.new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.r.rename-stash",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.space.apply",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.stash.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.a.show-cycle-all-branch-logs",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.a.show-cycle-all-branch-logs-reverse",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.e.edit-config-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.enter.switch-to-a-recent-repo",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.o.open-config-file",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.status.u.check-for-update",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.c-r.reset-copied-cherry-picked-commits-selection",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.c.copy-cherry-pick",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.empty.search-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.empty.select-commits-of-current-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.enter.view-files",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.n.create-new-branch-off-of-commit",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.n.move-commits-to-new-branch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.o.open-commit-in-browser",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.sub-commits.y.copy-commit-attribute-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.b.view-bulk-submodule-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.c-o.copy-submodule-name-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.d.remove",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.e.update-submodule-url",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.empty.filter-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.enter.enter",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.i.initialize",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.n.new-submodule",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.submodules.u.update",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.c-o.copy-tag-to-clipboard",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.c-t.open-external-diff-tool-git-difftool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.d.delete",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.enter.view-commits",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.g.reset",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.n.new-tag",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.p.push-tag",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.space.checkout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.tags.w.view-worktree-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.worktrees.d.remove",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.worktrees.empty.filter-the-current-view-by-text",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.worktrees.n.new-worktree",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.worktrees.o.open-in-editor",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "binding.worktrees.space.switch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "branches.upstream-divergence",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "config-and-layout",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "config-defaults",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "config.defaults-bindings",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "conflicts.files-menu",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "conflicts.follow-up",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "conflicts.pick-hunk",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "conflicts.undo",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "dynamic-patch-options",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.commit-flows",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.copy-menu",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.fetch-refresh",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.reset-worktree",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.stage-all",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.stage-selected",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.stash",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "files.status-filter",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.backspaceWord",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.confirmInEditor",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.confirmInEditorAlt",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.confirmSuggestion",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.createPatchOptionsMenu",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.cyclePagers",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.cyclePagersReverse",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.editConfig",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.executeShellCommand",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.extrasMenu",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.filteringMenu",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.forwardDeleteWord",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.moveWordLeft",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.moveWordRight",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.newWorktree",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.nextMatch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.nextScreenMode",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.nextTab",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.openDiffTool",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.openRecentRepos",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.prevMatch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.prevScreenMode",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.prevTab",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.quitAlt1",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.quitWithoutChangingDirectory",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.scrollLeft",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.scrollRight",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.submitEditorText",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "global.suspendApp",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "main.normal-navigation",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "main.staging-hunk-line-toggle",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.command-log-focus",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.command-log-toggle",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.diffing",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.extras",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.filtering",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.operation",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.patch",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "menu.recent",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "recovery.interactive-rebase",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "recovery.mark-base",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "recovery.rebase-pick",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "reflog",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "remote-branches",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "remotes-enter-target",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "shared-ctrl-f",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "shared-ctrl-o",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "submodules",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "tags-enter-target",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    },
+    {
+      "rowId": "worktrees",
+      "reason": "semantic-absence-evidence-not-yet-closed"
+    }
+  ],
+  "externalClaims": {
+    "canonicalSurface": "docs/lazygit-parity-census.json",
+    "markersOptional": true,
+    "markerIds": [
+      "branches.enter",
+      "commits.enter",
+      "commit-files.enter",
+      "commits.C"
+    ],
+    "records": [
+      {
+        "id": "branches.enter",
+        "rowId": "branches.enter",
+        "verdict": "EXACT",
+        "reviewedAt": "2026-08-09",
+        "claim": "Local branches `<enter>` is **View commits**; LGVS `Branches` Enter routes to the Commits panel scoped to the selected branch, while `Space` remains checkout."
+      },
+      {
+        "id": "commits.enter",
+        "rowId": "commits.enter",
+        "verdict": "EXACT",
+        "reviewedAt": "2026-08-09",
+        "claim": "Commits `<enter>` is **View files**, matching LGVS commit drilldown into the selected commit's changed files and preview."
+      },
+      {
+        "id": "commit-files.enter",
+        "rowId": "commit-files.enter",
+        "verdict": "PARTIAL",
+        "reviewedAt": "2026-08-09",
+        "claim": "Commit files `<enter>` is **Enter file / Toggle directory collapsed**; LGVS toggles directories and opens a read-only VS Code HUNK/LINE view, but LazyGit custom-patch inclusion and line/whole-file patch mutation semantics remain unimplemented."
+      },
+      {
+        "id": "commits.C",
+        "rowId": "commits.C",
+        "verdict": "PARTIAL",
+        "reviewedAt": "2026-08-09",
+        "claim": "Commits `C` is **Copy (cherry-pick)**; LGVS has a bounded C/V/reset slice for clean non-merge commits, while full upstream range, auto-stash, merge, and cross-panel semantics remain open."
+      }
+    ]
+  },
+  "bindingIndex": [
+    {
+      "id": "binding.global-keybindings.c-r.switch-to-a-recent-repo",
+      "context": "Global keybindings",
+      "key": "<c-r>",
+      "action": "Switch to a recent repo",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.pgup-fn-up-shift-k.scroll-up-main-window",
+      "context": "Global keybindings",
+      "key": "<pgup> (fn+up/shift+k)",
+      "action": "Scroll up main window",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.pgdown-fn-down-shift-j.scroll-down-main-window",
+      "context": "Global keybindings",
+      "key": "<pgdown> (fn+down/shift+j)",
+      "action": "Scroll down main window",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.view-command-log-options",
+      "context": "Global keybindings",
+      "key": "@",
+      "action": "View command log options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.p.push",
+      "context": "Global keybindings",
+      "key": "P",
+      "action": "Push",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.p.pull",
+      "context": "Global keybindings",
+      "key": "p",
+      "action": "Pull",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.increase-rename-similarity-threshold",
+      "context": "Global keybindings",
+      "key": ")",
+      "action": "Increase rename similarity threshold",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.decrease-rename-similarity-threshold",
+      "context": "Global keybindings",
+      "key": "(",
+      "action": "Decrease rename similarity threshold",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.increase-diff-context-size",
+      "context": "Global keybindings",
+      "key": "}",
+      "action": "Increase diff context size",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.decrease-diff-context-size",
+      "context": "Global keybindings",
+      "key": "{",
+      "action": "Decrease diff context size",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.execute-shell-command",
+      "context": "Global keybindings",
+      "key": ":",
+      "action": "Execute shell command",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.c-p.view-custom-patch-options",
+      "context": "Global keybindings",
+      "key": "<c-p>",
+      "action": "View custom patch options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.m.view-merge-rebase-options",
+      "context": "Global keybindings",
+      "key": "m",
+      "action": "View merge/rebase options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.r.refresh",
+      "context": "Global keybindings",
+      "key": "R",
+      "action": "Refresh",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.next-screen-mode-normal-half-fullscreen",
+      "context": "Global keybindings",
+      "key": "+",
+      "action": "Next screen mode (normal/half/fullscreen)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.prev-screen-mode",
+      "context": "Global keybindings",
+      "key": "_",
+      "action": "Prev screen mode",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.backslashpipe.cycle-pagers",
+      "context": "Global keybindings",
+      "key": "\\|",
+      "action": "Cycle pagers",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.esc.cancel",
+      "context": "Global keybindings",
+      "key": "<esc>",
+      "action": "Cancel",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.empty.open-keybindings-menu",
+      "context": "Global keybindings",
+      "key": "?",
+      "action": "Open keybindings menu",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.global-keybindings.c-s.view-filter-options",
+      "context": "Global keybindings",
+      "key": "<c-s>",
+      "action": "View filter options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.w.view-diffing-options",
+      "context": "Global keybindings",
+      "key": "W",
+      "action": "View diffing options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.c-e.view-diffing-options",
+      "context": "Global keybindings",
+      "key": "<c-e>",
+      "action": "View diffing options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.q.quit",
+      "context": "Global keybindings",
+      "key": "q",
+      "action": "Quit",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.global-keybindings.c-z.suspend-the-application",
+      "context": "Global keybindings",
+      "key": "<c-z>",
+      "action": "Suspend the application",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.c-w.toggle-whitespace",
+      "context": "Global keybindings",
+      "key": "<c-w>",
+      "action": "Toggle whitespace",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.global-keybindings.z.undo",
+      "context": "Global keybindings",
+      "key": "z",
+      "action": "Undo",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.global-keybindings.z.redo",
+      "context": "Global keybindings",
+      "key": "Z",
+      "action": "Redo",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.previous-page",
+      "context": "List panel navigation",
+      "key": ",",
+      "action": "Previous page",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.next-page",
+      "context": "List panel navigation",
+      "key": ".",
+      "action": "Next page",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.home.scroll-to-top",
+      "context": "List panel navigation",
+      "key": "< (<home>)",
+      "action": "Scroll to top",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.end.scroll-to-bottom",
+      "context": "List panel navigation",
+      "key": "> (<end>)",
+      "action": "Scroll to bottom",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.v.toggle-range-select",
+      "context": "List panel navigation",
+      "key": "v",
+      "action": "Toggle range select",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.s-down.range-select-down",
+      "context": "List panel navigation",
+      "key": "<s-down>",
+      "action": "Range select down",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.s-up.range-select-up",
+      "context": "List panel navigation",
+      "key": "<s-up>",
+      "action": "Range select up",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.search-the-current-view-by-text",
+      "context": "List panel navigation",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.list-panel-navigation.h.scroll-left",
+      "context": "List panel navigation",
+      "key": "H",
+      "action": "Scroll left",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.list-panel-navigation.l.scroll-right",
+      "context": "List panel navigation",
+      "key": "L",
+      "action": "Scroll right",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.next-tab",
+      "context": "List panel navigation",
+      "key": "]",
+      "action": "Next tab",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.previous-tab",
+      "context": "List panel navigation",
+      "key": "[",
+      "action": "Previous tab",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.c-o.copy-path-to-clipboard",
+      "context": "Commit files",
+      "key": "<c-o>",
+      "action": "Copy path to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.y.copy-to-clipboard",
+      "context": "Commit files",
+      "key": "y",
+      "action": "Copy to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.c.checkout",
+      "context": "Commit files",
+      "key": "c",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.d.discard",
+      "context": "Commit files",
+      "key": "d",
+      "action": "Discard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.o.open-file",
+      "context": "Commit files",
+      "key": "o",
+      "action": "Open file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.e.edit",
+      "context": "Commit files",
+      "key": "e",
+      "action": "Edit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.c-t.open-external-diff-tool-git-difftool",
+      "context": "Commit files",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.space.toggle-file-included-in-patch",
+      "context": "Commit files",
+      "key": "<space>",
+      "action": "Toggle file included in patch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.a.toggle-all-files",
+      "context": "Commit files",
+      "key": "a",
+      "action": "Toggle all files",
+      "verdict": "MISSING"
     },
     {
       "id": "commit-files.enter",
-      "surface": "Commit files",
+      "context": "Commit files",
       "key": "<enter>",
-      "upstreamBehavior": "Enter file / Toggle directory collapsed for custom patch building",
-      "lgvsBehavior": "Toggle directories; open file patches in a read-only HUNK/LINE view",
-      "parity": "adapted",
-      "claim": "Commit files `<enter>` is listed as **Enter file / Toggle directory collapsed** and is tied to lazygit custom patch-builder line entry. LGVS does not yet implement patch-building mode, so the audited/documented VS Code-native behavior is: file rows enter a read-only HUNK/LINE editor view for the selected commit-file patch, staging/discard mutations are blocked, and `Esc` returns to the commit-files subview. The remaining patch-builder parity work stays tracked under Commit files gaps.",
+      "action": "Enter file / Toggle directory collapsed",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commit-files.empty.toggle-file-tree-view",
+      "context": "Commit files",
+      "key": "`",
+      "action": "Toggle file tree view",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.empty.collapse-all-files",
+      "context": "Commit files",
+      "key": "-",
+      "action": "Collapse all files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.empty.expand-all-files",
+      "context": "Commit files",
+      "key": "=",
+      "action": "Expand all files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commit-files.0.focus-main-view",
+      "context": "Commit files",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commit-files.empty.filter-the-current-view-by-text",
+      "context": "Commit files",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commit-summary.enter.confirm",
+      "context": "Commit summary",
+      "key": "<enter>",
+      "action": "Confirm",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commit-summary.esc.close",
+      "context": "Commit summary",
+      "key": "<esc>",
+      "action": "Close",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commits.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "context": "Commits",
+      "key": "<c-o>",
+      "action": "Copy abbreviated commit hash to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.c-r.reset-copied-cherry-picked-commits-selection",
+      "context": "Commits",
+      "key": "<c-r>",
+      "action": "Reset copied (cherry-picked) commits selection",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.b.view-bisect-options",
+      "context": "Commits",
+      "key": "b",
+      "action": "View bisect options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.s.squash",
+      "context": "Commits",
+      "key": "s",
+      "action": "Squash",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.f.fixup",
+      "context": "Commits",
+      "key": "f",
+      "action": "Fixup",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.c.set-fixup-message",
+      "context": "Commits",
+      "key": "c",
+      "action": "Set fixup message",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.r.reword",
+      "context": "Commits",
+      "key": "r",
+      "action": "Reword",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.r.reword-with-editor",
+      "context": "Commits",
+      "key": "R",
+      "action": "Reword with editor",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.d.drop",
+      "context": "Commits",
+      "key": "d",
+      "action": "Drop",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.e.edit-start-interactive-rebase",
+      "context": "Commits",
+      "key": "e",
+      "action": "Edit (start interactive rebase)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.i.start-interactive-rebase",
+      "context": "Commits",
+      "key": "i",
+      "action": "Start interactive rebase",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.p.pick",
+      "context": "Commits",
+      "key": "p",
+      "action": "Pick",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.f.create-fixup-commit",
+      "context": "Commits",
+      "key": "F",
+      "action": "Create fixup commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.s.apply-fixup-commits",
+      "context": "Commits",
+      "key": "S",
+      "action": "Apply fixup commits",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.c-j.move-commit-down-one",
+      "context": "Commits",
+      "key": "<c-j>",
+      "action": "Move commit down one",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.c-k.move-commit-up-one",
+      "context": "Commits",
+      "key": "<c-k>",
+      "action": "Move commit up one",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.v.paste-cherry-pick",
+      "context": "Commits",
+      "key": "V",
+      "action": "Paste (cherry-pick)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.b.mark-as-base-commit-for-rebase",
+      "context": "Commits",
+      "key": "B",
+      "action": "Mark as base commit for rebase",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.a.amend",
+      "context": "Commits",
+      "key": "A",
+      "action": "Amend",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.a.amend-commit-attribute",
+      "context": "Commits",
+      "key": "a",
+      "action": "Amend commit attribute",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.t.revert",
+      "context": "Commits",
+      "key": "t",
+      "action": "Revert",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.t.tag-commit",
+      "context": "Commits",
+      "key": "T",
+      "action": "Tag commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.c-l.view-log-options",
+      "context": "Commits",
+      "key": "<c-l>",
+      "action": "View log options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.g.open-pull-request-in-browser",
+      "context": "Commits",
+      "key": "G",
+      "action": "Open pull request in browser",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.space.checkout",
+      "context": "Commits",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.y.copy-commit-attribute-to-clipboard",
+      "context": "Commits",
+      "key": "y",
+      "action": "Copy commit attribute to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.o.open-commit-in-browser",
+      "context": "Commits",
+      "key": "o",
+      "action": "Open commit in browser",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commits.n.create-new-branch-off-of-commit",
+      "context": "Commits",
+      "key": "n",
+      "action": "Create new branch off of commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.n.move-commits-to-new-branch",
+      "context": "Commits",
+      "key": "N",
+      "action": "Move commits to new branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.g.reset",
+      "context": "Commits",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "commits.C",
+      "context": "Commits",
+      "key": "C",
+      "action": "Copy (cherry-pick)",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.commits.c-t.open-external-diff-tool-git-difftool",
+      "context": "Commits",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.empty.select-commits-of-current-branch",
+      "context": "Commits",
+      "key": "*",
+      "action": "Select commits of current branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.0.focus-main-view",
+      "context": "Commits",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "commits.enter",
+      "context": "Commits",
+      "key": "<enter>",
+      "action": "View files",
+      "verdict": "EXACT"
+    },
+    {
+      "id": "binding.commits.w.view-worktree-options",
+      "context": "Commits",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.commits.empty.search-the-current-view-by-text",
+      "context": "Commits",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.confirmation-panel.enter.confirm",
+      "context": "Confirmation panel",
+      "key": "<enter>",
+      "action": "Confirm",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.confirmation-panel.esc.close-cancel",
+      "context": "Confirmation panel",
+      "key": "<esc>",
+      "action": "Close/Cancel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.confirmation-panel.c-o.copy-to-clipboard",
+      "context": "Confirmation panel",
+      "key": "<c-o>",
+      "action": "Copy to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c-o.copy-path-to-clipboard",
+      "context": "Files",
+      "key": "<c-o>",
+      "action": "Copy path to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.space.stage",
+      "context": "Files",
+      "key": "<space>",
+      "action": "Stage",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c-b.filter-files-by-status",
+      "context": "Files",
+      "key": "<c-b>",
+      "action": "Filter files by status",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.y.copy-to-clipboard",
+      "context": "Files",
+      "key": "y",
+      "action": "Copy to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c.commit",
+      "context": "Files",
+      "key": "c",
+      "action": "Commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.w.commit-changes-without-pre-commit-hook",
+      "context": "Files",
+      "key": "w",
+      "action": "Commit changes without pre-commit hook",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.a.amend-last-commit",
+      "context": "Files",
+      "key": "A",
+      "action": "Amend last commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c.commit-changes-using-git-editor",
+      "context": "Files",
+      "key": "C",
+      "action": "Commit changes using git editor",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c-f.find-base-commit-for-fixup",
+      "context": "Files",
+      "key": "<c-f>",
+      "action": "Find base commit for fixup",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.e.edit",
+      "context": "Files",
+      "key": "e",
+      "action": "Edit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.o.open-file",
+      "context": "Files",
+      "key": "o",
+      "action": "Open file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.i.ignore-or-exclude-file",
+      "context": "Files",
+      "key": "i",
+      "action": "Ignore or exclude file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.r.refresh-files",
+      "context": "Files",
+      "key": "r",
+      "action": "Refresh files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.s.stash",
+      "context": "Files",
+      "key": "s",
+      "action": "Stash",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.s.view-stash-options",
+      "context": "Files",
+      "key": "S",
+      "action": "View stash options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.a.stage-all",
+      "context": "Files",
+      "key": "a",
+      "action": "Stage all",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.enter.stage-lines-collapse-directory",
+      "context": "Files",
+      "key": "<enter>",
+      "action": "Stage lines / Collapse directory",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.d.discard",
+      "context": "Files",
+      "key": "d",
+      "action": "Discard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.g.view-upstream-reset-options",
+      "context": "Files",
+      "key": "g",
+      "action": "View upstream reset options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.d.reset",
+      "context": "Files",
+      "key": "D",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.empty.toggle-file-tree-view",
+      "context": "Files",
+      "key": "`",
+      "action": "Toggle file tree view",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.c-t.open-external-diff-tool-git-difftool",
+      "context": "Files",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.m.view-merge-conflict-options",
+      "context": "Files",
+      "key": "M",
+      "action": "View merge conflict options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.f.fetch",
+      "context": "Files",
+      "key": "f",
+      "action": "Fetch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.empty.collapse-all-files",
+      "context": "Files",
+      "key": "-",
+      "action": "Collapse all files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.empty.expand-all-files",
+      "context": "Files",
+      "key": "=",
+      "action": "Expand all files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.files.0.focus-main-view",
+      "context": "Files",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.files.empty.filter-the-current-view-by-text",
+      "context": "Files",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.input-prompt.enter.confirm",
+      "context": "Input prompt",
+      "key": "<enter>",
+      "action": "Confirm",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.input-prompt.esc.close-cancel",
+      "context": "Input prompt",
+      "key": "<esc>",
+      "action": "Close/Cancel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.local-branches.c-o.copy-branch-name-to-clipboard",
+      "context": "Local branches",
+      "key": "<c-o>",
+      "action": "Copy branch name to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.i.show-git-flow-options",
+      "context": "Local branches",
+      "key": "i",
+      "action": "Show git-flow options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.space.checkout",
+      "context": "Local branches",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.n.new-branch",
+      "context": "Local branches",
+      "key": "n",
+      "action": "New branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.n.move-commits-to-new-branch",
+      "context": "Local branches",
+      "key": "N",
+      "action": "Move commits to new branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.o.create-pull-request",
+      "context": "Local branches",
+      "key": "o",
+      "action": "Create pull request",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.o.view-create-pull-request-options",
+      "context": "Local branches",
+      "key": "O",
+      "action": "View create pull request options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.g.open-pull-request-in-browser",
+      "context": "Local branches",
+      "key": "G",
+      "action": "Open pull request in browser",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.c-y.copy-pull-request-url-to-clipboard",
+      "context": "Local branches",
+      "key": "<c-y>",
+      "action": "Copy pull request URL to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.c.checkout-by-name",
+      "context": "Local branches",
+      "key": "c",
+      "action": "Checkout by name",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.empty.checkout-previous-branch",
+      "context": "Local branches",
+      "key": "-",
+      "action": "Checkout previous branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.f.force-checkout",
+      "context": "Local branches",
+      "key": "F",
+      "action": "Force checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.d.delete",
+      "context": "Local branches",
+      "key": "d",
+      "action": "Delete",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.r.rebase",
+      "context": "Local branches",
+      "key": "r",
+      "action": "Rebase",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.m.merge",
+      "context": "Local branches",
+      "key": "M",
+      "action": "Merge",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.f.fast-forward",
+      "context": "Local branches",
+      "key": "f",
+      "action": "Fast-forward",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.t.new-tag",
+      "context": "Local branches",
+      "key": "T",
+      "action": "New tag",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.s.sort-order",
+      "context": "Local branches",
+      "key": "s",
+      "action": "Sort order",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.g.reset",
+      "context": "Local branches",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.r.rename-branch",
+      "context": "Local branches",
+      "key": "R",
+      "action": "Rename branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.u.view-upstream-options",
+      "context": "Local branches",
+      "key": "u",
+      "action": "View upstream options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.c-t.open-external-diff-tool-git-difftool",
+      "context": "Local branches",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.0.focus-main-view",
+      "context": "Local branches",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "branches.enter",
+      "context": "Local branches",
+      "key": "<enter>",
+      "action": "View commits",
+      "verdict": "EXACT"
+    },
+    {
+      "id": "binding.local-branches.w.view-worktree-options",
+      "context": "Local branches",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.local-branches.empty.filter-the-current-view-by-text",
+      "context": "Local branches",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-merging.space.pick-hunk",
+      "context": "Main panel (merging)",
+      "key": "<space>",
+      "action": "Pick hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.b.pick-all-hunks",
+      "context": "Main panel (merging)",
+      "key": "b",
+      "action": "Pick all hunks",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.up.previous-hunk",
+      "context": "Main panel (merging)",
+      "key": "<up>",
+      "action": "Previous hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.down.next-hunk",
+      "context": "Main panel (merging)",
+      "key": "<down>",
+      "action": "Next hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.left.previous-conflict",
+      "context": "Main panel (merging)",
+      "key": "<left>",
+      "action": "Previous conflict",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.right.next-conflict",
+      "context": "Main panel (merging)",
+      "key": "<right>",
+      "action": "Next conflict",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.z.undo",
+      "context": "Main panel (merging)",
+      "key": "z",
+      "action": "Undo",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.e.edit-file",
+      "context": "Main panel (merging)",
+      "key": "e",
+      "action": "Edit file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.o.open-file",
+      "context": "Main panel (merging)",
+      "key": "o",
+      "action": "Open file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.m.view-merge-conflict-options",
+      "context": "Main panel (merging)",
+      "key": "M",
+      "action": "View merge conflict options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-merging.esc.return-to-files-panel",
+      "context": "Main panel (merging)",
+      "key": "<esc>",
+      "action": "Return to files panel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-normal.mouse-wheel-down-fn-up.scroll-down",
+      "context": "Main panel (normal)",
+      "key": "mouse wheel down (fn+up)",
+      "action": "Scroll down",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-normal.mouse-wheel-up-fn-down.scroll-up",
+      "context": "Main panel (normal)",
+      "key": "mouse wheel up (fn+down)",
+      "action": "Scroll up",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-normal.tab.switch-view",
+      "context": "Main panel (normal)",
+      "key": "<tab>",
+      "action": "Switch view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-normal.esc.exit-back-to-side-panel",
+      "context": "Main panel (normal)",
+      "key": "<esc>",
+      "action": "Exit back to side panel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-normal.empty.search-the-current-view-by-text",
+      "context": "Main panel (normal)",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.left.go-to-previous-hunk",
+      "context": "Main panel (patch building)",
+      "key": "<left>",
+      "action": "Go to previous hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.right.go-to-next-hunk",
+      "context": "Main panel (patch building)",
+      "key": "<right>",
+      "action": "Go to next hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.v.toggle-range-select",
+      "context": "Main panel (patch building)",
+      "key": "v",
+      "action": "Toggle range select",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.a.toggle-hunk-selection",
+      "context": "Main panel (patch building)",
+      "key": "a",
+      "action": "Toggle hunk selection",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.c-o.copy-selected-text-to-clipboard",
+      "context": "Main panel (patch building)",
+      "key": "<c-o>",
+      "action": "Copy selected text to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.o.open-file",
+      "context": "Main panel (patch building)",
+      "key": "o",
+      "action": "Open file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.e.edit-file",
+      "context": "Main panel (patch building)",
+      "key": "e",
+      "action": "Edit file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.space.toggle-lines-in-patch",
+      "context": "Main panel (patch building)",
+      "key": "<space>",
+      "action": "Toggle lines in patch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.d.remove-lines-from-commit",
+      "context": "Main panel (patch building)",
+      "key": "d",
+      "action": "Remove lines from commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.esc.exit-custom-patch-builder",
+      "context": "Main panel (patch building)",
+      "key": "<esc>",
+      "action": "Exit custom patch builder",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-patch-building.empty.search-the-current-view-by-text",
+      "context": "Main panel (patch building)",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.left.go-to-previous-hunk",
+      "context": "Main panel (staging)",
+      "key": "<left>",
+      "action": "Go to previous hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.right.go-to-next-hunk",
+      "context": "Main panel (staging)",
+      "key": "<right>",
+      "action": "Go to next hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.v.toggle-range-select",
+      "context": "Main panel (staging)",
+      "key": "v",
+      "action": "Toggle range select",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.a.toggle-hunk-selection",
+      "context": "Main panel (staging)",
+      "key": "a",
+      "action": "Toggle hunk selection",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.c-o.copy-selected-text-to-clipboard",
+      "context": "Main panel (staging)",
+      "key": "<c-o>",
+      "action": "Copy selected text to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.space.stage",
+      "context": "Main panel (staging)",
+      "key": "<space>",
+      "action": "Stage",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.d.discard",
+      "context": "Main panel (staging)",
+      "key": "d",
+      "action": "Discard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.o.open-file",
+      "context": "Main panel (staging)",
+      "key": "o",
+      "action": "Open file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.e.edit-file",
+      "context": "Main panel (staging)",
+      "key": "e",
+      "action": "Edit file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.esc.return-to-files-panel",
+      "context": "Main panel (staging)",
+      "key": "<esc>",
+      "action": "Return to files panel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-staging.tab.switch-view",
+      "context": "Main panel (staging)",
+      "key": "<tab>",
+      "action": "Switch view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.main-panel-staging.e.edit-hunk",
+      "context": "Main panel (staging)",
+      "key": "E",
+      "action": "Edit hunk",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.c.commit",
+      "context": "Main panel (staging)",
+      "key": "c",
+      "action": "Commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.w.commit-changes-without-pre-commit-hook",
+      "context": "Main panel (staging)",
+      "key": "w",
+      "action": "Commit changes without pre-commit hook",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.c.commit-changes-using-git-editor",
+      "context": "Main panel (staging)",
+      "key": "C",
+      "action": "Commit changes using git editor",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.c-f.find-base-commit-for-fixup",
+      "context": "Main panel (staging)",
+      "key": "<c-f>",
+      "action": "Find base commit for fixup",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.main-panel-staging.empty.search-the-current-view-by-text",
+      "context": "Main panel (staging)",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.menu.enter.execute",
+      "context": "Menu",
+      "key": "<enter>",
+      "action": "Execute",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.menu.esc.close-cancel",
+      "context": "Menu",
+      "key": "<esc>",
+      "action": "Close/Cancel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.menu.empty.filter-the-current-view-by-text",
+      "context": "Menu",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.reflog.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "context": "Reflog",
+      "key": "<c-o>",
+      "action": "Copy abbreviated commit hash to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.space.checkout",
+      "context": "Reflog",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.y.copy-commit-attribute-to-clipboard",
+      "context": "Reflog",
+      "key": "y",
+      "action": "Copy commit attribute to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.o.open-commit-in-browser",
+      "context": "Reflog",
+      "key": "o",
+      "action": "Open commit in browser",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.n.create-new-branch-off-of-commit",
+      "context": "Reflog",
+      "key": "n",
+      "action": "Create new branch off of commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.n.move-commits-to-new-branch",
+      "context": "Reflog",
+      "key": "N",
+      "action": "Move commits to new branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.g.reset",
+      "context": "Reflog",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.c.copy-cherry-pick",
+      "context": "Reflog",
+      "key": "C",
+      "action": "Copy (cherry-pick)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.c-r.reset-copied-cherry-picked-commits-selection",
+      "context": "Reflog",
+      "key": "<c-r>",
+      "action": "Reset copied (cherry-picked) commits selection",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.c-t.open-external-diff-tool-git-difftool",
+      "context": "Reflog",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.empty.select-commits-of-current-branch",
+      "context": "Reflog",
+      "key": "*",
+      "action": "Select commits of current branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.0.focus-main-view",
+      "context": "Reflog",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.enter.view-commits",
+      "context": "Reflog",
+      "key": "<enter>",
+      "action": "View commits",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.w.view-worktree-options",
+      "context": "Reflog",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.reflog.empty.filter-the-current-view-by-text",
+      "context": "Reflog",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.c-o.copy-branch-name-to-clipboard",
+      "context": "Remote branches",
+      "key": "<c-o>",
+      "action": "Copy branch name to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.space.checkout",
+      "context": "Remote branches",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.n.new-branch",
+      "context": "Remote branches",
+      "key": "n",
+      "action": "New branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.m.merge",
+      "context": "Remote branches",
+      "key": "M",
+      "action": "Merge",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.r.rebase",
+      "context": "Remote branches",
+      "key": "r",
+      "action": "Rebase",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.d.delete",
+      "context": "Remote branches",
+      "key": "d",
+      "action": "Delete",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.u.set-as-upstream",
+      "context": "Remote branches",
+      "key": "u",
+      "action": "Set as upstream",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.s.sort-order",
+      "context": "Remote branches",
+      "key": "s",
+      "action": "Sort order",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.g.reset",
+      "context": "Remote branches",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.c-t.open-external-diff-tool-git-difftool",
+      "context": "Remote branches",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.0.focus-main-view",
+      "context": "Remote branches",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.remote-branches.enter.view-commits",
+      "context": "Remote branches",
+      "key": "<enter>",
+      "action": "View commits",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.w.view-worktree-options",
+      "context": "Remote branches",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remote-branches.empty.filter-the-current-view-by-text",
+      "context": "Remote branches",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.remotes.enter.view-branches",
+      "context": "Remotes",
+      "key": "<enter>",
+      "action": "View branches",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.n.new-remote",
+      "context": "Remotes",
+      "key": "n",
+      "action": "New remote",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.d.remove",
+      "context": "Remotes",
+      "key": "d",
+      "action": "Remove",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.e.edit",
+      "context": "Remotes",
+      "key": "e",
+      "action": "Edit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.f.fetch",
+      "context": "Remotes",
+      "key": "f",
+      "action": "Fetch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.f.add-fork-remote",
+      "context": "Remotes",
+      "key": "F",
+      "action": "Add fork remote",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.remotes.empty.filter-the-current-view-by-text",
+      "context": "Remotes",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.secondary.tab.switch-view",
+      "context": "Secondary",
+      "key": "<tab>",
+      "action": "Switch view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.secondary.esc.exit-back-to-side-panel",
+      "context": "Secondary",
+      "key": "<esc>",
+      "action": "Exit back to side panel",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.secondary.empty.search-the-current-view-by-text",
+      "context": "Secondary",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.space.apply",
+      "context": "Stash",
+      "key": "<space>",
+      "action": "Apply",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.g.pop",
+      "context": "Stash",
+      "key": "g",
+      "action": "Pop",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.d.drop",
+      "context": "Stash",
+      "key": "d",
+      "action": "Drop",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.n.new-branch",
+      "context": "Stash",
+      "key": "n",
+      "action": "New branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.r.rename-stash",
+      "context": "Stash",
+      "key": "r",
+      "action": "Rename stash",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.0.focus-main-view",
+      "context": "Stash",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.stash.enter.view-files",
+      "context": "Stash",
+      "key": "<enter>",
+      "action": "View files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.w.view-worktree-options",
+      "context": "Stash",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.stash.empty.filter-the-current-view-by-text",
+      "context": "Stash",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.status.o.open-config-file",
+      "context": "Status",
+      "key": "o",
+      "action": "Open config file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.e.edit-config-file",
+      "context": "Status",
+      "key": "e",
+      "action": "Edit config file",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.u.check-for-update",
+      "context": "Status",
+      "key": "u",
+      "action": "Check for update",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.enter.switch-to-a-recent-repo",
+      "context": "Status",
+      "key": "<enter>",
+      "action": "Switch to a recent repo",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.a.show-cycle-all-branch-logs",
+      "context": "Status",
+      "key": "a",
+      "action": "Show/cycle all branch logs",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.a.show-cycle-all-branch-logs-reverse",
+      "context": "Status",
+      "key": "A",
+      "action": "Show/cycle all branch logs (reverse)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.status.0.focus-main-view",
+      "context": "Status",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.sub-commits.c-o.copy-abbreviated-commit-hash-to-clipboard",
+      "context": "Sub-commits",
+      "key": "<c-o>",
+      "action": "Copy abbreviated commit hash to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.space.checkout",
+      "context": "Sub-commits",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.y.copy-commit-attribute-to-clipboard",
+      "context": "Sub-commits",
+      "key": "y",
+      "action": "Copy commit attribute to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.o.open-commit-in-browser",
+      "context": "Sub-commits",
+      "key": "o",
+      "action": "Open commit in browser",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.n.create-new-branch-off-of-commit",
+      "context": "Sub-commits",
+      "key": "n",
+      "action": "Create new branch off of commit",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.n.move-commits-to-new-branch",
+      "context": "Sub-commits",
+      "key": "N",
+      "action": "Move commits to new branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.g.reset",
+      "context": "Sub-commits",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.c.copy-cherry-pick",
+      "context": "Sub-commits",
+      "key": "C",
+      "action": "Copy (cherry-pick)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.c-r.reset-copied-cherry-picked-commits-selection",
+      "context": "Sub-commits",
+      "key": "<c-r>",
+      "action": "Reset copied (cherry-picked) commits selection",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.c-t.open-external-diff-tool-git-difftool",
+      "context": "Sub-commits",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.empty.select-commits-of-current-branch",
+      "context": "Sub-commits",
+      "key": "*",
+      "action": "Select commits of current branch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.0.focus-main-view",
+      "context": "Sub-commits",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.sub-commits.enter.view-files",
+      "context": "Sub-commits",
+      "key": "<enter>",
+      "action": "View files",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.w.view-worktree-options",
+      "context": "Sub-commits",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.sub-commits.empty.search-the-current-view-by-text",
+      "context": "Sub-commits",
+      "key": "/",
+      "action": "Search the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.c-o.copy-submodule-name-to-clipboard",
+      "context": "Submodules",
+      "key": "<c-o>",
+      "action": "Copy submodule name to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.enter.enter",
+      "context": "Submodules",
+      "key": "<enter>",
+      "action": "Enter",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.d.remove",
+      "context": "Submodules",
+      "key": "d",
+      "action": "Remove",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.u.update",
+      "context": "Submodules",
+      "key": "u",
+      "action": "Update",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.n.new-submodule",
+      "context": "Submodules",
+      "key": "n",
+      "action": "New submodule",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.e.update-submodule-url",
+      "context": "Submodules",
+      "key": "e",
+      "action": "Update submodule URL",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.i.initialize",
+      "context": "Submodules",
+      "key": "i",
+      "action": "Initialize",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.b.view-bulk-submodule-options",
+      "context": "Submodules",
+      "key": "b",
+      "action": "View bulk submodule options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.submodules.empty.filter-the-current-view-by-text",
+      "context": "Submodules",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.c-o.copy-tag-to-clipboard",
+      "context": "Tags",
+      "key": "<c-o>",
+      "action": "Copy tag to clipboard",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.space.checkout",
+      "context": "Tags",
+      "key": "<space>",
+      "action": "Checkout",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.n.new-tag",
+      "context": "Tags",
+      "key": "n",
+      "action": "New tag",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.d.delete",
+      "context": "Tags",
+      "key": "d",
+      "action": "Delete",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.p.push-tag",
+      "context": "Tags",
+      "key": "P",
+      "action": "Push tag",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.g.reset",
+      "context": "Tags",
+      "key": "g",
+      "action": "Reset",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.c-t.open-external-diff-tool-git-difftool",
+      "context": "Tags",
+      "key": "<c-t>",
+      "action": "Open external diff tool (git difftool)",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.0.focus-main-view",
+      "context": "Tags",
+      "key": "0",
+      "action": "Focus main view",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.tags.enter.view-commits",
+      "context": "Tags",
+      "key": "<enter>",
+      "action": "View commits",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.w.view-worktree-options",
+      "context": "Tags",
+      "key": "w",
+      "action": "View worktree options",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.tags.empty.filter-the-current-view-by-text",
+      "context": "Tags",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "PARTIAL"
+    },
+    {
+      "id": "binding.worktrees.n.new-worktree",
+      "context": "Worktrees",
+      "key": "n",
+      "action": "New worktree",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.worktrees.space.switch",
+      "context": "Worktrees",
+      "key": "<space>",
+      "action": "Switch",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.worktrees.o.open-in-editor",
+      "context": "Worktrees",
+      "key": "o",
+      "action": "Open in editor",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.worktrees.d.remove",
+      "context": "Worktrees",
+      "key": "d",
+      "action": "Remove",
+      "verdict": "MISSING"
+    },
+    {
+      "id": "binding.worktrees.empty.filter-the-current-view-by-text",
+      "context": "Worktrees",
+      "key": "/",
+      "action": "Filter the current view by text",
+      "verdict": "MISSING"
+    }
+  ],
+  "functionalContractIndex": [
+    {
+      "id": "L5-01",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-02",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-03",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-04",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-05",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-06",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-07",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-08",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-09",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-10",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-11",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-12",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-13",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-14",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-15",
+      "category": "behavior-changing-config",
+      "verdict": "VS_CODE_EXCEPTION",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-16",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-17",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-18",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-19",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-20",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-21",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-22",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-23",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-24",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-25",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-26",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-27",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-28",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "L5-29",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane5-config-crosscutting.json"
+    },
+    {
+      "id": "branches.local-actions",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "branches.pr-browser",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "branches.remote-checkout",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "branches.upstream-divergence",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commit-files-enter-hunk",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "commit-files.checkout",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "commit-files.copy",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "commit-files.discard",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "commit-files.inspection",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.autosquash",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.bisect",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.cherry-buffer",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.drop",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.edit-reword",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.fixup",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.list-files",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.move",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "commits.squash",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "config-and-layout",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "config-defaults",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "config.defaults-bindings",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "conflicts.edit-file",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.files-menu",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.follow-up",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.keep-both",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.mark-resolved",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.next-conflict",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.next-hunk",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.open-file",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.ours",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.pick-both",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.pick-hunk",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.prev-conflict",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.prev-hunk",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.theirs",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "conflicts.undo",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "dynamic-commit-files-from-main",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "dynamic-patch-options",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.commit-flows",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.conflict-menu",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.copy-menu",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.discard",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.enter-hunks",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.fetch-refresh",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.ignore-exclude",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.preview-edit-open-diff",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.reset-upstream",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.reset-worktree",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.stage-all",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.stage-selected",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.stash",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.status-filter",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "files.tree-collapse-expand",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "global.backspaceWord",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.confirm",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.confirmInEditor",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.confirmInEditorAlt",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.confirmMenu",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.confirmSuggestion",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.copyToClipboard",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.createPatchOptionsMenu",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.createRebaseOptionsMenu",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.cyclePagers",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.cyclePagersReverse",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.decreaseContextInDiffView",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.decreaseRenameSimilarityThreshold",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.diffingMenu",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.edit",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.editConfig",
+      "category": "behavior-changing-config",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.executeShellCommand",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.extrasMenu",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.filteringMenu",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.focusMainView",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.forwardDeleteWord",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.goInto",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.gotoBottom",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.gotoBottomAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.gotoTop",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.gotoTopAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.increaseContextInDiffView",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.increaseRenameSimilarityThreshold",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.jumpToBlock",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.moveWordLeft",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.moveWordRight",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.new",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.newWorktree",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextBlock",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextBlockAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextBlockAlt2",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextItem",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextItemAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextMatch",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextPage",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextScreenMode",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.nextTab",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.openDiffTool",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.openFile",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.openRecentRepos",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.optionMenu",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevBlock",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevBlockAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevBlockAlt2",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevItem",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevItemAlt",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevMatch",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevPage",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevScreenMode",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.prevTab",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.pullFiles",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.pushFiles",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.quit",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.quitAlt1",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.quitWithoutChangingDirectory",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.rangeSelectDown",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.rangeSelectUp",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.redo",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.refresh",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.remove",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.return",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.scrollDownMain",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.scrollLeft",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.scrollRight",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.scrollUpMain",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.select",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.startSearch",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.submitEditorText",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.suspendApp",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.togglePanel",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.toggleRangeSelect",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.toggleWhitespaceInDiffView",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "global.undo",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "main.commit-from-staging",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.discard-hunk-line",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.normal-navigation",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.open-edit-copy",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.stage-hunk",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.staging-hunk-line-toggle",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.staging-hunk-nav",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "main.zero-context",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "menu.command-log-focus",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.command-log-toggle",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.diffing",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.extras",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.filtering",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.operation",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.options",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.patch",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "menu.recent",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "navigation-back",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "operation.cherry-pick.abort",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.cherry-pick.continue",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.cherry-pick.skip",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.merge.abort",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.merge.continue",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.rebase.abort",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.rebase.continue",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.rebase.skip",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.revert.abort",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.revert.continue",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "operation.revert.skip",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "patch-builder-custom",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "patch.apply-stale-error",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "patch.parse",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "patch.rename-newfile-binary",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "patch.transform-range-reverse",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "rebase.todo-engine",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "recovery.bisect",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.bisect-reset",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.branch-merge",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.branch-rebase",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.cherry-copy",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.cherry-paste",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.cherry-reset",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.commit-log",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.edit",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.interactive-rebase",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.mark-base",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.rebase-pick",
+      "category": "operation-state-variant",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.revert",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "recovery.reword",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "reflog",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "remote-branches",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "remotes-actions",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "remotes-enter-target",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "secondary-and-subcommits",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "shared-ctrl-f",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "shared-ctrl-o",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "stash-actions-files",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "stash-create",
+      "category": "dynamic-menu",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "status.all-branches-log",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "status.all-branches-log-reverse",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "status.check-update",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "status.edit-config",
+      "category": "behavior-changing-config",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "status.operation-state",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane3-branches-commits.json"
+    },
+    {
+      "id": "status.recent-repos",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane1-global-status.json"
+    },
+    {
+      "id": "submodules",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "tags-actions",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "tags-enter-target",
+      "category": "dynamic-menu",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "tests-and-blockers",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    },
+    {
+      "id": "variant-binary",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "variant-conflict",
+      "category": "operation-state-variant",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "variant-overlap",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "variant-rename",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "variant-submodule",
+      "category": "functional-contract",
+      "verdict": "PARTIAL",
+      "sourceArtifact": "lane2-files-main.json"
+    },
+    {
+      "id": "worktrees",
+      "category": "functional-contract",
+      "verdict": "MISSING",
+      "sourceArtifact": "lane4-secondary-panels.json"
+    }
+  ],
+  "rows": [
+    {
+      "id": "branches.enter",
+      "upstreamBehavior": "View commits",
+      "parity": "exact",
       "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
-      "lgvsCommit": "17ec3e6f87759d88fdbc7e19c894a95b27dfb1a1",
-      "reviewedAt": "2026-07-11",
-      "vscodeException": {
-        "upstreamDifference": "Upstream enters custom patch-building mode; LGVS opens a read-only editor HUNK/LINE view and blocks mutations",
-        "rationale": "LGVS adapts this flow to VS Code's real editor and has not implemented lazygit's custom patch builder"
-      },
+      "lgvsCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
       "upstreamEvidence": [
-        { "url": "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L68-L68", "path": "docs/keybindings/Keybindings_en.md", "startLine": 68, "endLine": 68, "tokens": ["Enter file / Toggle directory collapsed", "custom patch"] }
+        "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L200-L200"
       ],
       "lgvsEvidence": [
-        { "url": "https://github.com/djangonavarro220/LazyGitVS/blob/17ec3e6f87759d88fdbc7e19c894a95b27dfb1a1/src/extension.ts#L1523-L1551", "commit": "17ec3e6f87759d88fdbc7e19c894a95b27dfb1a1", "path": "src/extension.ts", "startLine": 1523, "endLine": 1551, "tokens": ["enterCommitFileHunkMode", "readOnlyHunkMode = true", "setEditorHunkMode(true)"] },
-        { "url": "https://github.com/djangonavarro220/LazyGitVS/blob/17ec3e6f87759d88fdbc7e19c894a95b27dfb1a1/src/extension.ts#L1278-L1296", "commit": "17ec3e6f87759d88fdbc7e19c894a95b27dfb1a1", "path": "src/extension.ts", "startLine": 1278, "endLine": 1296, "tokens": ["editorToggleHunk", "editorDiscardHunk", "if (this.readOnlyHunkMode)"] }
-      ]
+        "https://github.com/djangonavarro220/LazyGitVS/blob/46c9af138535482144f5435063c3ab79799ac4d6/src/lazygitConfig.ts#L50-L50"
+      ],
+      "claim": "Local branches `<enter>` is **View commits**; LGVS `Branches` Enter routes to the Commits panel scoped to the selected branch, while `Space` remains checkout."
+    },
+    {
+      "id": "commits.enter",
+      "upstreamBehavior": "View files",
+      "parity": "exact",
+      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+      "lgvsCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "upstreamEvidence": [
+        "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L121-L121"
+      ],
+      "lgvsEvidence": [
+        "https://github.com/djangonavarro220/LazyGitVS/blob/46c9af138535482144f5435063c3ab79799ac4d6/src/lazygitConfig.ts#L51-L51"
+      ],
+      "claim": "Commits `<enter>` is **View files**, matching LGVS commit drilldown into the selected commit's changed files and preview."
+    },
+    {
+      "id": "commit-files.enter",
+      "upstreamBehavior": "Enter file / Toggle directory collapsed",
+      "parity": "adapted",
+      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+      "lgvsCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "upstreamEvidence": [
+        "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L68-L68"
+      ],
+      "lgvsEvidence": [
+        "https://github.com/djangonavarro220/LazyGitVS/blob/46c9af138535482144f5435063c3ab79799ac4d6/src/lazygitConfig.ts#L52-L52"
+      ],
+      "claim": "Commit files `<enter>` is **Enter file / Toggle directory collapsed**; LGVS toggles directories and opens a read-only VS Code HUNK/LINE view because lazygit's custom patch-builder mode is not implemented.",
+      "vscodeException": {
+        "rationale": "VS Code-native read-only HUNK/LINE view replaces terminal patch-builder entry; this is an explicit platform adaptation."
+      }
+    },
+    {
+      "id": "commits.C",
+      "upstreamBehavior": "Copy (cherry-pick)",
+      "parity": "partial",
+      "upstreamCommit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+      "lgvsCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "upstreamEvidence": [
+        "https://github.com/jesseduffield/lazygit/blob/bea025f5b7abbefe306a252826f1ccb2482baa00/docs/keybindings/Keybindings_en.md#L117-L117"
+      ],
+      "lgvsEvidence": [
+        "https://github.com/djangonavarro220/LazyGitVS/blob/46c9af138535482144f5435063c3ab79799ac4d6/src/lazygitConfig.ts#L51-L51"
+      ],
+      "claim": "Commits `C` is **Copy (cherry-pick)**; LGVS has a bounded C/V/reset slice for clean non-merge commits, while full upstream range, auto-stash, merge, and cross-panel semantics remain open."
+    }
+  ],
+  "compatibilityView": {
+    "description": "Four historical external claim rows retained as a compatibility projection; the full canonical surface is bindingIndex plus functionalContractIndex and docs/lazygit-parity-census.json.",
+    "canonical": false
+  },
+  "evidenceClosure": {
+    "label": "semantic-absence-evidence-closure",
+    "status": "OPEN",
+    "reason": "semantic-absence-evidence-not-yet-closed",
+    "deficientRows": 331,
+    "missingSetMeaning": "Evidence-deficient row IDs; this is not a product-behavior missingness set."
+  },
+  "blockers": [
+    {
+      "type": "evidence-closure",
+      "status": "OPEN",
+      "reason": "semantic-absence-evidence-not-yet-closed",
+      "rowCount": 331,
+      "description": "Mechanical inventory and normalized classification are complete; behavior-grade semantic absence evidence remains open."
     }
   ]
 }

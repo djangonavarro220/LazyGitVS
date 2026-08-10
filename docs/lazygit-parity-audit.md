@@ -4,13 +4,16 @@ Objetivo: LazyGitVS no debe ser “inspirado en lazygit”; debe copiar lazygit 
 
 ## Fuentes auditadas
 
-- Ledger canónico ejecutable: `docs/lazygit-parity-ledger.json` (auditado offline contra la revisión exacta preservada localmente `jesseduffield/lazygit@bea025f5b7abbefe306a252826f1ccb2482baa00` el 2026-07-11)
-- Código lazygit: upstream lazygit checkout used for parity research
+- Índice ejecutivo y estado de cobertura: `docs/lazygit-parity-ledger.json` (schema v2)
+- Censo normalizado, evidencia disponible y estado de cierre: `docs/lazygit-parity-census.json`
+- Resumen/ranking: `docs/lazygit-parity-census.md`
+- Revisión fijada reproducible offline: `jesseduffield/lazygit@bea025f5b7abbefe306a252826f1ccb2482baa00`, con archivo comprometido y SHA-256
+- Drift upstream actual: `jesseduffield/lazygit@ddceff696286811d2adc02e27bad1b275b9b1c75` (2026-08-08; metadata only, no current archive claim)
 - Keybindings generados: `docs/keybindings/Keybindings_en.md`
 - Config/schema: `pkg/config/user_config.go`, `pkg/config/app_config.go`, `docs/Config.md`
 - Menús: `pkg/gui/controllers/*`, `pkg/gui/menu_panel.go`, `pkg/gui/options_map.go`
 - i18n/textos: `pkg/i18n/english.go`
-- Extracto machine-readable: `docs/lazygit-parity-extract.json`
+- Extracto machine-readable histórico: `docs/lazygit-parity-extract.json`
 
 ## Regla de producto para LGVS
 
@@ -272,20 +275,20 @@ Fuente: `pkg/config/app_config.go`.
 
 ```
 
-## Enter / commit C re-audit — 2026-07-11
+## Enter / commit C re-audit — 2026-08-09
 
-The canonical rows and immutable source links are in `docs/lazygit-parity-ledger.json`. Current upstream source confirms:
+## External claim migration — 2026-08-09
 
-<!-- parity-claim: {"id":"branches.enter","parity":"exact","reviewedAt":"2026-07-11","claim":"`docs/keybindings/Keybindings_en.md` extract and this audit's generated keybinding dump list Local branches `<enter>` as **View commits** (`Local branches` lines in this file), matching LGVS `Branches` Enter routing to `enterBranchCommits()` / the `4 Commits` panel scoped to the selected branch. `Space` remains the checkout action."} -->
-- `docs/keybindings/Keybindings_en.md` extract and this audit's generated keybinding dump list Local branches `<enter>` as **View commits** (`Local branches` lines in this file), matching LGVS `Branches` Enter routing to `enterBranchCommits()` / the `4 Commits` panel scoped to the selected branch. `Space` remains the checkout action.
-<!-- parity-claim: {"id":"commits.enter","parity":"exact","reviewedAt":"2026-07-11","claim":"Commits `<enter>` is listed as **View files**, matching LGVS `enterCommit()` drilling from the commit list into commit files and previewing the first file diff."} -->
-- Commits `<enter>` is listed as **View files**, matching LGVS `enterCommit()` drilling from the commit list into commit files and previewing the first file diff.
-<!-- parity-claim: {"id":"commit-files.enter","parity":"adapted","reviewedAt":"2026-07-11","claim":"Commit files `<enter>` is listed as **Enter file / Toggle directory collapsed** and is tied to lazygit custom patch-builder line entry. LGVS does not yet implement patch-building mode, so the audited/documented VS Code-native behavior is: file rows enter a read-only HUNK/LINE editor view for the selected commit-file patch, staging/discard mutations are blocked, and `Esc` returns to the commit-files subview. The remaining patch-builder parity work stays tracked under Commit files gaps."} -->
-- Commit files `<enter>` is listed as **Enter file / Toggle directory collapsed** and is tied to lazygit custom patch-builder line entry. LGVS does not yet implement patch-building mode, so the audited/documented VS Code-native behavior is: file rows enter a read-only HUNK/LINE editor view for the selected commit-file patch, staging/discard mutations are blocked, and `Esc` returns to the commit-files subview. The remaining patch-builder parity work stays tracked under Commit files gaps.
-<!-- parity-claim: {"id":"commits.C","parity":"gap","reviewedAt":"2026-07-11","claim":"Commit `C` is **Copy (cherry-pick)** and invokes upstream's copy-range path. LGVS preserves delayed `V` paste but stores only the current hash; selected ranges and cancellation/reset semantics remain an explicit gap in the canonical ledger."} -->
-- Commit `C` is **Copy (cherry-pick)** and invokes upstream's copy-range path. LGVS preserves delayed `V` paste but stores only the current hash; selected ranges and cancellation/reset semantics remain an explicit gap in the canonical ledger.
+The four historical prose claims remain optional external markers. The census JSON is now the canonical surface for all 294 bindings and all normalized functional contracts; the validator checks these four markers coherently but does not require one marker per census row.
 
-> **Current working-tree scope (not a replacement for the immutable 2026-07-11 ledger snapshot):** the bounded implementation now supplies partial C/V/reset cherry-pick parity in Commits—range copy/toggle, configured reset, source-repository isolation, oldest-first paste, and cancellation/conflict retention—but only for clean working trees and non-merge commits. Auto-stash, merge `-m 1`, Git-version empty-commit flags, and full range parity remain deferred, so this is not a full-gap closure.
+<!-- parity-claim: {"id":"branches.enter","verdict":"EXACT","reviewedAt":"2026-08-09","claim":"Local branches `<enter>` is **View commits**; LGVS `Branches` Enter routes to the Commits panel scoped to the selected branch, while `Space` remains checkout."} -->
+- Local branches `<enter>` is **View commits**; LGVS `Branches` Enter routes to the Commits panel scoped to the selected branch, while `Space` remains checkout.
+<!-- parity-claim: {"id":"commits.enter","verdict":"EXACT","reviewedAt":"2026-08-09","claim":"Commits `<enter>` is **View files**, matching LGVS commit drilldown into the selected commit's changed files and preview."} -->
+- Commits `<enter>` is **View files**, matching LGVS commit drilldown into the selected commit's changed files and preview.
+<!-- parity-claim: {"id":"commit-files.enter","verdict":"PARTIAL","reviewedAt":"2026-08-09","claim":"Commit files `<enter>` is **Enter file / Toggle directory collapsed**; LGVS toggles directories and opens a read-only VS Code HUNK/LINE view, but LazyGit custom-patch inclusion and line/whole-file patch mutation semantics remain unimplemented."} -->
+- Commit files `<enter>` is **Enter file / Toggle directory collapsed**; LGVS toggles directories and opens a read-only VS Code HUNK/LINE view, but LazyGit custom-patch inclusion and line/whole-file patch mutation semantics remain unimplemented.
+<!-- parity-claim: {"id":"commits.C","verdict":"PARTIAL","reviewedAt":"2026-08-09","claim":"Commits `C` is **Copy (cherry-pick)**; LGVS has a bounded C/V/reset slice for clean non-merge commits, while full upstream range, auto-stash, merge, and cross-panel semantics remain open."} -->
+- Commits `C` is **Copy (cherry-pick)**; LGVS has a bounded C/V/reset slice for clean non-merge commits, while full upstream range, auto-stash, merge, and cross-panel semantics remain open.
 
 ## Keybindings que LGVS debe copiar primero
 

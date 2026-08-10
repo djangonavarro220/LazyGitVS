@@ -1,0 +1,2340 @@
+{
+  "schemaVersion": 1,
+  "schema": "lazygit-vs-parity-reconciliation/v1",
+  "generatedFrom": "docs/lazygit-parity-census.json",
+  "scope": "Checks the committed five-lane raw-ID/count inventory, normalized memberships, duplicate ownership, and known-set membership; it does not regenerate census rows or close semantic absence evidence.",
+  "sourceArtifacts": [
+    {
+      "artifact": "lane1-global-status.json",
+      "originalSha256": "62d58411bcfc753253f4966a6b724318c093b5621a6a3a5110bf319ab3a3ad1d",
+      "rawCount": 132,
+      "rawRows": [
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.edit-file",
+          "normalizedId": "conflicts.edit-file",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.files-menu",
+          "normalizedId": "conflicts.files-menu",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.follow-up",
+          "normalizedId": "conflicts.follow-up",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.keep-both",
+          "normalizedId": "conflicts.keep-both",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.mark-resolved",
+          "normalizedId": "conflicts.mark-resolved",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.next-conflict",
+          "normalizedId": "conflicts.next-conflict",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.next-hunk",
+          "normalizedId": "conflicts.next-hunk",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.open-file",
+          "normalizedId": "conflicts.open-file",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.ours",
+          "normalizedId": "conflicts.ours",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.pick-both",
+          "normalizedId": "conflicts.pick-both",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.pick-hunk",
+          "normalizedId": "conflicts.pick-hunk",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.prev-conflict",
+          "normalizedId": "conflicts.prev-conflict",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.prev-hunk",
+          "normalizedId": "conflicts.prev-hunk",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.theirs",
+          "normalizedId": "conflicts.theirs",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::conflicts.undo",
+          "normalizedId": "conflicts.undo",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.backspaceWord",
+          "normalizedId": "global.backspaceWord",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.confirm",
+          "normalizedId": "global.confirm",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.confirmInEditor",
+          "normalizedId": "global.confirmInEditor",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.confirmInEditorAlt",
+          "normalizedId": "global.confirmInEditorAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.confirmMenu",
+          "normalizedId": "global.confirmMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.confirmSuggestion",
+          "normalizedId": "global.confirmSuggestion",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.copyToClipboard",
+          "normalizedId": "global.copyToClipboard",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.createPatchOptionsMenu",
+          "normalizedId": "global.createPatchOptionsMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.createRebaseOptionsMenu",
+          "normalizedId": "global.createRebaseOptionsMenu",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.cyclePagers",
+          "normalizedId": "global.cyclePagers",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.cyclePagersReverse",
+          "normalizedId": "global.cyclePagersReverse",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.decreaseContextInDiffView",
+          "normalizedId": "global.decreaseContextInDiffView",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.decreaseRenameSimilarityThreshold",
+          "normalizedId": "global.decreaseRenameSimilarityThreshold",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.diffingMenu",
+          "normalizedId": "global.diffingMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.edit",
+          "normalizedId": "global.edit",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.editConfig",
+          "normalizedId": "global.editConfig",
+          "owner": "global-status",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.executeShellCommand",
+          "normalizedId": "global.executeShellCommand",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.extrasMenu",
+          "normalizedId": "global.extrasMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.filteringMenu",
+          "normalizedId": "global.filteringMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.focusMainView",
+          "normalizedId": "global.focusMainView",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.forwardDeleteWord",
+          "normalizedId": "global.forwardDeleteWord",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.goInto",
+          "normalizedId": "global.goInto",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.gotoBottom",
+          "normalizedId": "global.gotoBottom",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.gotoBottomAlt",
+          "normalizedId": "global.gotoBottomAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.gotoTop",
+          "normalizedId": "global.gotoTop",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.gotoTopAlt",
+          "normalizedId": "global.gotoTopAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.increaseContextInDiffView",
+          "normalizedId": "global.increaseContextInDiffView",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.increaseRenameSimilarityThreshold",
+          "normalizedId": "global.increaseRenameSimilarityThreshold",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.jumpToBlock",
+          "normalizedId": "global.jumpToBlock",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.moveWordLeft",
+          "normalizedId": "global.moveWordLeft",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.moveWordRight",
+          "normalizedId": "global.moveWordRight",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.new",
+          "normalizedId": "global.new",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.newWorktree",
+          "normalizedId": "global.newWorktree",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextBlock",
+          "normalizedId": "global.nextBlock",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextBlockAlt",
+          "normalizedId": "global.nextBlockAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextBlockAlt2",
+          "normalizedId": "global.nextBlockAlt2",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextItem",
+          "normalizedId": "global.nextItem",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextItemAlt",
+          "normalizedId": "global.nextItemAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextMatch",
+          "normalizedId": "global.nextMatch",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextPage",
+          "normalizedId": "global.nextPage",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextScreenMode",
+          "normalizedId": "global.nextScreenMode",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.nextTab",
+          "normalizedId": "global.nextTab",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.openDiffTool",
+          "normalizedId": "global.openDiffTool",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.openFile",
+          "normalizedId": "global.openFile",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.openRecentRepos",
+          "normalizedId": "global.openRecentRepos",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.optionMenu",
+          "normalizedId": "global.optionMenu",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevBlock",
+          "normalizedId": "global.prevBlock",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevBlockAlt",
+          "normalizedId": "global.prevBlockAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevBlockAlt2",
+          "normalizedId": "global.prevBlockAlt2",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevItem",
+          "normalizedId": "global.prevItem",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevItemAlt",
+          "normalizedId": "global.prevItemAlt",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevMatch",
+          "normalizedId": "global.prevMatch",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevPage",
+          "normalizedId": "global.prevPage",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevScreenMode",
+          "normalizedId": "global.prevScreenMode",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.prevTab",
+          "normalizedId": "global.prevTab",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.pullFiles",
+          "normalizedId": "global.pullFiles",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.pushFiles",
+          "normalizedId": "global.pushFiles",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.quit",
+          "normalizedId": "global.quit",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.quitAlt1",
+          "normalizedId": "global.quitAlt1",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.quitWithoutChangingDirectory",
+          "normalizedId": "global.quitWithoutChangingDirectory",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.rangeSelectDown",
+          "normalizedId": "global.rangeSelectDown",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.rangeSelectUp",
+          "normalizedId": "global.rangeSelectUp",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.redo",
+          "normalizedId": "global.redo",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.refresh",
+          "normalizedId": "global.refresh",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.remove",
+          "normalizedId": "global.remove",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.return",
+          "normalizedId": "global.return",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.scrollDownMain",
+          "normalizedId": "global.scrollDownMain",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.scrollLeft",
+          "normalizedId": "global.scrollLeft",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.scrollRight",
+          "normalizedId": "global.scrollRight",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.scrollUpMain",
+          "normalizedId": "global.scrollUpMain",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.select",
+          "normalizedId": "global.select",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.startSearch",
+          "normalizedId": "global.startSearch",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.submitEditorText",
+          "normalizedId": "global.submitEditorText",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.suspendApp",
+          "normalizedId": "global.suspendApp",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.togglePanel",
+          "normalizedId": "global.togglePanel",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.toggleRangeSelect",
+          "normalizedId": "global.toggleRangeSelect",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.toggleWhitespaceInDiffView",
+          "normalizedId": "global.toggleWhitespaceInDiffView",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::global.undo",
+          "normalizedId": "global.undo",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.command-log-focus",
+          "normalizedId": "menu.command-log-focus",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.command-log-toggle",
+          "normalizedId": "menu.command-log-toggle",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.diffing",
+          "normalizedId": "menu.diffing",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.extras",
+          "normalizedId": "menu.extras",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.filtering",
+          "normalizedId": "menu.filtering",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.operation",
+          "normalizedId": "menu.operation",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.options",
+          "normalizedId": "menu.options",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.patch",
+          "normalizedId": "menu.patch",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::menu.recent",
+          "normalizedId": "menu.recent",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.cherry-pick.abort",
+          "normalizedId": "operation.cherry-pick.abort",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.cherry-pick.continue",
+          "normalizedId": "operation.cherry-pick.continue",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.cherry-pick.skip",
+          "normalizedId": "operation.cherry-pick.skip",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.merge.abort",
+          "normalizedId": "operation.merge.abort",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.merge.continue",
+          "normalizedId": "operation.merge.continue",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.rebase.abort",
+          "normalizedId": "operation.rebase.abort",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.rebase.continue",
+          "normalizedId": "operation.rebase.continue",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.rebase.skip",
+          "normalizedId": "operation.rebase.skip",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.revert.abort",
+          "normalizedId": "operation.revert.abort",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.revert.continue",
+          "normalizedId": "operation.revert.continue",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::operation.revert.skip",
+          "normalizedId": "operation.revert.skip",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.bisect",
+          "normalizedId": "recovery.bisect",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.bisect-reset",
+          "normalizedId": "recovery.bisect-reset",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.branch-merge",
+          "normalizedId": "recovery.branch-merge",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.branch-rebase",
+          "normalizedId": "recovery.branch-rebase",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.cherry-copy",
+          "normalizedId": "recovery.cherry-copy",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.cherry-paste",
+          "normalizedId": "recovery.cherry-paste",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.cherry-reset",
+          "normalizedId": "recovery.cherry-reset",
+          "owner": "global-status",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.commit-log",
+          "normalizedId": "recovery.commit-log",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.edit",
+          "normalizedId": "recovery.edit",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.interactive-rebase",
+          "normalizedId": "recovery.interactive-rebase",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.mark-base",
+          "normalizedId": "recovery.mark-base",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.rebase-pick",
+          "normalizedId": "recovery.rebase-pick",
+          "owner": "global-status",
+          "category": "operation-state-variant",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.revert",
+          "normalizedId": "recovery.revert",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::recovery.reword",
+          "normalizedId": "recovery.reword",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::status.all-branches-log",
+          "normalizedId": "status.all-branches-log",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::status.all-branches-log-reverse",
+          "normalizedId": "status.all-branches-log-reverse",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::status.check-update",
+          "normalizedId": "status.check-update",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::status.edit-config",
+          "normalizedId": "status.edit-config",
+          "owner": "global-status",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane1-global-status.json::status.recent-repos",
+          "normalizedId": "status.recent-repos",
+          "owner": "global-status",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        }
+      ],
+      "normalizedIds": [
+        "conflicts.edit-file",
+        "conflicts.files-menu",
+        "conflicts.follow-up",
+        "conflicts.keep-both",
+        "conflicts.mark-resolved",
+        "conflicts.next-conflict",
+        "conflicts.next-hunk",
+        "conflicts.open-file",
+        "conflicts.ours",
+        "conflicts.pick-both",
+        "conflicts.pick-hunk",
+        "conflicts.prev-conflict",
+        "conflicts.prev-hunk",
+        "conflicts.theirs",
+        "conflicts.undo",
+        "global.backspaceWord",
+        "global.confirm",
+        "global.confirmInEditor",
+        "global.confirmInEditorAlt",
+        "global.confirmMenu",
+        "global.confirmSuggestion",
+        "global.copyToClipboard",
+        "global.createPatchOptionsMenu",
+        "global.createRebaseOptionsMenu",
+        "global.cyclePagers",
+        "global.cyclePagersReverse",
+        "global.decreaseContextInDiffView",
+        "global.decreaseRenameSimilarityThreshold",
+        "global.diffingMenu",
+        "global.edit",
+        "global.editConfig",
+        "global.executeShellCommand",
+        "global.extrasMenu",
+        "global.filteringMenu",
+        "global.focusMainView",
+        "global.forwardDeleteWord",
+        "global.goInto",
+        "global.gotoBottom",
+        "global.gotoBottomAlt",
+        "global.gotoTop",
+        "global.gotoTopAlt",
+        "global.increaseContextInDiffView",
+        "global.increaseRenameSimilarityThreshold",
+        "global.jumpToBlock",
+        "global.moveWordLeft",
+        "global.moveWordRight",
+        "global.new",
+        "global.newWorktree",
+        "global.nextBlock",
+        "global.nextBlockAlt",
+        "global.nextBlockAlt2",
+        "global.nextItem",
+        "global.nextItemAlt",
+        "global.nextMatch",
+        "global.nextPage",
+        "global.nextScreenMode",
+        "global.nextTab",
+        "global.openDiffTool",
+        "global.openFile",
+        "global.openRecentRepos",
+        "global.optionMenu",
+        "global.prevBlock",
+        "global.prevBlockAlt",
+        "global.prevBlockAlt2",
+        "global.prevItem",
+        "global.prevItemAlt",
+        "global.prevMatch",
+        "global.prevPage",
+        "global.prevScreenMode",
+        "global.prevTab",
+        "global.pullFiles",
+        "global.pushFiles",
+        "global.quit",
+        "global.quitAlt1",
+        "global.quitWithoutChangingDirectory",
+        "global.rangeSelectDown",
+        "global.rangeSelectUp",
+        "global.redo",
+        "global.refresh",
+        "global.remove",
+        "global.return",
+        "global.scrollDownMain",
+        "global.scrollLeft",
+        "global.scrollRight",
+        "global.scrollUpMain",
+        "global.select",
+        "global.startSearch",
+        "global.submitEditorText",
+        "global.suspendApp",
+        "global.togglePanel",
+        "global.toggleRangeSelect",
+        "global.toggleWhitespaceInDiffView",
+        "global.undo",
+        "menu.command-log-focus",
+        "menu.command-log-toggle",
+        "menu.diffing",
+        "menu.extras",
+        "menu.filtering",
+        "menu.operation",
+        "menu.options",
+        "menu.patch",
+        "menu.recent",
+        "operation.cherry-pick.abort",
+        "operation.cherry-pick.continue",
+        "operation.cherry-pick.skip",
+        "operation.merge.abort",
+        "operation.merge.continue",
+        "operation.rebase.abort",
+        "operation.rebase.continue",
+        "operation.rebase.skip",
+        "operation.revert.abort",
+        "operation.revert.continue",
+        "operation.revert.skip",
+        "recovery.bisect",
+        "recovery.bisect-reset",
+        "recovery.branch-merge",
+        "recovery.branch-rebase",
+        "recovery.cherry-copy",
+        "recovery.cherry-paste",
+        "recovery.cherry-reset",
+        "recovery.commit-log",
+        "recovery.edit",
+        "recovery.interactive-rebase",
+        "recovery.mark-base",
+        "recovery.rebase-pick",
+        "recovery.revert",
+        "recovery.reword",
+        "status.all-branches-log",
+        "status.all-branches-log-reverse",
+        "status.check-update",
+        "status.edit-config",
+        "status.recent-repos"
+      ],
+      "inventorySha256": "e34a7eb8e55638a525ddaa0cbd8b795f9b29df59b128da5c8b3669bd17978a12"
+    },
+    {
+      "artifact": "lane2-files-main.json",
+      "originalSha256": "d2b01bfdc5e779ea3197b4babb96fb281a0df7bd97e3f0b9f3335223a7ef00a8",
+      "rawCount": 42,
+      "rawRows": [
+        {
+          "rawStableId": "lane2-files-main.json::commit-files-enter-hunk",
+          "normalizedId": "commit-files-enter-hunk",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::commit-files.checkout",
+          "normalizedId": "commit-files.checkout",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::commit-files.copy",
+          "normalizedId": "commit-files.copy",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::commit-files.discard",
+          "normalizedId": "commit-files.discard",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::config-defaults",
+          "normalizedId": "config-defaults",
+          "owner": "files-main",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::dynamic-commit-files-from-main",
+          "normalizedId": "dynamic-commit-files-from-main",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::dynamic-patch-options",
+          "normalizedId": "dynamic-patch-options",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.commit-flows",
+          "normalizedId": "files.commit-flows",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.conflict-menu",
+          "normalizedId": "files.conflict-menu",
+          "owner": "files-main",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.copy-menu",
+          "normalizedId": "files.copy-menu",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.discard",
+          "normalizedId": "files.discard",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.enter-hunks",
+          "normalizedId": "files.enter-hunks",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.fetch-refresh",
+          "normalizedId": "files.fetch-refresh",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.ignore-exclude",
+          "normalizedId": "files.ignore-exclude",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.preview-edit-open-diff",
+          "normalizedId": "files.preview-edit-open-diff",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.reset-upstream",
+          "normalizedId": "files.reset-upstream",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.reset-worktree",
+          "normalizedId": "files.reset-worktree",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.stage-all",
+          "normalizedId": "files.stage-all",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.stage-selected",
+          "normalizedId": "files.stage-selected",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.stash",
+          "normalizedId": "files.stash",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.status-filter",
+          "normalizedId": "files.status-filter",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::files.tree-collapse-expand",
+          "normalizedId": "files.tree-collapse-expand",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.commit-from-staging",
+          "normalizedId": "main.commit-from-staging",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.discard-hunk-line",
+          "normalizedId": "main.discard-hunk-line",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.normal-navigation",
+          "normalizedId": "main.normal-navigation",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.open-edit-copy",
+          "normalizedId": "main.open-edit-copy",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.stage-hunk",
+          "normalizedId": "main.stage-hunk",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.staging-hunk-line-toggle",
+          "normalizedId": "main.staging-hunk-line-toggle",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.staging-hunk-nav",
+          "normalizedId": "main.staging-hunk-nav",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::main.zero-context",
+          "normalizedId": "main.zero-context",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::patch-builder-custom",
+          "normalizedId": "patch-builder-custom",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::patch.apply-stale-error",
+          "normalizedId": "patch.apply-stale-error",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::patch.parse",
+          "normalizedId": "patch.parse",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::patch.rename-newfile-binary",
+          "normalizedId": "patch.rename-newfile-binary",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::patch.transform-range-reverse",
+          "normalizedId": "patch.transform-range-reverse",
+          "owner": "files-main",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::shared-ctrl-f",
+          "normalizedId": "shared-ctrl-f",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::shared-ctrl-o",
+          "normalizedId": "shared-ctrl-o",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::variant-binary",
+          "normalizedId": "variant-binary",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::variant-conflict",
+          "normalizedId": "variant-conflict",
+          "owner": "files-main",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::variant-overlap",
+          "normalizedId": "variant-overlap",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::variant-rename",
+          "normalizedId": "variant-rename",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane2-files-main.json::variant-submodule",
+          "normalizedId": "variant-submodule",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        }
+      ],
+      "normalizedIds": [
+        "commit-files-enter-hunk",
+        "commit-files.checkout",
+        "commit-files.copy",
+        "commit-files.discard",
+        "config-defaults",
+        "dynamic-commit-files-from-main",
+        "dynamic-patch-options",
+        "files.commit-flows",
+        "files.conflict-menu",
+        "files.copy-menu",
+        "files.discard",
+        "files.enter-hunks",
+        "files.fetch-refresh",
+        "files.ignore-exclude",
+        "files.preview-edit-open-diff",
+        "files.reset-upstream",
+        "files.reset-worktree",
+        "files.stage-all",
+        "files.stage-selected",
+        "files.stash",
+        "files.status-filter",
+        "files.tree-collapse-expand",
+        "main.commit-from-staging",
+        "main.discard-hunk-line",
+        "main.normal-navigation",
+        "main.open-edit-copy",
+        "main.stage-hunk",
+        "main.staging-hunk-line-toggle",
+        "main.staging-hunk-nav",
+        "main.zero-context",
+        "patch-builder-custom",
+        "patch.apply-stale-error",
+        "patch.parse",
+        "patch.rename-newfile-binary",
+        "patch.transform-range-reverse",
+        "shared-ctrl-f",
+        "shared-ctrl-o",
+        "variant-binary",
+        "variant-conflict",
+        "variant-overlap",
+        "variant-rename",
+        "variant-submodule"
+      ],
+      "inventorySha256": "0fc9062d6538b507606e08262e6df789567c074138e18297ebfa7e66185ac8c8"
+    },
+    {
+      "artifact": "lane3-branches-commits.json",
+      "originalSha256": "fea739f87d97b17b10327b85d5dc92074d4edb86982781c04bd296452e086c40",
+      "rawCount": 20,
+      "rawRows": [
+        {
+          "rawStableId": "lane3-branches-commits.json::branches.local-actions",
+          "normalizedId": "branches.local-actions",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::branches.pr-browser",
+          "normalizedId": "branches.pr-browser",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::branches.remote-checkout",
+          "normalizedId": "branches.remote-checkout",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::branches.upstream-divergence",
+          "normalizedId": "branches.upstream-divergence",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commit-files.inspection",
+          "normalizedId": "commit-files.inspection",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.autosquash",
+          "normalizedId": "commits.autosquash",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.bisect",
+          "normalizedId": "commits.bisect",
+          "owner": "branches-commits",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.cherry-buffer",
+          "normalizedId": "commits.cherry-buffer",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.drop",
+          "normalizedId": "commits.drop",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.edit-reword",
+          "normalizedId": "commits.edit-reword",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.fixup",
+          "normalizedId": "commits.fixup",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.list-files",
+          "normalizedId": "commits.list-files",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.move",
+          "normalizedId": "commits.move",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::commits.squash",
+          "normalizedId": "commits.squash",
+          "owner": "branches-commits",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::config.defaults-bindings",
+          "normalizedId": "config.defaults-bindings",
+          "owner": "branches-commits",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::rebase.todo-engine",
+          "normalizedId": "rebase.todo-engine",
+          "owner": "branches-commits",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::status.operation-state",
+          "normalizedId": "status.operation-state",
+          "owner": "branches-commits",
+          "category": "operation-state-variant",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::duplicate::commit-files.checkout",
+          "normalizedId": "commit-files.checkout",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::duplicate::commit-files.discard",
+          "normalizedId": "commit-files.discard",
+          "owner": "files-main",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane3-branches-commits.json::duplicate::worktrees",
+          "normalizedId": "worktrees",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        }
+      ],
+      "normalizedIds": [
+        "branches.local-actions",
+        "branches.pr-browser",
+        "branches.remote-checkout",
+        "branches.upstream-divergence",
+        "commit-files.inspection",
+        "commits.autosquash",
+        "commits.bisect",
+        "commits.cherry-buffer",
+        "commits.drop",
+        "commits.edit-reword",
+        "commits.fixup",
+        "commits.list-files",
+        "commits.move",
+        "commits.squash",
+        "config.defaults-bindings",
+        "rebase.todo-engine",
+        "status.operation-state"
+      ],
+      "inventorySha256": "caf0e9d52e9cd1487377c944d38390650e7991f5e122b0b4926a46da52be38d3"
+    },
+    {
+      "artifact": "lane4-secondary-panels.json",
+      "originalSha256": "cdc7f0b2ea1d2d4cbd81b1541c4344fef1f27ddf34915a81b79af2071d815b80",
+      "rawCount": 14,
+      "rawRows": [
+        {
+          "rawStableId": "lane4-secondary-panels.json::config-and-layout",
+          "normalizedId": "config-and-layout",
+          "owner": "secondary-panels",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::navigation-back",
+          "normalizedId": "navigation-back",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::reflog",
+          "normalizedId": "reflog",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::remote-branches",
+          "normalizedId": "remote-branches",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::remotes-actions",
+          "normalizedId": "remotes-actions",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::remotes-enter-target",
+          "normalizedId": "remotes-enter-target",
+          "owner": "secondary-panels",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::secondary-and-subcommits",
+          "normalizedId": "secondary-and-subcommits",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::stash-actions-files",
+          "normalizedId": "stash-actions-files",
+          "owner": "secondary-panels",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::stash-create",
+          "normalizedId": "stash-create",
+          "owner": "secondary-panels",
+          "category": "dynamic-menu",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::submodules",
+          "normalizedId": "submodules",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::tags-actions",
+          "normalizedId": "tags-actions",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::tags-enter-target",
+          "normalizedId": "tags-enter-target",
+          "owner": "secondary-panels",
+          "category": "dynamic-menu",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::tests-and-blockers",
+          "normalizedId": "tests-and-blockers",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane4-secondary-panels.json::worktrees",
+          "normalizedId": "worktrees",
+          "owner": "secondary-panels",
+          "category": "functional-contract",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        }
+      ],
+      "normalizedIds": [
+        "config-and-layout",
+        "navigation-back",
+        "reflog",
+        "remote-branches",
+        "remotes-actions",
+        "remotes-enter-target",
+        "secondary-and-subcommits",
+        "stash-actions-files",
+        "stash-create",
+        "submodules",
+        "tags-actions",
+        "tags-enter-target",
+        "tests-and-blockers",
+        "worktrees"
+      ],
+      "inventorySha256": "08ac1727f02491296c0e504f7793300c5bbb5b618e5f012644bd136260ebd56e"
+    },
+    {
+      "artifact": "lane5-config-crosscutting.json",
+      "originalSha256": "ff2048c9456feff35b901f00c1dbf0b5b32d251a5ba36883873bff9a675acdb8",
+      "rawCount": 29,
+      "rawRows": [
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-01",
+          "normalizedId": "L5-01",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-02",
+          "normalizedId": "L5-02",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-03",
+          "normalizedId": "L5-03",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-04",
+          "normalizedId": "L5-04",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-05",
+          "normalizedId": "L5-05",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-06",
+          "normalizedId": "L5-06",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-07",
+          "normalizedId": "L5-07",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-08",
+          "normalizedId": "L5-08",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-09",
+          "normalizedId": "L5-09",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-10",
+          "normalizedId": "L5-10",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-11",
+          "normalizedId": "L5-11",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-12",
+          "normalizedId": "L5-12",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-13",
+          "normalizedId": "L5-13",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-14",
+          "normalizedId": "L5-14",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-15",
+          "normalizedId": "L5-15",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "VS_CODE_EXCEPTION",
+          "normalizedVerdict": "VS_CODE_EXCEPTION"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-16",
+          "normalizedId": "L5-16",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-17",
+          "normalizedId": "L5-17",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-18",
+          "normalizedId": "L5-18",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-19",
+          "normalizedId": "L5-19",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-20",
+          "normalizedId": "L5-20",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-21",
+          "normalizedId": "L5-21",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-22",
+          "normalizedId": "L5-22",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-23",
+          "normalizedId": "L5-23",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-24",
+          "normalizedId": "L5-24",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-25",
+          "normalizedId": "L5-25",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-26",
+          "normalizedId": "L5-26",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-27",
+          "normalizedId": "L5-27",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "PARTIAL",
+          "normalizedVerdict": "PARTIAL"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-28",
+          "normalizedId": "L5-28",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        },
+        {
+          "rawStableId": "lane5-config-crosscutting.json::L5-29",
+          "normalizedId": "L5-29",
+          "owner": "config-crosscutting",
+          "category": "behavior-changing-config",
+          "originalVerdict": "MISSING",
+          "normalizedVerdict": "MISSING"
+        }
+      ],
+      "normalizedIds": [
+        "L5-01",
+        "L5-02",
+        "L5-03",
+        "L5-04",
+        "L5-05",
+        "L5-06",
+        "L5-07",
+        "L5-08",
+        "L5-09",
+        "L5-10",
+        "L5-11",
+        "L5-12",
+        "L5-13",
+        "L5-14",
+        "L5-15",
+        "L5-16",
+        "L5-17",
+        "L5-18",
+        "L5-19",
+        "L5-20",
+        "L5-21",
+        "L5-22",
+        "L5-23",
+        "L5-24",
+        "L5-25",
+        "L5-26",
+        "L5-27",
+        "L5-28",
+        "L5-29"
+      ],
+      "inventorySha256": "cfa11e619dc96b464e5a8b97bb0134a15277a90f9e78fb7810c81747082792b1"
+    }
+  ],
+  "duplicateGroups": [
+    {
+      "normalizedId": "commit-files.checkout",
+      "owner": "files-main",
+      "rawStableIds": [
+        "lane2-files-main.json::commit-files.checkout",
+        "lane3-branches-commits.json::duplicate::commit-files.checkout"
+      ],
+      "duplicateRawStableIds": [
+        "lane3-branches-commits.json::duplicate::commit-files.checkout"
+      ]
+    },
+    {
+      "normalizedId": "commit-files.discard",
+      "owner": "files-main",
+      "rawStableIds": [
+        "lane2-files-main.json::commit-files.discard",
+        "lane3-branches-commits.json::duplicate::commit-files.discard"
+      ],
+      "duplicateRawStableIds": [
+        "lane3-branches-commits.json::duplicate::commit-files.discard"
+      ]
+    },
+    {
+      "normalizedId": "worktrees",
+      "owner": "secondary-panels",
+      "rawStableIds": [
+        "lane3-branches-commits.json::duplicate::worktrees",
+        "lane4-secondary-panels.json::worktrees"
+      ],
+      "duplicateRawStableIds": [
+        "lane3-branches-commits.json::duplicate::worktrees"
+      ]
+    }
+  ],
+  "knownSets": {
+    "dynamicMenus": [
+      "commits.bisect",
+      "dynamic-patch-options",
+      "files.copy-menu",
+      "files.reset-upstream",
+      "files.reset-worktree",
+      "files.stash",
+      "global.confirmMenu",
+      "global.createPatchOptionsMenu",
+      "global.diffingMenu",
+      "global.extrasMenu",
+      "global.filteringMenu",
+      "global.optionMenu",
+      "menu.command-log-focus",
+      "menu.command-log-toggle",
+      "menu.diffing",
+      "menu.extras",
+      "menu.filtering",
+      "menu.options",
+      "menu.patch",
+      "menu.recent",
+      "patch-builder-custom",
+      "patch.apply-stale-error",
+      "patch.parse",
+      "patch.rename-newfile-binary",
+      "patch.transform-range-reverse",
+      "recovery.bisect",
+      "recovery.bisect-reset",
+      "recovery.cherry-reset",
+      "remotes-enter-target",
+      "stash-actions-files",
+      "stash-create",
+      "tags-enter-target"
+    ],
+    "operationStateVariants": [
+      "conflicts.edit-file",
+      "conflicts.files-menu",
+      "conflicts.follow-up",
+      "conflicts.keep-both",
+      "conflicts.mark-resolved",
+      "conflicts.next-conflict",
+      "conflicts.next-hunk",
+      "conflicts.open-file",
+      "conflicts.ours",
+      "conflicts.pick-both",
+      "conflicts.pick-hunk",
+      "conflicts.prev-conflict",
+      "conflicts.prev-hunk",
+      "conflicts.theirs",
+      "conflicts.undo",
+      "files.conflict-menu",
+      "global.createRebaseOptionsMenu",
+      "menu.operation",
+      "operation.cherry-pick.abort",
+      "operation.cherry-pick.continue",
+      "operation.cherry-pick.skip",
+      "operation.merge.abort",
+      "operation.merge.continue",
+      "operation.rebase.abort",
+      "operation.rebase.continue",
+      "operation.rebase.skip",
+      "operation.revert.abort",
+      "operation.revert.continue",
+      "operation.revert.skip",
+      "rebase.todo-engine",
+      "recovery.branch-rebase",
+      "recovery.interactive-rebase",
+      "recovery.rebase-pick",
+      "status.operation-state",
+      "variant-conflict"
+    ],
+    "behaviorChangingConfig": [
+      "L5-01",
+      "L5-02",
+      "L5-03",
+      "L5-04",
+      "L5-05",
+      "L5-06",
+      "L5-07",
+      "L5-08",
+      "L5-09",
+      "L5-10",
+      "L5-11",
+      "L5-12",
+      "L5-13",
+      "L5-14",
+      "L5-15",
+      "L5-16",
+      "L5-17",
+      "L5-18",
+      "L5-19",
+      "L5-20",
+      "L5-21",
+      "L5-22",
+      "L5-23",
+      "L5-24",
+      "L5-25",
+      "L5-26",
+      "L5-27",
+      "L5-28",
+      "L5-29",
+      "config-and-layout",
+      "config-defaults",
+      "config.defaults-bindings",
+      "global.editConfig",
+      "status.edit-config"
+    ]
+  },
+  "counts": {
+    "rawLaneRows": 237,
+    "normalizedRows": 234,
+    "duplicateRawIds": 3,
+    "dynamicMenus": 32,
+    "operationStateVariants": 35,
+    "behaviorChangingConfig": 34
+  }
+}
