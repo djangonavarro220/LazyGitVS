@@ -1,0 +1,3060 @@
+{
+  "schema": "lazygit-vs-global-status-bindings-evidence/v1",
+  "status": "COMPLETE",
+  "readOnly": true,
+  "scope": {
+    "description": "Canonical missingSet binding rows owned by Global keybindings, Status, and List panel navigation",
+    "expectedCount": 34,
+    "rowIds": [
+      "binding.global-keybindings.backslashpipe.cycle-pagers",
+      "binding.global-keybindings.c-e.view-diffing-options",
+      "binding.global-keybindings.c-p.view-custom-patch-options",
+      "binding.global-keybindings.c-r.switch-to-a-recent-repo",
+      "binding.global-keybindings.c-s.view-filter-options",
+      "binding.global-keybindings.c-w.toggle-whitespace",
+      "binding.global-keybindings.c-z.suspend-the-application",
+      "binding.global-keybindings.empty.decrease-diff-context-size",
+      "binding.global-keybindings.empty.decrease-rename-similarity-threshold",
+      "binding.global-keybindings.empty.execute-shell-command",
+      "binding.global-keybindings.empty.increase-diff-context-size",
+      "binding.global-keybindings.empty.increase-rename-similarity-threshold",
+      "binding.global-keybindings.empty.next-screen-mode-normal-half-fullscreen",
+      "binding.global-keybindings.empty.prev-screen-mode",
+      "binding.global-keybindings.empty.view-command-log-options",
+      "binding.global-keybindings.esc.cancel",
+      "binding.global-keybindings.m.view-merge-rebase-options",
+      "binding.global-keybindings.p.pull",
+      "binding.global-keybindings.p.push",
+      "binding.global-keybindings.pgdown-fn-down-shift-j.scroll-down-main-window",
+      "binding.global-keybindings.pgup-fn-up-shift-k.scroll-up-main-window",
+      "binding.global-keybindings.r.refresh",
+      "binding.global-keybindings.w.view-diffing-options",
+      "binding.list-panel-navigation.empty.next-tab",
+      "binding.list-panel-navigation.empty.previous-tab",
+      "binding.list-panel-navigation.empty.search-the-current-view-by-text",
+      "binding.list-panel-navigation.h.scroll-left",
+      "binding.list-panel-navigation.l.scroll-right",
+      "binding.status.a.show-cycle-all-branch-logs",
+      "binding.status.a.show-cycle-all-branch-logs-reverse",
+      "binding.status.e.edit-config-file",
+      "binding.status.enter.switch-to-a-recent-repo",
+      "binding.status.o.open-config-file",
+      "binding.status.u.check-for-update"
+    ]
+  },
+  "sources": {
+    "lgvs": {
+      "repository": "https://github.com/djangonavarro220/LazyGitVS",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "tree": "574dc7709075293469ec0ddf3bb96097eb597663"
+    },
+    "upstreamPinned": {
+      "repository": "https://github.com/jesseduffield/lazygit",
+      "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+      "tree": "d75186f512a0cb6e58914a6257be5db6293cc559"
+    },
+    "upstreamCurrent": {
+      "repository": "https://github.com/jesseduffield/lazygit",
+      "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+      "tree": "aa7049ef7d18135e0e71b34c3b89cd98254680b9",
+      "archive": "test/fixtures/lazygit-ddceff696286811d2adc02e27bad1b275b9b1c75.tar.gz",
+      "archiveSha256": "c050ad144406fcc24f2b31c06a3e3e1e1b43047dd84e882d8ce3327d6b0a478f",
+      "offlineReproducible": true,
+      "provenance": "Current drift source is frozen in the committed archive; commit, tree, archive SHA-256, lines, tokens and citation hashes are replayed mechanically."
+    }
+  },
+  "coverage": {
+    "discovered": 34,
+    "classified": 34,
+    "reconciled": 34,
+    "verdictCounts": {
+      "SEMANTIC_ABSENCE_CLOSED": 11,
+      "RUNTIME_FOUND": 23
+    },
+    "evidenceBlocked": 0
+  },
+  "rows": [
+    {
+      "id": "binding.global-keybindings.backslashpipe.cycle-pagers",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "\\|",
+      "action": "Cycle pagers",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 25,
+              "endLine": 25,
+              "text": "| `` \\| `` | Cycle pagers | Choose the next pager in the list of configured pagers. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+          "actionLookup": {
+            "auditedCommit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+            "checkedFiles": [
+              "docs/keybindings/Keybindings_en.md"
+            ],
+            "pattern": "Cycle pagers",
+            "mode": "git grep -n -I -E over immutable audited commit",
+            "expectedMatchCount": 0,
+            "actualMatchCount": 0,
+            "exitStatus": 1,
+            "stdout": "",
+            "stderr": ""
+          }
+        },
+        "drift": "Exact action anchor has zero current matches; pinned/current drift is retained explicitly."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No pager/cycle-pager config, router, controller, or renderer anchor exists in the bounded LGVS runtime files; terminal pager cycling has no VS Code route.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitActions.ts",
+          "src/gitService.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "cyclePagers|Cycle pagers|pager",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitActions.ts",
+          "src/gitService.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "cyclePagers|Cycle pagers|pager",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.c-e.view-diffing-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-e>",
+      "action": "View diffing options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 30,
+              "endLine": 30,
+              "text": "| `` W, <ctrl+e> `` | View diffing options | View options relating to diffing two refs e.g. diffing against selected ref, entering ref to diff against, and reversing the diff direction. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 30,
+              "endLine": 30,
+              "text": "| `` W, <ctrl+e> `` | View diffing options | View options relating to diffing two refs e.g. diffing against selected ref, entering ref to diff against, and reversing the diff direction. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "W/<ctrl+e> opens a real Diffing menu, but upstream also offers ref selection, entering a ref, and reverse-direction diffing; those extra menu semantics are absent.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing"
+        ],
+        "partialBoundary": "W/<ctrl+e> opens a real Diffing menu, but upstream also offers ref selection, entering a ref, and reverse-direction diffing; those extra menu semantics are absent."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.c-p.view-custom-patch-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-p>",
+      "action": "View custom patch options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 20,
+              "endLine": 20,
+              "text": "| `` <ctrl+p> `` | View custom patch options |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 20,
+              "endLine": 20,
+              "text": "| `` <ctrl+p> `` | View custom patch options |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No custom-patch option route exists. Ordinary file/hunk patch builders are a different action surface.",
+      "nearMisses": [
+        "lgvs.git-actions.patch"
+      ],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "customPatch|custom patch|View custom patch",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "customPatch|custom patch|View custom patch",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "nearMissReason": "Ordinary file diff patch argv is not a custom-patch options menu."
+    },
+    {
+      "id": "binding.global-keybindings.c-r.switch-to-a-recent-repo",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-r>",
+      "action": "Switch to a recent repo",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 9,
+              "endLine": 9,
+              "text": "| `` <ctrl+r> `` | Switch to a recent repo |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 9,
+              "endLine": 9,
+              "text": "| `` <ctrl+r> `` | Switch to a recent repo |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No universal/global Ctrl+R binding exists. The bounded positive route is Status Enter/workspace repository selection only.",
+      "nearMisses": [
+        "lgvs.router.repo",
+        "lgvs.message.repo",
+        "lgvs.controller.recent"
+      ],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts"
+        ],
+        "pattern": "u\\.recentRepos|universal\\.recentRepos|recentRepos:\\s*[\\'\\\"]",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts"
+        ],
+        "pattern": "u\\.recentRepos|universal\\.recentRepos|recentRepos:\\s*[\\'\\\"]",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "nearMissReason": "Status Enter/repository-menu route is contextual, not a global Ctrl+R binding."
+    },
+    {
+      "id": "binding.global-keybindings.c-s.view-filter-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-s>",
+      "action": "View filter options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 29,
+              "endLine": 29,
+              "text": "| `` <ctrl+s> `` | View filter options | View options for filtering the commit log, so that only commits matching the filter are shown. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 29,
+              "endLine": 29,
+              "text": "| `` <ctrl+s> `` | View filter options | View options for filtering the commit log, so that only commits matching the filter are shown. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No global commit-log filter-options route exists. The positive status-filter QuickPick is Files-specific and uses a different key.",
+      "nearMisses": [
+        "lgvs.message.status-filter",
+        "lgvs.controller.status-filter"
+      ],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "viewFilterOptions|filterOptions|commitLogFilter|filterCommits|<ctrl\\+s>",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "viewFilterOptions|filterOptions|commitLogFilter|filterCommits|<ctrl\\+s>",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "nearMissReason": "Files status filter is not commit-log filter options and is not universal <ctrl+s>."
+    },
+    {
+      "id": "binding.global-keybindings.c-w.toggle-whitespace",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-w>",
+      "action": "Toggle whitespace",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 33,
+              "endLine": 33,
+              "text": "| `` <ctrl+w> `` | Toggle whitespace | Toggle whether or not whitespace changes are shown in the diff view.<br><br>The default can be changed in the config file with the key 'git.ignoreWhitespaceInDiffView'. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 33,
+              "endLine": 33,
+              "text": "| `` <ctrl+w> `` | Toggle whitespace | Toggle whether or not whitespace changes are shown in the diff view.<br><br>The default can be changed in the config file with the key 'git.ignoreWhitespaceInDiffView'. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The toggle mutates the runtime diff setting and refreshes; VS Code-native diff presentation replaces terminal rendering details.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing"
+        ],
+        "partialBoundary": "The toggle mutates the runtime diff setting and refreshes; VS Code-native diff presentation replaces terminal rendering details."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.c-z.suspend-the-application",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<c-z>",
+      "action": "Suspend the application",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 32,
+              "endLine": 32,
+              "text": "| `` <ctrl+z> `` | Suspend the application |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 32,
+              "endLine": 32,
+              "text": "| `` <ctrl+z> `` | Suspend the application |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "Terminal SIGTSTP/application suspension is not an LGVS/VS Code webview operation.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "suspend|SIGTSTP|ctrl\\+z",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "suspend|SIGTSTP|ctrl\\+z",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.decrease-diff-context-size",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "{",
+      "action": "Decrease diff context size",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 18,
+              "endLine": 18,
+              "text": "| `` { `` | Decrease diff context size | Decrease the amount of the context shown around changes in the diff view.<br><br>The default can be changed in the config file with the key 'git.diffContextSize'. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 18,
+              "endLine": 18,
+              "text": "| `` { `` | Decrease diff context size | Decrease the amount of the context shown around changes in the diff view.<br><br>The default can be changed in the config file with the key 'git.diffContextSize'. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing",
+        "test.diff-config"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The menu decrements the runtime value with a zero floor and refreshes; no separate focused menu-behavior test executes this route in this read-only lane.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing",
+          "test.diff-config"
+        ],
+        "partialBoundary": "The menu decrements the runtime value with a zero floor and refreshes; no separate focused menu-behavior test executes this route in this read-only lane."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.decrease-rename-similarity-threshold",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "(",
+      "action": "Decrease rename similarity threshold",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 16,
+              "endLine": 16,
+              "text": "| `` ( `` | Decrease rename similarity threshold | Decrease the similarity threshold for a deletion and addition pair to be treated as a rename.<br><br>The default can be changed in the config file with the key 'git.renameSimilarityThreshold'. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 16,
+              "endLine": 16,
+              "text": "| `` ( `` | Decrease rename similarity threshold | Decrease the similarity threshold for a deletion and addition pair to be treated as a rename.<br><br>The default can be changed in the config file with the key 'git.renameSimilarityThreshold'. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing",
+        "test.diff-config"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The menu decrements the runtime value by five with a zero floor and refreshes; no separate focused menu-behavior test executes this route in this read-only lane.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing",
+          "test.diff-config"
+        ],
+        "partialBoundary": "The menu decrements the runtime value by five with a zero floor and refreshes; no separate focused menu-behavior test executes this route in this read-only lane."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.execute-shell-command",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": ":",
+      "action": "Execute shell command",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 19,
+              "endLine": 19,
+              "text": "| `` : `` | Execute shell command | Bring up a prompt where you can enter a shell command to execute. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 19,
+              "endLine": 19,
+              "text": "| `` : `` | Execute shell command | Bring up a prompt where you can enter a shell command to execute. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No shell-command prompt/executor route exists in the bounded LGVS runtime files.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "executeShell|shellCommand|Execute shell|shell command",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts",
+          "src/gitService.ts"
+        ],
+        "pattern": "executeShell|shellCommand|Execute shell|shell command",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.increase-diff-context-size",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "}",
+      "action": "Increase diff context size",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 17,
+              "endLine": 17,
+              "text": "| `` } `` | Increase diff context size | Increase the amount of the context shown around changes in the diff view.<br><br>The default can be changed in the config file with the key 'git.diffContextSize'. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 17,
+              "endLine": 17,
+              "text": "| `` } `` | Increase diff context size | Increase the amount of the context shown around changes in the diff view.<br><br>The default can be changed in the config file with the key 'git.diffContextSize'. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing",
+        "test.diff-config"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The menu increments the runtime value with a 99 ceiling and refreshes; no separate focused menu-behavior test executes this route in this read-only lane.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing",
+          "test.diff-config"
+        ],
+        "partialBoundary": "The menu increments the runtime value with a 99 ceiling and refreshes; no separate focused menu-behavior test executes this route in this read-only lane."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.increase-rename-similarity-threshold",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": ")",
+      "action": "Increase rename similarity threshold",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 15,
+              "endLine": 15,
+              "text": "| `` ) `` | Increase rename similarity threshold | Increase the similarity threshold for a deletion and addition pair to be treated as a rename.<br><br>The default can be changed in the config file with the key 'git.renameSimilarityThreshold'. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 15,
+              "endLine": 15,
+              "text": "| `` ) `` | Increase rename similarity threshold | Increase the similarity threshold for a deletion and addition pair to be treated as a rename.<br><br>The default can be changed in the config file with the key 'git.renameSimilarityThreshold'. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing",
+        "test.diff-config"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The menu increments the runtime value by five with a 100 ceiling and refreshes; no separate focused menu-behavior test executes this route in this read-only lane.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing",
+          "test.diff-config"
+        ],
+        "partialBoundary": "The menu increments the runtime value by five with a 100 ceiling and refreshes; no separate focused menu-behavior test executes this route in this read-only lane."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.next-screen-mode-normal-half-fullscreen",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "+",
+      "action": "Next screen mode (normal/half/fullscreen)",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 23,
+              "endLine": 23,
+              "text": "| `` + `` | Next screen mode (normal/half/fullscreen) |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 23,
+              "endLine": 23,
+              "text": "| `` + `` | Next screen mode (normal/half/fullscreen) |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "Terminal normal/half/fullscreen screen-mode cycling has no LGVS runtime route.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "screenMode|fullscreen|half.?screen|Next screen mode|Prev screen mode",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "screenMode|fullscreen|half.?screen|Next screen mode|Prev screen mode",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.prev-screen-mode",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "_",
+      "action": "Prev screen mode",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 24,
+              "endLine": 24,
+              "text": "| `` _ `` | Prev screen mode |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 24,
+              "endLine": 24,
+              "text": "| `` _ `` | Prev screen mode |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "Terminal screen-mode cycling has no LGVS runtime route.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "screenMode|fullscreen|half.?screen|Next screen mode|Prev screen mode",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "screenMode|fullscreen|half.?screen|Next screen mode|Prev screen mode",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.empty.view-command-log-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "@",
+      "action": "View command log options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 12,
+              "endLine": 12,
+              "text": "| `` @ `` | View command log options | View options for the command log e.g. show/hide the command log and focus the command log. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 12,
+              "endLine": 12,
+              "text": "| `` @ `` | View command log options | View options for the command log e.g. show/hide the command log and focus the command log. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No command-log options/toggle/focus route exists in the bounded LGVS runtime files.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "commandLog|command.?log|showCommandLog|focusCommandLog|command log",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "commandLog|command.?log|showCommandLog|focusCommandLog|command log",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.global-keybindings.esc.cancel",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<esc>",
+      "action": "Cancel",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 27,
+              "endLine": 27,
+              "text": "| `` <esc> `` | Cancel |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 27,
+              "endLine": 27,
+              "text": "| `` <esc> `` | Cancel |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.escape",
+        "lgvs.message.back",
+        "lgvs.controller.back"
+      ],
+      "focusedTestRefs": [
+        "test.escape"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Esc is the configured universal return/back route for LGVS-owned webviews; native QuickPick/InputBox cancellation remains VS Code-owned and there is no global terminal suspend/cancel layer.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.escape",
+          "lgvs.message.back",
+          "lgvs.controller.back"
+        ],
+        "focusedTestRefs": [
+          "test.escape"
+        ],
+        "partialBoundary": "Esc is the configured universal return/back route for LGVS-owned webviews; native QuickPick/InputBox cancellation remains VS Code-owned and there is no global terminal suspend/cancel layer."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.m.view-merge-rebase-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "m",
+      "action": "View merge/rebase options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 21,
+              "endLine": 21,
+              "text": "| `` m `` | View merge/rebase options | View options to abort/continue/skip the current merge/rebase. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 21,
+              "endLine": 21,
+              "text": "| `` m `` | View merge/rebase options | View options to abort/continue/skip the current merge/rebase. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.operation",
+        "lgvs.message.operation",
+        "lgvs.controller.operation",
+        "lgvs.operation.controller",
+        "lgvs.operation.state"
+      ],
+      "focusedTestRefs": [
+        "test.operation.route",
+        "test.operation.git"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The route detects merge/rebase/cherry-pick/revert state, orders continue/abort/skip, revalidates identity, confirms abort, avoids staging, and refreshes; exact upstream wording/container and every operation-state variant are adapted.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.operation",
+          "lgvs.message.operation",
+          "lgvs.controller.operation",
+          "lgvs.operation.controller",
+          "lgvs.operation.state"
+        ],
+        "focusedTestRefs": [
+          "test.operation.route",
+          "test.operation.git"
+        ],
+        "partialBoundary": "The route detects merge/rebase/cherry-pick/revert state, orders continue/abort/skip, revalidates identity, confirms abort, avoids staging, and refreshes; exact upstream wording/container and every operation-state variant are adapted."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.p.pull",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "p",
+      "action": "Pull",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 14,
+              "endLine": 14,
+              "text": "| `` p `` | Pull | Pull changes from the remote for the current branch. If no upstream is configured, you will be prompted to configure an upstream branch. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 14,
+              "endLine": 14,
+              "text": "| `` p `` | Pull | Pull changes from the remote for the current branch. If no upstream is configured, you will be prompted to configure an upstream branch. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.pushpull",
+        "lgvs.message.pushpull",
+        "lgvs.controller.pushpull"
+      ],
+      "focusedTestRefs": [
+        "test.pushpull"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "P/p route to argument-array git push/pull and refresh; the upstream no-upstream prompt/configuration path is not implemented in this catalog.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.pushpull",
+          "lgvs.message.pushpull",
+          "lgvs.controller.pushpull"
+        ],
+        "focusedTestRefs": [
+          "test.pushpull"
+        ],
+        "partialBoundary": "P/p route to argument-array git push/pull and refresh; the upstream no-upstream prompt/configuration path is not implemented in this catalog."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.p.push",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "P",
+      "action": "Push",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 13,
+              "endLine": 13,
+              "text": "| `` P `` | Push | Push the current branch to its upstream branch. If no upstream is configured, you will be prompted to configure an upstream branch. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 13,
+              "endLine": 13,
+              "text": "| `` P `` | Push | Push the current branch to its upstream branch. If no upstream is configured, you will be prompted to configure an upstream branch. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.pushpull",
+        "lgvs.message.pushpull",
+        "lgvs.controller.pushpull"
+      ],
+      "focusedTestRefs": [
+        "test.pushpull"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "P/p route to argument-array git push/pull and refresh; the upstream no-upstream prompt/configuration path is not implemented in this catalog.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.pushpull",
+          "lgvs.message.pushpull",
+          "lgvs.controller.pushpull"
+        ],
+        "focusedTestRefs": [
+          "test.pushpull"
+        ],
+        "partialBoundary": "P/p route to argument-array git push/pull and refresh; the upstream no-upstream prompt/configuration path is not implemented in this catalog."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.pgdown-fn-down-shift-j.scroll-down-main-window",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<pgdown> (fn+down/shift+j)",
+      "action": "Scroll down main window",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 11,
+              "endLine": 11,
+              "text": "| `` <pgdown>, J, <ctrl+d> (fn+down/shift+j) `` | Scroll down main window |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 11,
+              "endLine": 11,
+              "text": "| `` <pgdown>, J, <ctrl+d> (fn+down/shift+j) `` | Scroll down main window |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.shared-navigation",
+        "lgvs.message.navigation",
+        "lgvs.controller.move"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "A shared move controller exists, but LGVS defaults page movement to `,`/`.` and does not bind the upstream PGUP/K/ctrl+u or PGDOWN/J/ctrl+d aliases as page steps.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.shared-navigation",
+          "lgvs.message.navigation",
+          "lgvs.controller.move"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "A shared move controller exists, but LGVS defaults page movement to `,`/`.` and does not bind the upstream PGUP/K/ctrl+u or PGDOWN/J/ctrl+d aliases as page steps."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.pgup-fn-up-shift-k.scroll-up-main-window",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "<pgup> (fn+up/shift+k)",
+      "action": "Scroll up main window",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 10,
+              "endLine": 10,
+              "text": "| `` <pgup>, K, <ctrl+u> (fn+up/shift+k) `` | Scroll up main window |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 10,
+              "endLine": 10,
+              "text": "| `` <pgup>, K, <ctrl+u> (fn+up/shift+k) `` | Scroll up main window |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.shared-navigation",
+        "lgvs.message.navigation",
+        "lgvs.controller.move"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "A shared move controller exists, but LGVS defaults page movement to `,`/`.` and does not bind the upstream PGUP/K/ctrl+u or PGDOWN/J/ctrl+d aliases as page steps.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.shared-navigation",
+          "lgvs.message.navigation",
+          "lgvs.controller.move"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "A shared move controller exists, but LGVS defaults page movement to `,`/`.` and does not bind the upstream PGUP/K/ctrl+u or PGDOWN/J/ctrl+d aliases as page steps."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.r.refresh",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "R",
+      "action": "Refresh",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 22,
+              "endLine": 22,
+              "text": "| `` R `` | Refresh | Refresh the git state (i.e. run `git status`, `git branch`, etc in background to update the contents of panels). This does not run `git fetch`. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 22,
+              "endLine": 22,
+              "text": "| `` R `` | Refresh | Refresh the git state (i.e. run `git status`, `git branch`, etc in background to update the contents of panels). This does not run `git fetch`. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.refresh",
+        "lgvs.message.refresh",
+        "lgvs.controller.refresh"
+      ],
+      "focusedTestRefs": [
+        "test.refresh",
+        "test.refresh-background"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "R routes to the refresh coordinator and background Git query batch; no physical key/dogfood execution is claimed in this read-only lane.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.refresh",
+          "lgvs.message.refresh",
+          "lgvs.controller.refresh"
+        ],
+        "focusedTestRefs": [
+          "test.refresh",
+          "test.refresh-background"
+        ],
+        "partialBoundary": "R routes to the refresh coordinator and background Git query batch; no physical key/dogfood execution is claimed in this read-only lane."
+      }
+    },
+    {
+      "id": "binding.global-keybindings.w.view-diffing-options",
+      "rowType": "binding",
+      "section": "Global keybindings",
+      "context": "Global keybindings",
+      "key": "W",
+      "action": "View diffing options",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 30,
+              "endLine": 30,
+              "text": "| `` W, <ctrl+e> `` | View diffing options | View options relating to diffing two refs e.g. diffing against selected ref, entering ref to diff against, and reversing the diff direction. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 30,
+              "endLine": 30,
+              "text": "| `` W, <ctrl+e> `` | View diffing options | View options relating to diffing two refs e.g. diffing against selected ref, entering ref to diff against, and reversing the diff direction. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.diffing",
+        "lgvs.message.diffing",
+        "lgvs.controller.diffing"
+      ],
+      "focusedTestRefs": [
+        "test.diffing"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "W opens a real Diffing menu; upstream ref-selection/reverse-diff options remain outside the implemented slice.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.diffing",
+          "lgvs.message.diffing",
+          "lgvs.controller.diffing"
+        ],
+        "focusedTestRefs": [
+          "test.diffing"
+        ],
+        "partialBoundary": "W opens a real Diffing menu; upstream ref-selection/reverse-diff options remain outside the implemented slice."
+      }
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.next-tab",
+      "rowType": "binding",
+      "section": "List panel navigation",
+      "context": "List panel navigation",
+      "key": "]",
+      "action": "Next tab",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 52,
+              "endLine": 52,
+              "text": "| `` ] `` | Next tab |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 52,
+              "endLine": 52,
+              "text": "| `` ] `` | Next tab |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No LazyGit list-tab next-tab route exists in the bounded LGVS router/controller files.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/panelKeyboardRouter.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "nextTab|previousTab|tabNavigation|Next tab|Previous tab",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/panelKeyboardRouter.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "nextTab|previousTab|tabNavigation|Next tab|Previous tab",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.previous-tab",
+      "rowType": "binding",
+      "section": "List panel navigation",
+      "context": "List panel navigation",
+      "key": "[",
+      "action": "Previous tab",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 53,
+              "endLine": 53,
+              "text": "| `` [ `` | Previous tab |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 53,
+              "endLine": 53,
+              "text": "| `` [ `` | Previous tab |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "SEMANTIC_ABSENCE_CLOSED",
+      "classification": "ABSENT",
+      "boundary": "No LazyGit list-tab previous-tab route exists in the bounded LGVS router/controller files.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "MISSING",
+        "kind": "semantic-absence",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/panelKeyboardRouter.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "nextTab|previousTab|tabNavigation|Next tab|Previous tab",
+        "executedZeroMatches": true
+      },
+      "absenceEvidence": {
+        "auditedCommit": "46c9af138535482144f5435063c3ab79799ac4d6",
+        "checkedFiles": [
+          "src/extension.ts",
+          "src/lazygitConfig.ts",
+          "src/panelKeyboardRouter.ts",
+          "src/gitMenus.ts",
+          "src/workspaceActions.ts"
+        ],
+        "pattern": "nextTab|previousTab|tabNavigation|Next tab|Previous tab",
+        "mode": "git grep -n -I -E over immutable audited commit",
+        "expectedMatchCount": 0,
+        "actualMatchCount": 0,
+        "exitStatus": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "binding.list-panel-navigation.empty.search-the-current-view-by-text",
+      "rowType": "binding",
+      "section": "List panel navigation",
+      "context": "List panel navigation",
+      "key": "/",
+      "action": "Search the current view by text",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 49,
+              "endLine": 49,
+              "text": "| `` / `` | Search the current view by text |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 49,
+              "endLine": 49,
+              "text": "| `` / `` | Search the current view by text |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.shared-navigation",
+        "lgvs.message.navigation",
+        "lgvs.message.search",
+        "lgvs.controller.search"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Slash opens a native InputBox, updates filter text, clamps selection, and rerenders; no physical text-search harness is claimed here.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.shared-navigation",
+          "lgvs.message.navigation",
+          "lgvs.message.search",
+          "lgvs.controller.search"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "Slash opens a native InputBox, updates filter text, clamps selection, and rerenders; no physical text-search harness is claimed here."
+      }
+    },
+    {
+      "id": "binding.list-panel-navigation.h.scroll-left",
+      "rowType": "binding",
+      "section": "List panel navigation",
+      "context": "List panel navigation",
+      "key": "H",
+      "action": "Scroll left",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 50,
+              "endLine": 50,
+              "text": "| `` H `` | Scroll left |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 50,
+              "endLine": 50,
+              "text": "| `` H `` | Scroll left |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.block",
+        "lgvs.controller.block"
+      ],
+      "focusedTestRefs": [
+        "test.block-navigation",
+        "test.block-transition"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The direct h route is implemented, but it invokes previous panel-block focus rather than horizontal list scrolling; this is an explicit semantic boundary.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.block",
+          "lgvs.controller.block"
+        ],
+        "focusedTestRefs": [
+          "test.block-navigation",
+          "test.block-transition"
+        ],
+        "partialBoundary": "The direct h route is implemented, but it invokes previous panel-block focus rather than horizontal list scrolling; this is an explicit semantic boundary."
+      }
+    },
+    {
+      "id": "binding.list-panel-navigation.l.scroll-right",
+      "rowType": "binding",
+      "section": "List panel navigation",
+      "context": "List panel navigation",
+      "key": "L",
+      "action": "Scroll right",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 51,
+              "endLine": 51,
+              "text": "| `` L `` | Scroll right |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 51,
+              "endLine": 51,
+              "text": "| `` L `` | Scroll right |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.config.universal",
+        "lgvs.router.block",
+        "lgvs.controller.block"
+      ],
+      "focusedTestRefs": [
+        "test.block-navigation",
+        "test.block-transition"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "The direct l route is implemented, but it invokes next panel-block focus rather than horizontal list scrolling; this is an explicit semantic boundary.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.config.universal",
+          "lgvs.router.block",
+          "lgvs.controller.block"
+        ],
+        "focusedTestRefs": [
+          "test.block-navigation",
+          "test.block-transition"
+        ],
+        "partialBoundary": "The direct l route is implemented, but it invokes next panel-block focus rather than horizontal list scrolling; this is an explicit semantic boundary."
+      }
+    },
+    {
+      "id": "binding.status.a.show-cycle-all-branch-logs",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "a",
+      "action": "Show/cycle all branch logs",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 355,
+              "endLine": 355,
+              "text": "| `` a `` | Show/cycle all branch logs |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 355,
+              "endLine": 355,
+              "text": "| `` a `` | Show/cycle all branch logs |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status a executes `git log --all --graph`; it does not expose upstream cycle-state behavior beyond the separate catalog action.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "Status a executes `git log --all --graph`; it does not expose upstream cycle-state behavior beyond the separate catalog action."
+      }
+    },
+    {
+      "id": "binding.status.a.show-cycle-all-branch-logs-reverse",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "A",
+      "action": "Show/cycle all branch logs (reverse)",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 356,
+              "endLine": 356,
+              "text": "| `` A `` | Show/cycle all branch logs (reverse) |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 356,
+              "endLine": 356,
+              "text": "| `` A `` | Show/cycle all branch logs (reverse) |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status A executes `git log --all --graph --reverse`; it does not expose upstream cycle-state behavior beyond the separate catalog action.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "Status A executes `git log --all --graph --reverse`; it does not expose upstream cycle-state behavior beyond the separate catalog action."
+      }
+    },
+    {
+      "id": "binding.status.e.edit-config-file",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "e",
+      "action": "Edit config file",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 352,
+              "endLine": 352,
+              "text": "| `` e `` | Edit config file | Open file in external editor. |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 352,
+              "endLine": 352,
+              "text": "| `` e `` | Edit config file | Open file in external editor. |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status"
+      ],
+      "focusedTestRefs": [
+        "test.status-editor-focus"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status e opens a VS Code text editor after releasing LGVS ownership; external-editor wording/container is adapted to VS Code.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status"
+        ],
+        "focusedTestRefs": [
+          "test.status-editor-focus"
+        ],
+        "partialBoundary": "Status e opens a VS Code text editor after releasing LGVS ownership; external-editor wording/container is adapted to VS Code."
+      }
+    },
+    {
+      "id": "binding.status.enter.switch-to-a-recent-repo",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "<enter>",
+      "action": "Switch to a recent repo",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 354,
+              "endLine": 354,
+              "text": "| `` <enter> `` | Switch to a recent repo |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 354,
+              "endLine": 354,
+              "text": "| `` <enter> `` | Switch to a recent repo |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status",
+        "lgvs.router.repo",
+        "lgvs.message.repo",
+        "lgvs.controller.recent"
+      ],
+      "focusedTestRefs": [
+        "test.status-repo",
+        "test.status-repo-state"
+      ],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status Enter opens a workspace-repository QuickPick and refreshes/focuses the selected root; this is not LazyGit persisted recent-repository history.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status",
+          "lgvs.router.repo",
+          "lgvs.message.repo",
+          "lgvs.controller.recent"
+        ],
+        "focusedTestRefs": [
+          "test.status-repo",
+          "test.status-repo-state"
+        ],
+        "partialBoundary": "Status Enter opens a workspace-repository QuickPick and refreshes/focuses the selected root; this is not LazyGit persisted recent-repository history."
+      }
+    },
+    {
+      "id": "binding.status.o.open-config-file",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "o",
+      "action": "Open config file",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "pkg/config/user_config.go",
+              "startLine": 1074,
+              "endLine": 1074,
+              "text": "\t\t\t\tEditConfig:                        Keybinding{\"<alt+shift+c>\"},",
+              "blobHash": "30ce0377d5ab76e72175d8817b6efcbd05ff63fa",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "pkg/config/user_config.go",
+              "startLine": 1079,
+              "endLine": 1079,
+              "text": "\t\t\t\tEditConfig:                        Keybinding{\"<alt+shift+c>\"},",
+              "blobHash": "9738186d93a8eb2400febf0dc3acd5751ac9b690",
+              "role": "current action line",
+              "fileSha256": "f9603c6e02628381d27d7fc0ccb6b02a897163106557a2e950766cf4baa52781",
+              "blobSha1": "9738186d93a8eb2400febf0dc3acd5751ac9b690"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Canonical upstream evidence is EditConfig=<alt+shift+c>; exact Status o/Open config file has zero matches in both English keybindings and user-config source. LGVS status catalog is a native adaptation.",
+        "actionLookup": {
+          "pinned": {
+            "checkedFiles": [
+              "docs/keybindings/Keybindings_en.md",
+              "pkg/config/user_config.go"
+            ],
+            "pattern": "Open config file",
+            "actualMatchCount": 0,
+            "exitStatus": 1,
+            "stdout": ""
+          },
+          "current": {
+            "checkedFiles": [
+              "docs/keybindings/Keybindings_en.md",
+              "pkg/config/user_config.go"
+            ],
+            "pattern": "Open config file",
+            "actualMatchCount": 0,
+            "exitStatus": 1,
+            "stdout": ""
+          }
+        }
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status o opens the loaded config with VS Code external opening; the canonical upstream evidence is EditConfig alt+shift+c, and exact upstream Open-config-o semantics are absent.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "Status o opens the loaded config with VS Code external opening; the canonical upstream evidence is EditConfig alt+shift+c, and exact upstream Open-config-o semantics are absent."
+      }
+    },
+    {
+      "id": "binding.status.u.check-for-update",
+      "rowType": "binding",
+      "section": "Status",
+      "context": "Status",
+      "key": "u",
+      "action": "Check for update",
+      "upstream": {
+        "pinned": {
+          "evidence": [
+            {
+              "source": "upstream-pinned",
+              "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 353,
+              "endLine": 353,
+              "text": "| `` u `` | Check for update |  |",
+              "blobHash": "4aa202740d049312302e4c5f507826ab41994551",
+              "role": "canonical pinned evidence"
+            }
+          ],
+          "commit": "bea025f5b7abbefe306a252826f1ccb2482baa00"
+        },
+        "current": {
+          "evidence": [
+            {
+              "source": "upstream-current",
+              "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75",
+              "path": "docs/keybindings/Keybindings_en.md",
+              "startLine": 353,
+              "endLine": 353,
+              "text": "| `` u `` | Check for update |  |",
+              "blobHash": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee",
+              "role": "current action line",
+              "fileSha256": "89732695ae25745d476f7f0885005f616d65b18f301502809f9916b3405a03e9",
+              "blobSha1": "3ec731bf292629f0e4840d8b0083bfef3dcb33ee"
+            }
+          ],
+          "commit": "ddceff696286811d2adc02e27bad1b275b9b1c75"
+        },
+        "drift": "Pinned/current English action line preserved; no line drift detected."
+      },
+      "lgvsEvidenceRefs": [
+        "lgvs.router.status",
+        "lgvs.controller.status"
+      ],
+      "focusedTestRefs": [],
+      "focusedTestExecution": "not-run (read-only evidence lane)",
+      "verdict": "RUNTIME_FOUND",
+      "classification": "PARTIAL",
+      "boundary": "Status u shows a native informational message that updates are handled by VS Code/Marketplace; it does not perform a LazyGit self-update check.",
+      "nearMisses": [],
+      "acceptanceProof": {
+        "expectedVerdict": "PARTIAL",
+        "kind": "runtime-route",
+        "directRuntimeRouteRefs": [
+          "lgvs.router.status",
+          "lgvs.controller.status"
+        ],
+        "focusedTestRefs": [],
+        "partialBoundary": "Status u shows a native informational message that updates are handled by VS Code/Marketplace; it does not perform a LazyGit self-update check."
+      }
+    }
+  ],
+  "missingSet": [],
+  "blockers": [],
+  "evidenceIndex": {
+    "lgvs.config.universal": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/lazygitConfig.ts",
+      "startLine": 43,
+      "endLine": 47,
+      "text": "    quit: 'q', quitAlt1: '<ctrl+c>', return: '<esc>', togglePanel: '<tab>', prevItem: '<up>', nextItem: '<down>', prevItemAlt: 'k', nextItemAlt: 'j',\n    prevPage: ',', nextPage: '.', gotoTop: '<', gotoBottom: '>', gotoTopAlt: '<home>', gotoBottomAlt: '<end>', toggleRangeSelect: 'v', rangeSelectDown: '<shift+down>', rangeSelectUp: '<shift+up>',\n    prevBlock: '<left>', nextBlock: '<right>', prevBlockAlt: 'h', nextBlockAlt: 'l', prevBlockAlt2: '<backtab>', nextBlockAlt2: '<tab>', jumpToBlock: ['1', '2', '3', '4', '5'], focusMainView: '0',\n    select: '<space>', goInto: '<enter>', remove: 'd', new: 'n', edit: 'e', openFile: 'o', pushFiles: 'P', pullFiles: 'p', refresh: 'R', startSearch: '/', copyToClipboard: '<c-o>',\n    diffingMenu: 'W', diffingMenuAlt: '<ctrl+e>', createRebaseOptionsMenu: 'm', toggleWhitespaceInDiffView: '<ctrl+w>', increaseContextInDiffView: '}', decreaseContextInDiffView: '{', increaseRenameSimilarityThreshold: ')', decreaseRenameSimilarityThreshold: '(', undo: 'z', redo: 'Z'",
+      "blobHash": "c64e11740b5cec8338a20f56119366eb65d214ce",
+      "role": "default keymap fields and aliases"
+    },
+    "lgvs.router.shared-navigation": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1667,
+      "endLine": 1667,
+      "text": "        if(e.key==='?'){e.preventDefault();vscode.postMessage({type:'helpMenu'});return;} if(panel!=='conflicts'&&hit(e,u.undo)){e.preventDefault();vscode.postMessage({type:'dogfoodBoundary',event:'reflogUndo',key:norm(e)});vscode.postMessage({type:'reflogUndo'});return;} if(panel!=='conflicts'&&hit(e,u.redo)){e.preventDefault();vscode.postMessage({type:'reflogRedo'});return;} if(hit(e,u.focusMainView)){e.preventDefault();vscode.postMessage({type:'focusMainView'});return;} if(e.shiftKey&&e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:1});return;} if(e.shiftKey&&e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:-1});return;} if(e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;} if(hit(e,u.prevPage)){e.preventDefault();vscode.postMessage({type:'move',delta:-10});return;} if(hit(e,u.nextPage)){e.preventDefault();vscode.postMessage({type:'move',delta:10});return;} if(hit(e,u.gotoTop,u.gotoTopAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'top'});return;} if(hit(e,u.gotoBottom,u.gotoBottomAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'bottom'});return;} if(hit(e,u.toggleRangeSelect)){e.preventDefault();vscode.postMessage({type:'rangeToggle'});return;} if(hit(e,u.startSearch)){e.preventDefault();vscode.postMessage({type:'search'});return;} if(panel==='files'&&hit(e,f.openStatusFilter)){e.preventDefault();vscode.postMessage({type:'statusFilter'});return;} if(panel==='files'&&hit(e,f.toggleTreeView)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.collapseAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.expandAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(hit(e,u.nextItem,u.nextItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(hit(e,u.prevItem,u.prevItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "webview navigation router"
+    },
+    "lgvs.message.navigation": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 175,
+      "endLine": 178,
+      "text": "        if (type === 'move') await this.move(panel, message.delta);\n        if (type === 'moveTo') await this.moveTo(panel, message.position);\n        if (type === 'rangeToggle') await this.toggleRange(panel);\n        if (type === 'rangeMove') await this.rangeMove(panel, message.delta);",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "navigation message dispatch"
+    },
+    "lgvs.controller.move": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 781,
+      "endLine": 806,
+      "text": "  private async move(viewPanel: ViewPanel, delta: number) {\n    this.ownsModeStatus = true;\n    const panel = this.panelForView(viewPanel);\n    this.activePanel = panel;\n    this.updateModeStatusBar();\n    const len = this.activeLength(panel);\n    if (!len) return;\n    this.selectionEpoch++;\n    if (panel === 'commits' && !this.commitFilesController.commit) { const moved = moveCommitSelection(this.commitRange, this.commitSelected, delta, len); this.commitRange = moved.range; this.commitSelected = moved.selected; } else this.setActiveIndex(panel, Math.max(0, Math.min(len - 1, this.activeIndex(panel) + delta)));\n    this.persistNavigationState();\n    this.renderActivePanel(viewPanel);\n    if (panel === 'files') this.scheduleFilesPreview(viewPanel); else await this.openCurrent(viewPanel, true).catch(() => undefined);\n  }\n  private async moveTo(viewPanel: ViewPanel, position: 'top' | 'bottom') {\n    const panel = this.panelForView(viewPanel);\n    const len = this.activeLength(panel);\n    if (!len) return;\n    this.ownsModeStatus = true;\n    this.activePanel = panel;\n    this.selectionEpoch++;\n    const nextIndex = position === 'top' ? 0 : len - 1; if (panel === 'commits' && !this.commitFilesController.commit) { const moved = moveCommitSelection(this.commitRange, this.commitSelected, nextIndex - this.commitSelected, len); this.commitRange = moved.range; this.commitSelected = moved.selected; } else this.setActiveIndex(panel, nextIndex);\n    if (panel === 'files') { this.fileRangeAnchor = undefined; this.fileRangeSelected.clear(); }\n    this.persistNavigationState();\n    this.updateModeStatusBar();\n    this.renderActivePanel(viewPanel);\n    if (panel === 'files') this.scheduleFilesPreview(viewPanel); else await this.openCurrent(viewPanel, true).catch(() => undefined);",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "selection/page/top-bottom controller"
+    },
+    "lgvs.router.block": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1668,
+      "endLine": 1668,
+      "text": "        if(hit(e,u.createRebaseOptionsMenu)){e.preventDefault();vscode.postMessage({type:'operationOptions'});return;} if(hit(e,u.diffingMenu,u.diffingMenuAlt)){e.preventDefault();vscode.postMessage({type:'diffingMenu'});return;} if(hit(e,blockNavigation.next)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:1});return;} if(hit(e,blockNavigation.previous)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:-1});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "block navigation router"
+    },
+    "lgvs.controller.block": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 830,
+      "endLine": 835,
+      "text": "  private async moveBlock(viewPanel: ViewPanel, delta: number) {\n    const current = this.activeViewPanel() || viewPanel;\n    const currentIndex = PANEL_ORDER.indexOf(current);\n    const next = PANEL_ORDER[((currentIndex >= 0 ? currentIndex : 0) + delta + PANEL_ORDER.length) % PANEL_ORDER.length];\n    this.ownsModeStatus = true; await this.focusPanel(next, { from: current, to: next });\n  }",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "panel block focus controller"
+    },
+    "lgvs.message.search": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 215,
+      "endLine": 215,
+      "text": "        if (type === 'search') await this.searchPanel();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "search message dispatch"
+    },
+    "lgvs.controller.search": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1566,
+      "endLine": 1573,
+      "text": "  private async searchPanel() {\n    const value = await vscode.window.showInputBox({ title: `Search ${this.title(this.activePanel)}`, value: this.filterText, prompt: 'Empty clears the filter.' });\n    if (value === undefined) return;\n    this.filterText = value;\n    this.selectionEpoch++;\n    this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText });\n    this.clampSelections();\n    this.renderAll();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "search input/filter controller"
+    },
+    "lgvs.router.escape": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1674,
+      "endLine": 1674,
+      "text": "        if(hit(e,u.togglePanel)){e.preventDefault();vscode.postMessage({type:'togglePanel'});return;} if(hit(e,u.return)){e.preventDefault();vscode.postMessage({type:'back'});return;} if(e.key==='Backspace'){e.preventDefault();vscode.postMessage({type:'clearFilter'});return;} if(hit(e,u.refresh,f.refreshFiles)){e.preventDefault();vscode.postMessage({type:'refresh'});return;} if(hit(e,u.quit)){e.preventDefault();vscode.postMessage({type:'close'});return;} if(panel==='hunks'&&hit(e,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'toggleHunkSelection'});return;} });",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "configured return/escape router"
+    },
+    "lgvs.message.back": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 221,
+      "endLine": 221,
+      "text": "        if (type === 'back') await this.back(panel);",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "back message dispatch"
+    },
+    "lgvs.router.operation": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1668,
+      "endLine": 1668,
+      "text": "        if(hit(e,u.createRebaseOptionsMenu)){e.preventDefault();vscode.postMessage({type:'operationOptions'});return;} if(hit(e,u.diffingMenu,u.diffingMenuAlt)){e.preventDefault();vscode.postMessage({type:'diffingMenu'});return;} if(hit(e,blockNavigation.next)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:1});return;} if(hit(e,blockNavigation.previous)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:-1});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "operation-options key router"
+    },
+    "lgvs.message.operation": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 192,
+      "endLine": 192,
+      "text": "        if (type === 'operationOptions') await this.openOperationOptions();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "operation-options dispatch"
+    },
+    "lgvs.controller.operation": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 271,
+      "endLine": 280,
+      "text": "  async openOperationOptions(target?: string | { repoPath?: string }) {\n    // Status acts on its highlighted repository. Other panels act only on the\n    // explicitly active repository, never the first folder in a multi-repo UI.\n    const selected = this.activeViewPanel() === 'status' ? this.statusTree?.selection?.[0] : undefined;\n    const explicitRepoPath = typeof target === 'string' ? target : target?.repoPath;\n    const repoPath = explicitRepoPath ?? (typeof selected?.id === 'string' ? selected.id : getActiveWorkspaceRoot());\n    if (!repoPath) return;\n    const isAvailable = () => fs.existsSync(repoPath);\n    if (!isAvailable()) return;\n    await showGitOperationOptions(repoPath, isAvailable, () => this.refresh(true));",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "selected-repository operation controller"
+    },
+    "lgvs.operation.controller": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/statusGitOperation.ts",
+      "startLine": 6,
+      "endLine": 33,
+      "text": "export async function showGitOperationOptions(repoPath: string, isAvailable: () => boolean, onDone: () => Promise<void>) {\n  if (!isAvailable()) return;\n  const state = detectGitOperationState(repoPath);\n  if (!state) return;\n  await pickGitAction(state.menuTitle, state.actions.map(action => ({\n    key: action.key,\n    label: action.label,\n    run: async () => runGitOperationAction(repoPath, isAvailable, state, action, onDone)\n  })));\n}\n\nasync function runGitOperationAction(repoPath: string, isAvailable: () => boolean, openedState: GitOperationState, action: GitOperationAction, onDone: () => Promise<void>) {\n  if (!isAvailable()) throw new Error('The selected Status repository is no longer available. Refresh and try again.');\n  const current = detectGitOperationState(repoPath);\n  if (!current || current.kind !== openedState.kind || current.identity !== openedState.identity || !current.actions.some(candidate => candidate.command === action.command)) {\n    throw new Error('This Git operation changed while the menu was open. Refresh and try again.');\n  }\n  if (action.requiresConfirmation) {\n    const confirmed = await vscode.window.showWarningMessage(`Are you sure you want to abort the current ${current.kind}?`, { modal: true }, 'Abort');\n    if (confirmed !== 'Abort') return;\n    const afterConfirmation = detectGitOperationState(repoPath);\n    if (!isAvailable() || !afterConfirmation || afterConfirmation.kind !== current.kind || afterConfirmation.identity !== current.identity) {\n      throw new Error('This Git operation changed while confirmation was open. Refresh and try again.');\n    }\n  }\n  // Deliberately do not stage anything. Git remains the continue/skip safety boundary.\n  await git(action.args, repoPath, { GIT_EDITOR: 'true' });\n  await onDone();",
+      "blobHash": "97d64cff819bf3e9fe849646566a061c3bc689c7",
+      "role": "operation menu, revalidation, confirmation, Git argv, refresh"
+    },
+    "lgvs.operation.state": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/gitOperationState.ts",
+      "startLine": 66,
+      "endLine": 90,
+      "text": "function actions(operation: GitOperationKind, canSkip: boolean): GitOperationAction[] {\n  const result: GitOperationAction[] = [\n    { command: 'continue', key: 'c', label: 'continue', args: [operation, '--continue'] },\n    { command: 'abort', key: 'a', label: 'abort', args: [operation, '--abort'], requiresConfirmation: true }\n  ];\n  if (canSkip) result.push({ command: 'skip', key: 's', label: 'skip', args: [operation, '--skip'] });\n  return result;\n}\n\n// Keep upstream precedence: revert > cherry-pick > merge > rebase. This\n// matters when a sequencer operation is nested inside an interactive rebase.\nexport function detectGitOperationState(cwd: string): GitOperationState | undefined {\n  if (existsGitPath(cwd, 'REVERT_HEAD')) {\n    return { kind: 'revert', label: 'reverting', menuTitle: 'Revert options', identity: operationIdentity(cwd, ['REVERT_HEAD']), actions: actions('revert', true) };\n  }\n  if (existsGitPath(cwd, 'CHERRY_PICK_HEAD') && !cherryPickIsPartOfRebase(cwd)) {\n    return { kind: 'cherry-pick', label: 'cherry-picking', menuTitle: 'Cherry-pick options', identity: operationIdentity(cwd, ['CHERRY_PICK_HEAD']), actions: actions('cherry-pick', true) };\n  }\n  if (existsGitPath(cwd, 'MERGE_HEAD')) {\n    return { kind: 'merge', label: 'merging', menuTitle: 'Merge options', identity: operationIdentity(cwd, ['MERGE_HEAD', 'MERGE_MSG']), actions: actions('merge', false) };\n  }\n  if (existsGitPath(cwd, 'rebase-merge') || existsGitPath(cwd, 'rebase-apply')) {\n    return { kind: 'rebase', label: 'rebasing', menuTitle: 'Rebase options', identity: operationIdentity(cwd, ['rebase-merge', 'rebase-merge/orig-head', 'rebase-merge/stopped-sha', 'rebase-apply', 'rebase-apply/orig-head']), actions: actions('rebase', true) };\n  }\n  return undefined;",
+      "blobHash": "66e934317b1c682d1ca19914b2df19ac3eb555b9",
+      "role": "operation action order and state detection"
+    },
+    "lgvs.router.diffing": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1668,
+      "endLine": 1668,
+      "text": "        if(hit(e,u.createRebaseOptionsMenu)){e.preventDefault();vscode.postMessage({type:'operationOptions'});return;} if(hit(e,u.diffingMenu,u.diffingMenuAlt)){e.preventDefault();vscode.postMessage({type:'diffingMenu'});return;} if(hit(e,blockNavigation.next)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:1});return;} if(hit(e,blockNavigation.previous)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:-1});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "diffing-options key router"
+    },
+    "lgvs.message.diffing": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 218,
+      "endLine": 218,
+      "text": "        if (type === 'diffingMenu') await this.diffingMenu();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "diffing menu dispatch"
+    },
+    "lgvs.controller.diffing": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1590,
+      "endLine": 1600,
+      "text": "  private async diffingMenu() {\n    const u = this.lazygitKeymap.universal as any;\n    await pickGitAction('Diffing menu', [\n      { key: this.keyLabel(u.toggleWhitespaceInDiffView) || '<ctrl+w>', label: '$(whitespace) Toggle whitespace in diff view', description: this.lazygitGit.ignoreWhitespaceInDiffView ? 'currently ignoring whitespace' : 'currently showing whitespace', run: async () => { this.lazygitGit.ignoreWhitespaceInDiffView = !this.lazygitGit.ignoreWhitespaceInDiffView; this.statusLine = `Whitespace ${this.lazygitGit.ignoreWhitespaceInDiffView ? 'ignored' : 'shown'}`; } },\n      { key: this.keyLabel(u.increaseContextInDiffView) || '}', label: '$(add) Increase diff context size', description: String(this.lazygitGit.diffContextSize), run: async () => { this.lazygitGit.diffContextSize = Math.min(99, Number(this.lazygitGit.diffContextSize || 0) + 1); this.statusLine = `Diff context: ${this.lazygitGit.diffContextSize}`; } },\n      { key: this.keyLabel(u.decreaseContextInDiffView) || '{', label: '$(remove) Decrease diff context size', description: String(this.lazygitGit.diffContextSize), run: async () => { this.lazygitGit.diffContextSize = Math.max(0, Number(this.lazygitGit.diffContextSize || 0) - 1); this.statusLine = `Diff context: ${this.lazygitGit.diffContextSize}`; } },\n      { key: this.keyLabel(u.increaseRenameSimilarityThreshold) || ')', label: '$(diff-renamed) Increase rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.min(100, Number(this.lazygitGit.renameSimilarityThreshold || 0) + 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },\n      { key: this.keyLabel(u.decreaseRenameSimilarityThreshold) || '(', label: '$(diff-renamed) Decrease rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.max(0, Number(this.lazygitGit.renameSimilarityThreshold || 0) - 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },\n    ]);\n    await this.refresh(true);\n    await this.restorePanelFocusAfterModal(this.activeViewPanel());",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "diffing menu actions and refresh/focus"
+    },
+    "lgvs.router.pushpull": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1672,
+      "endLine": 1672,
+      "text": "        if(panel==='files'&&hit(e,f.toggleStagedAll)){e.preventDefault();vscode.postMessage({type:'stageAll'});return;} if(panel==='files'&&hit(e,f.commitChangesWithoutHook)){e.preventDefault();vscode.postMessage({type:'commitNoVerify'});return;} if(panel==='files'&&hit(e,f.amendLastCommit)){e.preventDefault();vscode.postMessage({type:'amendLastCommit'});return;} if(panel==='files'&&hit(e,f.commitChangesWithEditor)){e.preventDefault();vscode.postMessage({type:'commitWithEditor'});return;} if((panel==='files'||panel==='status')&&hit(e,f.commitChanges)){e.preventDefault();vscode.postMessage({type:'commit'});return;} if(hit(e,u.pushFiles,u.push)){e.preventDefault();vscode.postMessage({type:'push'});return;} if(hit(e,u.pullFiles,u.pull)){e.preventDefault();vscode.postMessage({type:'pull'});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "push/pull key router"
+    },
+    "lgvs.message.pushpull": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 207,
+      "endLine": 208,
+      "text": "        if (type === 'push') await this.push();\n        if (type === 'pull') await this.pull();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "push/pull message dispatch"
+    },
+    "lgvs.controller.pushpull": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1161,
+      "endLine": 1162,
+      "text": "  private async push() { await runGitAction('Push', ['push']); await this.refresh(true); }\n  private async pull() { await runGitAction('Pull', ['pull']); await this.refresh(true); }",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "push/pull Git actions and refresh"
+    },
+    "lgvs.router.refresh": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1674,
+      "endLine": 1674,
+      "text": "        if(hit(e,u.togglePanel)){e.preventDefault();vscode.postMessage({type:'togglePanel'});return;} if(hit(e,u.return)){e.preventDefault();vscode.postMessage({type:'back'});return;} if(e.key==='Backspace'){e.preventDefault();vscode.postMessage({type:'clearFilter'});return;} if(hit(e,u.refresh,f.refreshFiles)){e.preventDefault();vscode.postMessage({type:'refresh'});return;} if(hit(e,u.quit)){e.preventDefault();vscode.postMessage({type:'close'});return;} if(panel==='hunks'&&hit(e,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'toggleHunkSelection'});return;} });",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "refresh key router"
+    },
+    "lgvs.message.refresh": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 219,
+      "endLine": 219,
+      "text": "        if (type === 'refresh') await this.refresh(true);",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "refresh message dispatch"
+    },
+    "lgvs.controller.refresh": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 630,
+      "endLine": 631,
+      "text": "  private async refresh(updatePreview: boolean) {\n    await this.refreshCoordinator.request(updatePreview, async refreshPreview => {",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "refresh coordinator controller"
+    },
+    "lgvs.router.status": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1670,
+      "endLine": 1670,
+      "text": "        const b=keymap.branches, st=keymap.stash; if(panel==='status'&&['o','e','a','A','u','<enter>'].includes(norm(e))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='hunks'&&hit(e,u.select,u.togglePanel,u.remove,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='branches'&&hit(e,u.select,u.new,u.remove,b.checkoutBranchByName,b.checkoutPreviousBranch,b.renameBranch,b.mergeIntoCurrentBranch,b.rebaseBranch,b.forceCheckoutBranch,b.setUpstream,b.fastForward,b.createTag,b.sortOrder)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='stash'&&hit(e,u.goInto,st.apply,st.popStash,st.newBranch,st.renameStash,u.remove)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='tags'&&hit(e,u.select,u.new,u.remove,b.createTag,b.pushTag)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='remotes'&&hit(e,u.new,u.edit,u.remove,b.fetchRemote,b.addForkRemote)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='conflicts'&&(hit(e,u.goInto,u.openFile)||['1','2','b','m'].includes(norm(e)))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "Status action key router"
+    },
+    "lgvs.controller.status": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 918,
+      "endLine": 925,
+      "text": "  private statusCommandCatalog(): GitMenuItem[] {\n    return [\n      { key: 'o', label: '$(go-to-file) Open lazygit config', description: this.lazygitConfigFiles[0] ?? 'No config loaded', run: async () => { const cfg = this.lazygitConfigFiles[0]; if (cfg) await vscode.env.openExternal(vscode.Uri.file(cfg)); else vscode.window.showInformationMessage('LazyGitVS: lazygit config not found; using defaults.'); } },\n      { key: 'e', label: '$(edit) Edit lazygit config', description: this.lazygitConfigFiles[0] ?? 'No config loaded', run: async () => { const cfg = this.lazygitConfigFiles[0]; if (cfg) { await this.releaseEditorOwnership(); const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(cfg)), { preview: false }); await focusOpenedEditor(editor, () => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); } else vscode.window.showInformationMessage('LazyGitVS: lazygit config not found; using defaults.'); } },\n      { key: 'a', label: '$(git-commit) Show all branch log', description: 'git log --all --graph', run: async () => showText('LazyGitVS All Branch Log', await git(['log', '--all', '--graph', '--decorate=short', '--oneline', '--max-count=200'])) },\n      { key: 'A', label: '$(git-commit) Show all branch log reversed', description: 'git log --all --graph --reverse', run: async () => showText('LazyGitVS All Branch Log', await git(['log', '--all', '--graph', '--decorate=short', '--oneline', '--reverse', '--max-count=200'])) },\n      { key: 'u', label: '$(cloud-download) Check for updates', description: 'Use VS Code extension updates', run: async () => { await vscode.window.showInformationMessage('LazyGitVS updates are handled by VS Code / Marketplace.'); } },\n      { key: '<enter>', label: '$(repo) Switch to workspace repository', description: this.workspaceRepos.length ? `${this.workspaceRepos.length} repos available` : 'No repos discovered', run: async () => this.recentReposMenu() },",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "Status command catalog"
+    },
+    "lgvs.router.repo": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1671,
+      "endLine": 1671,
+      "text": "        if(hit(e,u.select)){e.preventDefault();vscode.postMessage({type:'toggle'});return;} if(panel==='status'&&hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'repoMenu'});return;} if(hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'enter'});return;} if(hit(e,u.openFile)){e.preventDefault();vscode.postMessage({type:'openFile'});return;} if(hit(e,u.edit)){e.preventDefault();vscode.postMessage({type:'editFile'});return;} if(panel==='files'&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.copyPath,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyPath'});return;} if(panel!=='files'&&hit(e,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.ignoreFile)){e.preventDefault();vscode.postMessage({type:'ignoreMenu'});return;} if(panel==='files'&&hit(e,f.fetch)){e.preventDefault();vscode.postMessage({type:'fetch'});return;}",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "Status repository-entry router"
+    },
+    "lgvs.message.repo": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 191,
+      "endLine": 191,
+      "text": "        if (type === 'repoMenu') await this.recentReposMenu();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "repository menu dispatch"
+    },
+    "lgvs.controller.recent": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 928,
+      "endLine": 959,
+      "text": "  private async recentReposMenu() {\n    const repos = await discoverWorkspaceRepositories();\n    this.workspaceRepos = repos;\n    if (!repos.length) { vscode.window.showInformationMessage('LazyGitVS: no Git repositories found in this workspace.'); return; }\n    const current = getActiveWorkspaceRoot();\n    const items = repos.map(repo => ({\n      label: `${repo.path === current ? '$(check) ' : ''}${repo.name}`,\n      description: repoChangeDescription(repo),\n      detail: `${repo.branch} · ${repo.path}`,\n      repo\n    }));\n    const qp = vscode.window.createQuickPick<typeof items[number]>();\n    qp.title = 'Recent repositories';\n    qp.placeholder = 'Switch to a workspace repository';\n    qp.items = items;\n    qp.activeItems = items.filter(item => item.repo.path === current).slice(0, 1);\n    const picked = await new Promise<typeof items[number] | undefined>(resolve => {\n      let settled = false;\n      qp.onDidAccept(() => { settled = true; resolve(qp.activeItems[0]); qp.hide(); });\n      qp.onDidHide(() => { if (!settled) resolve(undefined); qp.dispose(); });\n      qp.show();\n    });\n    if (!picked) return;\n    await this.selectRepository(picked.repo.path);\n  }\n  private async selectRepository(repoPath: string) { const repos = this.workspaceRepos.length ? this.workspaceRepos : await discoverWorkspaceRepositories();\n    const repo = repos.find(repo => repo.path === repoPath);\n    if (!repo) return this.recentReposMenu();\n    const clearedCopiedCommits = !!this.cherryPickBuffer.sourceRepoPath && this.cherryPickBuffer.sourceRepoPath !== repo.path; if (clearedCopiedCommits) this.cherryPickBuffer = resetCherryPickBuffer();\n    this.cancelFilesPreview(); this.commitRange = EMPTY_COMMIT_RANGE; await this.resetCommitFilesState(); if (this.editorHunkMode || this.editorEditMode) await this.setEditorHunkMode(false);\n    setActiveWorkspaceRoot(repo.path); this.selectionEpoch++; this.workspaceRepos = repos; this.statusLine = `Repository: ${repo.name}${clearedCopiedCommits ? ' · copied commits cleared' : ''}`;\n    await this.refresh(true); await this.focusPanel('status');",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "workspace repository QuickPick and selection transition"
+    },
+    "lgvs.message.status-filter": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 217,
+      "endLine": 217,
+      "text": "        if (type === 'statusFilter') await this.statusFilterMenu();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "Files status-filter dispatch near miss"
+    },
+    "lgvs.controller.status-filter": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 1575,
+      "endLine": 1588,
+      "text": "  private async statusFilterMenu() {\n    const item = await vscode.window.showQuickPick([\n      { label: 'r No filter', value: 'all' as const },\n      { label: 's Filter staged files', value: 'staged' as const },\n      { label: 'u Filter unstaged files', value: 'unstaged' as const },\n      { label: 't Filter tracked files', value: 'tracked' as const },\n      { label: 'T Filter untracked files', value: 'untracked' as const },\n    ], { title: 'Filtering menu' });\n    if (!item) return;\n    this.fileStatusFilter = item.value;\n    this.selected = 0;\n    this.selectionEpoch++;\n    this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText });\n    this.renderAll();",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "Files status-filter QuickPick near miss"
+    },
+    "lgvs.git-actions.patch": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/gitActions.ts",
+      "startLine": 22,
+      "endLine": 23,
+      "text": "  const diffArgs = ['diff', '--unified=0', ...gitDiffConfigArgs(gitConfig, false).filter(arg => !arg.startsWith('--unified=')), '--', file.path];\n  const cachedDiffArgs = ['diff', '--cached', '--unified=0', ...gitDiffConfigArgs(gitConfig, false).filter(arg => !arg.startsWith('--unified=')), '--', file.path];",
+      "blobHash": "dbee4ca346aae9e2bb43e766e6f25a4949b0661f",
+      "role": "ordinary file diff patch builder near miss"
+    },
+    "test.diffing": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/parityNextMilestones.test.js",
+      "startLine": 26,
+      "endLine": 30,
+      "text": "assert(extension.includes('private async diffingMenu()'), 'Global W/<ctrl-e> diffing menu must exist');\nassert(extension.includes('toggleWhitespaceInDiffView'), 'Diffing menu must include whitespace toggle');\nassert(extension.includes('increaseContextInDiffView') && extension.includes('decreaseContextInDiffView'), 'Diffing menu must include diff context size +/- actions');\nassert(extension.includes('increaseRenameSimilarityThreshold') && extension.includes('decreaseRenameSimilarityThreshold'), 'Diffing menu must include rename similarity +/- actions');\nassert(extension.includes(\"vscode.postMessage({type:'diffingMenu'})\"), 'Webview key routing must send W/<ctrl-e> to diffing menu');",
+      "blobHash": "f903b8e3039d129a06d66f7e8f3f07f71fcc6d62",
+      "role": "diffing route/options source guard"
+    },
+    "test.pushpull": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/lazygitWorkflowParity.test.js",
+      "startLine": 9,
+      "endLine": 18,
+      "text": "assert(configSource.includes(\"pushFiles: 'P'\"), 'LazyGit names the global push key pushFiles; LGVS must read the real lazygit config key, not invent universal.push');\nassert(configSource.includes(\"pullFiles: 'p'\"), 'LazyGit names the global pull key pullFiles; pressing p in 2 Files should route through pullFiles');\nassert(!configSource.includes(\"push: 'P'\"), 'Do not keep LGVS-only universal.push in the default keymap; it silently ignores lazygit user configs');\nassert(!configSource.includes(\"pull: 'p'\"), 'Do not keep LGVS-only universal.pull in the default keymap; it silently ignores lazygit user configs');\nassert(extensionSource.includes(\"hit(e,u.pushFiles,u.push)\"), 'Webview key routing must prefer lazygit universal.pushFiles, with legacy u.push only as fallback');\nassert(extensionSource.includes(\"hit(e,u.pullFiles,u.pull)\"), 'Webview key routing must prefer lazygit universal.pullFiles, with legacy u.pull only as fallback');\nassert(extensionSource.includes(\"function keysEqual(expected,typed){ if(expected.startsWith('<')&&expected.endsWith('>'))return expected.toLowerCase()===typed.toLowerCase(); return expected===typed; }\"), 'Webview key matching must be case-sensitive for printable lazygit keys: p must not match P/pushFiles');\nassert(!extensionSource.includes(\"String(b).toLowerCase() === k.toLowerCase()\"), 'Webview hit() must not compare every key case-insensitively; that makes p trigger P actions');\nassert(extensionSource.includes(\"if(hit(e,u.pushFiles,u.push)){e.preventDefault();vscode.postMessage({type:'push'});return;}\"), 'LazyGit P is Push, not a Push options menu');\nassert(extensionSource.includes(\"if(hit(e,u.pullFiles,u.pull)){e.preventDefault();vscode.postMessage({type:'pull'});return;}\"), 'LazyGit p is Pull, not a Pull/fetch options menu');",
+      "blobHash": "25ae1acd2396a556b83899a3c125477164916a0d",
+      "role": "push/pull key and route source guard"
+    },
+    "test.operation.route": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/operationStatusParity.test.js",
+      "startLine": 18,
+      "endLine": 32,
+      "text": "assert(operation.includes(\"detectGitOperationState(repoPath)\"), 'operation actions must re-read Git state instead of trusting a stale Status row');\nassert(operation.includes(\"current.identity !== openedState.identity\") && operation.includes(\"afterConfirmation.identity !== current.identity\"), 'operation actions must reject a replaced same-kind operation before and after confirmation');\nassert(operation.includes(\"if (!isAvailable())\"), 'operation actions must reject a repository that disappeared while the menu was open');\nassert(gitService.includes('env: { ...process.env, ...envOverrides }'), 'Git execution must merge operation-only environment overrides without losing PATH or the host environment');\nassert(config.includes(\"createRebaseOptionsMenu: 'm'\"), 'default operation options key must match lazygit createRebaseOptionsMenu=m');\n\nconst operationBinding = pkg.contributes.keybindings.find(binding => binding.command === 'lazygitvs.openOperationOptions');\nassert.deepStrictEqual(operationBinding, {\n  key: 'm',\n  command: 'lazygitvs.openOperationOptions',\n  when: 'focusedView == lazygitvs.statusView && lazygitvs.statusViewVisible && !editorTextFocus'\n}, 'm must be scoped to the visible native Status view and never steal editor input');\nassert(extension.includes('hit(e,u.createRebaseOptionsMenu)') && extension.includes(\"type:'operationOptions'\"), 'webview panels must route the configured global lazygit operation-options key');\nassert(extension.includes(\"explicitRepoPath ?? (typeof selected?.id === 'string' ? selected.id : getActiveWorkspaceRoot())\"), 'operation options must use an explicit target, selected Status repo, or active repo, never an implicit first repo');\nassert(operation.includes('if (!isAvailable())') && operation.includes('detectGitOperationState(repoPath)'), 'operation execution must revalidate both repository target and operation state');",
+      "blobHash": "4b44915f0360c9de6174f0c60ef8e954cbf7cc38",
+      "role": "operation route/revalidation source guard"
+    },
+    "test.operation.git": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/gitOperationState.test.js",
+      "startLine": 67,
+      "endLine": 89,
+      "text": "  const state = detectGitOperationState(dir);\n  assert.equal(state.kind, 'merge');\n  assert.equal(state.label, 'merging');\n  assert.equal(state.menuTitle, 'Merge options');\n  assert.deepEqual(state.actions.map(action => [action.key, action.label]), [['c', 'continue'], ['a', 'abort']]);\n  assert.throws(() => runOperationAction(dir, state.actions[0]), /unmerged|conflict|resolved/i, 'continue must not stage conflict resolutions implicitly');\n  assert.equal(detectGitOperationState(dir).kind, 'merge', 'a rejected unstaged continue must leave the operation intact');\n  resolveAndStage(dir);\n  runOperationAction(dir, state.actions[0]);\n  assert.equal(detectGitOperationState(dir), undefined, 'merge continue must finish only after explicit staging');\n});\n\ntest('rebase Status state exposes c/a/s in upstream order and abort is confirmed by the UI layer', dir => {\n  createConflictBranches(dir);\n  try { git(dir, 'rebase', 'other'); } catch (_) {}\n  const state = detectGitOperationState(dir);\n  assert.equal(state.kind, 'rebase');\n  assert.equal(state.label, 'rebasing');\n  assert.equal(state.menuTitle, 'Rebase options');\n  assert.deepEqual(state.actions.map(action => [action.key, action.label]), [['c', 'continue'], ['a', 'abort'], ['s', 'skip']]);\n  assert.equal(state.actions[1].requiresConfirmation, true);\n  git(dir, ...state.actions[1].args);\n  assert.equal(detectGitOperationState(dir), undefined, 'rebase abort must perform the real Git abort');",
+      "blobHash": "7ce7b9c780172f61972a879f11e55f7162d31984",
+      "role": "real Git operation action tests"
+    },
+    "test.block-navigation": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/panelTabNavigation.test.js",
+      "startLine": 38,
+      "endLine": 45,
+      "text": "  assert.strictEqual(panelBlockNavigationDelta(family.previous, universal), -1, `${family.name}: production keyboard router must route previous`);\n  assert.strictEqual(panelBlockNavigationDelta(family.next, universal), 1, `${family.name}: production keyboard router must route next`);\n}\nassert.strictEqual(panelBlockNavigationDelta('j', universal), undefined, 'production keyboard router must leave unrelated keys unchanged');\n\nconst customUniversal = { ...universal, prevBlock: 'x', prevBlockAlt: '<disabled>', prevBlockAlt2: '<disabled>', nextBlock: 'y', nextBlockAlt: '<disabled>', nextBlockAlt2: '<disabled>' };\nassert.strictEqual(panelBlockNavigationDelta('x', customUniversal), -1, 'custom previous-block binding must route dynamically');\nassert.strictEqual(panelBlockNavigationDelta('y', customUniversal), 1, 'custom next-block binding must route dynamically');",
+      "blobHash": "19812ab53c578b9bfff7f5cb1b5d5cd9182d4004",
+      "role": "block-navigation binding tests"
+    },
+    "test.block-transition": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/panelTabNavigation.test.js",
+      "startLine": 79,
+      "endLine": 95,
+      "text": "    await moveBlock.call(harness, 'files', blockDelta(family.previous));\n    assert.strictEqual(harness.active, 'status', `${family.name}: Files previous must reach Status`);\n    assert(rendered.includes('status'), `${family.name}: focusing Status must render/arm its real webview keyboard router`);\n\n    rendered.length = 0;\n    await moveBlock.call(harness, 'status', blockDelta(family.next));\n    assert.strictEqual(harness.active, 'files', `${family.name}: Status next must return to Files`);\n    assert(rendered.includes('files'), `${family.name}: returning to Files must render the destination panel`);\n  }\n\n  const { harness: wrapHarness, rendered: wrapRendered } = navigationHarness('status');\n  await moveBlock.call(wrapHarness, 'status', -1);\n  assert.strictEqual(wrapHarness.active, 'remotes', 'Previous from Status must wrap to Remotes');\n  assert(wrapRendered.includes('remotes'), 'wrapped destination must render');\n  await moveBlock.call(wrapHarness, 'remotes', 1);\n  assert.strictEqual(wrapHarness.active, 'status', 'Next from Remotes must wrap to Status');\n  assert(wrapRendered.includes('status'), 'wrapped Status destination must render/arm its keyboard router');",
+      "blobHash": "19812ab53c578b9bfff7f5cb1b5d5cd9182d4004",
+      "role": "block-navigation focus transition tests"
+    },
+    "test.status-repo": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/statusRepoSelection.test.js",
+      "startLine": 34,
+      "endLine": 47,
+      "text": "assert(lazygitConfig.includes(\"recentRepos: '<enter>'\") || extension.includes(\"key: '<enter>', label: '$(repo) Switch to workspace repository'\"), 'Status repo switching must preserve lazygit Status recentRepos=<enter> behavior');\nassert(gitService.includes('export async function discoverWorkspaceRepositories(): Promise<WorkspaceRepository[]>'), 'LGVS must discover available Git repositories inside the VS Code workspace');\nassert(gitService.includes('changeCount: number'), 'Workspace repository discovery must expose a pending-change count for every repo');\nassert(gitService.includes(\"['status', '--porcelain', '-z']\"), 'Pending-change counts must come from real git status porcelain output per repo, not guessed UI state');\nassert(gitService.includes('pendingChangeCountForRepo(repoPath)'), 'Repository discovery must populate change counts before Status renders rows');\nassert(gitService.includes(\"vscode.extensions.getExtension('vscode.git')\"), 'Status repository discovery must start from VS Code Git extension, matching the official SCM view');\nassert(gitService.includes('gitExtension.activate()'), 'LGVS must activate VS Code Git before reading the official repository model');\nassert(gitService.includes('api.repositories'), 'LGVS must include every repository known to VS Code Git SCM, not only workspace folder roots');\nassert(gitService.includes(\"vscode.workspace.getConfiguration('git').get<number>('repositoryScanMaxDepth'\"), 'Fallback repo discovery must use VS Code Git SCM repositoryScanMaxDepth instead of scanning unlimited nested repos');\nassert(gitService.includes(\"vscode.workspace.getConfiguration('git').get<string[]>('repositoryScanIgnoredFolders'\"), 'Fallback repo discovery must use VS Code Git SCM ignored folders');\nassert(gitService.includes('repositoryScanHeadPatterns(maxDepth)'), 'Fallback repo discovery must build bounded .git/HEAD glob patterns from the native scan depth');\nassert(gitService.includes(\"repoRootFor(folder.uri.fsPath)\"), 'Workspace folder Git roots must remain as fallback when VS Code Git has not discovered repos yet');\nassert(!gitService.includes(\"findFiles('**/.git/HEAD'\"), 'Nested fallback discovery must not scan every depth; it must honor git.repositoryScanMaxDepth');\nassert(extension.includes(\"if (panel === 'status') return this.recentReposMenu();\"), 'Enter on 1 Status must open the repository selector, matching lazygit original recent repos behavior');",
+      "blobHash": "9f1f33689053139356ce1f78f41223d736c5e151",
+      "role": "Status repository key/route test"
+    },
+    "test.status-repo-state": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/statusRepoSelection.test.js",
+      "startLine": 68,
+      "endLine": 77,
+      "text": "assert(extension.includes('setActiveWorkspaceRoot(repo.path)'), 'Selecting a repository must switch the active Git root used by LGVS commands');\nassert(extension.includes('private async resetCommitFilesState(clearCommitList = true)') && extension.includes('this.commitFilesController.invalidate()'), 'Commit-files reset must delegate invalidation and drilldown clearing to one controller boundary');\nassert(!extension.includes('commitFilesRepoPath') && !extension.includes('commitFilesGeneration') && !extension.includes('commitFilesOwner ='), 'Commit-files authority must not retain parallel captured-repository/generation/owner fields in the controller');\nassert(extension.includes('getActiveWorkspaceRoot()') && extension.includes('liveRootAfterDiscovery'), 'Discovery must compare the live active workspace root before publishing refreshed state');\nassert(controllerSource.includes('beginLoad') && controllerSource.includes('liveRepo') && controllerSource.includes('selectionEpoch'), 'Commit-files controller must install a complete live-repository/selection token before awaiting Git');\nassert(controllerSource.includes('loadIsCurrent') && controllerSource.includes('return false'), 'Stale or undefined loads must stop before rendering or opening a preview');\nassert(extension.includes('commitFilesHostMessageAllowed') && controllerSource.includes(\"physicalPanel === 'commits'\") && controllerSource.includes(\"activeViewPanel === 'commits'\"), 'Host Commit-files messages must require normalized capability, physical commits panel, and active commits view');\nassert(controllerSource.includes('validateContext: () => this.revalidateOwner(owner)') && controllerSource.includes('canMutate: () => this.ownerIsCurrent(owner)'), 'Mutation actions must finish async owner/ref/status validation, then perform a synchronous capability check before Git');\nassert(controllerSource.includes('revalidateOwner: () => this.revalidateOwner(owner)') && commitFileHunkSource.includes('isHunkCurrent') && commitFileHunkSource.includes('await input.showText'), 'Commit-file HUNK work must use the controller/editor token before publication and focus');\nassert(extension.indexOf('this.workspaceRepos = await discoverWorkspaceRepositories().catch(() => []);') < extension.indexOf('changedFiles(this.lazygitGit)'), 'Refresh must discover workspace repos before Git status so nested/non-root repos can become the active root');",
+      "blobHash": "9f1f33689053139356ce1f78f41223d736c5e151",
+      "role": "repository selection/refresh state test"
+    },
+    "test.status-editor-focus": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/nativePanelFocus.test.js",
+      "startLine": 50,
+      "endLine": 50,
+      "text": "assert(extension.includes(\"await this.releaseEditorOwnership(); const editor = await vscode.window.showTextDocument\"), 'editing lazygit config must release panel ownership before focusing the editor');",
+      "blobHash": "b09d7ebc9b85d07e2469cc7be85367d4107cff90",
+      "role": "config editor focus ownership test"
+    },
+    "test.escape": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/escapeScope.test.js",
+      "startLine": 20,
+      "endLine": 20,
+      "text": "assert(extension.includes(\"if(hit(e,u.return)){e.preventDefault();vscode.postMessage({type:'back'});return;}\"), 'Sidebar webviews must honor lazygit universal.return (<esc>) as Back, e.g. leaving commit-file view');",
+      "blobHash": "17168bce46524af43f2ab128fea037a3e817897f",
+      "role": "Escape scope/router test"
+    },
+    "test.refresh": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/performanceRefreshParallel.test.js",
+      "startLine": 9,
+      "endLine": 21,
+      "text": "const refreshMatch = extension.match(/private async refresh\\(updatePreview: boolean\\) \\{[\\s\\S]*?\\n  private activeViewPanel/);\nassert(refreshMatch, 'Refresh implementation should remain discoverable for performance guards');\nconst refreshBody = refreshMatch[0];\n\nassert(refreshBody.includes('const [files, branchItems, tagItems, remoteItems, commitItems, stashItems] = await Promise.all([changedFiles(this.lazygitGit)'), 'Refresh must include changed files in the parallel Git query batch');\nassert(refreshBody.includes('this.conflictItems = conflictsFromChangedFiles(files);'), 'Refresh must derive conflicts from the already loaded changed files');\nassert(!refreshBody.includes('conflictFiles().catch'), 'Refresh must not call conflictFiles(), which runs a duplicate git status');\nassert(refreshBody.includes('await Promise.all(['), 'Refresh must parallelize independent Git queries after repository context is resolved');\nfor (const query of ['branches().catch(() => [])', 'tags().catch(() => [])', 'remotes().catch(() => [])', 'commits(this.commitListForBranch?.name).catch(() => [])', 'stashes().catch(() => [])']) {\n  assert(refreshBody.includes(query), `Refresh parallel batch must include ${query}`);\n}\n\nassert(gitService.includes('export function conflictsFromChangedFiles(files: ChangedFile[]): ConflictFile[]'), 'gitService must expose a pure conflict derivation helper for refresh reuse');",
+      "blobHash": "cb18125aa9edba6a3f5f69264ab189a5d8e0fd25",
+      "role": "refresh query/coalescing source guard"
+    },
+    "test.refresh-background": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/backgroundIdleRefresh.test.js",
+      "startLine": 12,
+      "endLine": 17,
+      "text": "assert(extension.includes('if (!this.windowFocused || !this.visible()) return;'), 'Periodic refresh interval must not start while VS Code is unfocused or no LGVS view is visible');\nassert(extension.includes('if (!this.visible()) { this.clearRuntimeTimers(); return; } this.updateModeStatusBar();'), 'File watcher/timer refresh requests must do no status/UI work while LGVS is invisible');\nassert(extension.includes('if (!this.windowFocused) { this.refreshDirtyWhileUnfocused = true; return; }'), 'File watcher/timer refresh requests must not schedule Git work while VS Code is unfocused');\nassert(extension.includes('private handleWindowStateChanged(state: vscode.WindowState)'), 'Window focus handler must be centralized and testable by source contract');\nassert(extension.includes('if (!state.focused) { this.clearRuntimeTimers(); return; }'), 'Losing focus must clear pending refresh timeout and interval');\nassert(extension.includes('if (this.visible()) { this.ensureRuntimeInterval(); this.refreshDirtyWhileUnfocused = false; this.scheduleRefresh(0); }'), 'Regaining focus must restart one live interval and run a single catch-up refresh');",
+      "blobHash": "53fea56fbc4ab237b41c01cf637f285e5358d98c",
+      "role": "background refresh gate test"
+    },
+    "test.diff-config": {
+      "source": "lgvs-test",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "test/lazygitConfig.test.js",
+      "startLine": 83,
+      "endLine": 107,
+      "text": "  diffContextSize: 7\n  ignoreWhitespaceInDiffView: true\n  renameSimilarityThreshold: 72\n  paging:\n    colorArg: always\nkeybinding:\n  universal:\n    push: X\n`);\n\n  const previous = process.env.LG_CONFIG_FILE;\n  process.env.LG_CONFIG_FILE = config;\n  try {\n    const result = readLazyGitConfig();\n    assert.equal(result.gui.showBottomLine, false);\n    assert.equal(result.gui.showPanelJumps, false);\n    assert.equal(result.gui.showFileTree, true);\n    assert.equal(result.gui.fileTreeSortOrder, 'foldersFirst');\n    assert.equal(result.gui.fileTreeSortCaseSensitive, false);\n    assert.equal(result.gui.wrapLinesInStagingView, false);\n    assert.equal(result.gui.useHunkModeInStagingView, false);\n    assert.equal(result.keymap.universal.push, 'X');\n    assert.equal(result.git.diffContextSize, 7);\n    assert.equal(result.git.ignoreWhitespaceInDiffView, true);\n    assert.equal(result.git.renameSimilarityThreshold, 72);",
+      "blobHash": "e3227725aac44300611bad0b5db9d693e878be2e",
+      "role": "diff config parser contract"
+    },
+    "lgvs.controller.back": {
+      "source": "lgvs",
+      "commit": "46c9af138535482144f5435063c3ab79799ac4d6",
+      "path": "src/extension.ts",
+      "startLine": 864,
+      "endLine": 869,
+      "text": "  private async back(viewPanel: ViewPanel) {\n    if (viewPanel === 'files' && this.activePanel === 'hunks') { this.activePanel = 'files'; this.updateModeStatusBar(); this.renderAll(); return; }\n    if (viewPanel === 'commits' && this.commitFilesController.active) { await this.resetCommitFilesState(false); this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; }\n    if (viewPanel === 'stash' && this.stashFilesFor) { this.stashFilesFor = undefined; this.stashFileItems = []; this.stashFileSelected = 0; this.renderAll(); await this.openCurrent('stash', true).catch(() => undefined); return; }\n    await this.focusPanel(viewPanel);\n  }",
+      "blobHash": "4755c1a08ce4e5f71412893d6df317dc1170b40b",
+      "role": "back/return controller"
+    }
+  },
+  "validation": {
+    "sourceLineAndBlobChecks": "PASS",
+    "scopeAndIDChecks": "PASS",
+    "semanticAbsenceChecks": "PASS",
+    "privacyChecks": "PASS",
+    "focusedTestsExecuted": false,
+    "focusedTestsExecutionNote": "Source tests are cited but not executed because this is a read-only evidence lane.",
+    "finalArtifactHashes": "reported in handoff; hashes are not self-embedded to avoid self-referential mutation."
+  }
+}

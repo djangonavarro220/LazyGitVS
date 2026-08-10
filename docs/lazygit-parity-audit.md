@@ -8,7 +8,7 @@ Objetivo: LazyGitVS no debe ser “inspirado en lazygit”; debe copiar lazygit 
 - Censo normalizado, evidencia disponible y estado de cierre: `docs/lazygit-parity-census.json`
 - Resumen/ranking: `docs/lazygit-parity-census.md`
 - Revisión fijada reproducible offline: `jesseduffield/lazygit@bea025f5b7abbefe306a252826f1ccb2482baa00`, con archivo comprometido y SHA-256
-- Drift upstream actual: `jesseduffield/lazygit@ddceff696286811d2adc02e27bad1b275b9b1c75` (2026-08-08; metadata only, no current archive claim)
+- Drift upstream actual reproducible offline: `jesseduffield/lazygit@ddceff696286811d2adc02e27bad1b275b9b1c75` (2026-08-08), con archivo comprometido, árbol y SHA-256 verificados
 - Keybindings generados: `docs/keybindings/Keybindings_en.md`
 - Config/schema: `pkg/config/user_config.go`, `pkg/config/app_config.go`, `docs/Config.md`
 - Menús: `pkg/gui/controllers/*`, `pkg/gui/menu_panel.go`, `pkg/gui/options_map.go`
@@ -1026,3 +1026,11 @@ LGVS no debería escribir ayuda manual por panel. Debe generar la ayuda desde el
 - [ ] Rehacer Main staging con hunk/line modes reales.
 - [ ] Añadir test de snapshot: LGVS keybindings vs `docs/keybindings/Keybindings_en.md` extract.
 - [ ] Añadir test de snapshot: menús MVP vs `docs/lazygit-parity-extract.json`.
+
+## Estado del censo y cierre de evidencia
+
+- `CENSUS_COMPLETE`: 528 filas están inventariadas; 294/294 bindings y 234/237 contratos normalizados quedan reconciliados, con 3 duplicados raw preservados en la capa histórica.
+- La capa de evidencia está `CLOSED`, no porque el producto sea completo, sino porque los 331 IDs históricamente deficientes están cubiertos una sola vez por ocho artefactos `COMPLETE` portables en `docs/lazygit-parity-evidence-waves/`.
+- `missingSet: []` significa evidencia deficiente restante cero. El `productGapSet` sigue siendo explícito: 184 `MISSING`, 341 `PARTIAL`, 2 `EXACT` y 1 `VS_CODE_EXCEPTION`.
+- La reconciliación reproducible está en `docs/lazygit-parity-reconciliation.json`; registra hashes, conteos, IDs y pruebas de ausencia/positivas por artefacto. La validación independiente registra 110 referencias + 43 consultas subcommit, 160 anchors + 18 consultas commit y 221 pruebas de ausencia del replay merger, todas con `bad: 0`.
+- Este cierre de evidencia no debe convertirse en una afirmación de paridad de producto ni borrar el ranking de gaps.

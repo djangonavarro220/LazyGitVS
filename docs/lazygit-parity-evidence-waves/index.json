@@ -1,0 +1,77 @@
+{
+  "schema": "lazygit-parity-evidence-wave-index/v3",
+  "canonicalArtifacts": [
+    "files-main.json",
+    "config-crosscutting.json",
+    "secondary-panels.json",
+    "global-bindings.json",
+    "global-contracts.json",
+    "branch-bindings.json",
+    "commit-bindings.json",
+    "subcommit-contracts.json"
+  ],
+  "expectedPendingCount": 331,
+  "artifacts": [
+    {
+      "artifact": "files-main.json",
+      "status": "COMPLETE",
+      "sha256": "f53c158fb263390c5db086833d1184a9b9abb45976cba039404f0d083789badc",
+      "rowCount": 132,
+      "pendingCoveredCount": 92
+    },
+    {
+      "artifact": "config-crosscutting.json",
+      "status": "COMPLETE",
+      "sha256": "689a4a6dd6eb8ad565954f183ff03d9e5c78183a2b0a5a0fdfe5b9371b84134d",
+      "rowCount": 18,
+      "pendingCoveredCount": 18
+    },
+    {
+      "artifact": "secondary-panels.json",
+      "status": "COMPLETE",
+      "sha256": "2ceba9c1ee04059e6e3b7db5719277b8b387da8a42b99e4f7723b921f2855a55",
+      "rowCount": 66,
+      "pendingCoveredCount": 59
+    },
+    {
+      "artifact": "global-bindings.json",
+      "status": "COMPLETE",
+      "sha256": "ab7a5d3fdc21304088fb923458ee93d65addcd699fd0a4446ab2de79d81c138d",
+      "rowCount": 34,
+      "pendingCoveredCount": 34
+    },
+    {
+      "artifact": "global-contracts.json",
+      "status": "COMPLETE",
+      "sha256": "ef319b8752ab8f2383ce8ed82bd1969a050999444da0ce491e88285d6289875b",
+      "rowCount": 44,
+      "pendingCoveredCount": 44
+    },
+    {
+      "artifact": "branch-bindings.json",
+      "status": "COMPLETE",
+      "sha256": "ec2d56d00eb4d5a5b2f15899801ddddcec20a2c8aef2b87e1ce965ca053c63e5",
+      "rowCount": 35,
+      "pendingCoveredCount": 35
+    },
+    {
+      "artifact": "commit-bindings.json",
+      "status": "COMPLETE",
+      "sha256": "ffde8e4f38073d4665d949101c914e8b0b497212d1d22aed0b3f7f342efa569f",
+      "rowCount": 33,
+      "pendingCoveredCount": 33
+    },
+    {
+      "artifact": "subcommit-contracts.json",
+      "status": "COMPLETE",
+      "sha256": "644af0555fec2fc71b39e613768531fe4bd7b67027bc4b6a8b4622ef19524551",
+      "rowCount": 16,
+      "pendingCoveredCount": 16
+    }
+  ],
+  "pendingCoveredCount": 331,
+  "pendingUncoveredCount": 0,
+  "pendingUncoveredIds": [],
+  "crossArtifactDuplicateIds": {},
+  "status": "COMPLETE"
+}

@@ -6,7 +6,7 @@ This report is the product-facing ranking derived from the canonical census:
 - Full normalized evidence: [`docs/lazygit-parity-census.json`](lazygit-parity-census.json)
 - Readable census summary: [`docs/lazygit-parity-census.md`](lazygit-parity-census.md)
 
-`CENSUS_INCOMPLETE` means that the requested LazyGit keybinding and functional-contract surfaces are mechanically inventoried, normalized, classified, and reconciled, but behavior-grade semantic absence evidence remains open for exactly **331** evidence-deficient rows. The census `missingSet` is an evidence-closure inventory, not a product-behavior missingness set. Product gaps remain explicitly `MISSING` or `PARTIAL`; this artifact does not mark any gap done.
+`CENSUS_COMPLETE` means the requested LazyGit keybinding and functional-contract surfaces are mechanically inventoried, normalized, classified, and reconciled. The separate evidence closure is also `CLOSED`: the historical 331-row deficient-evidence set is represented exactly once across eight portable `COMPLETE` artifacts, with `missingSet: []`. This does **not** mean product parity. Product gaps remain explicitly `MISSING` (184 rows) or `PARTIAL` (341 rows); this artifact does not mark any gap done.
 
 ## Current usable foundations
 
@@ -56,10 +56,10 @@ Upstream `i` belongs to Local Commits and starts interactive rebase from the fir
 
 ## Census maintenance rules
 
-- Preserve the pinned archive contract and its SHA-256; current upstream SHA/date are drift metadata only because no current archive is committed.
+- Preserve both pinned and current archive contracts, including commit, tree and SHA-256; pinned defines parity while current remains drift evidence only.
 - Keep one row per section/context/key/action for all 294 bindings.
 - Keep dynamic menus, operation-state variants, and behavior-changing configuration as separate functional-contract rows.
-- Classify implementation gaps without changing product behavior or marking them complete without new evidence. The 331-row evidence-closure blocker is separate from product-gap status.
+- Classify implementation gaps without changing product behavior or marking them complete without new evidence. Evidence closure is separate from product-gap status: `missingSet: []` is evidence-complete, while the product still has 184 `MISSING` and 341 `PARTIAL` rows.
 - Keep remote checkout first, then Files `<ctrl+f>` find-base-for-fixup, as the next `NEED` priorities; retain the targeted `m`, Tags `<enter>`, Remotes `<enter>`, and `i` findings above.
 
 ## Evidence-backed bounded implementation slices
