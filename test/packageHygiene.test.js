@@ -9,6 +9,7 @@ const packageVsix = fs.readFileSync(path.join(root, 'scripts', 'package-vsix.js'
 const vsixInspectorPath = path.join(root, 'scripts', 'inspect-vsix-content.js');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const building = fs.readFileSync(path.join(root, 'BUILDING.md'), 'utf8');
+const npmrc = fs.readFileSync(path.join(root, '.npmrc'), 'utf8');
 
 function test(name, fn) {
   try {
@@ -46,6 +47,8 @@ test('VSIX ignore rules exclude generated, test, dogfood and local artifacts', (
     'out/**/*.map',
     'tsconfig.json',
     'docs/plans/**',
+    'docs/lazygit-*/**',
+    'docs/performance-benchmarks.md',
     'dogfood-output/**',
     'scripts/**',
     '.vscode-test/**',
@@ -55,10 +58,16 @@ test('VSIX ignore rules exclude generated, test, dogfood and local artifacts', (
     '.local/**',
     '.env',
     '.env.*',
-    '*.local'
+    '*.local',
+    '.npmrc'
   ]) {
     hasIgnore(pattern);
   }
+});
+
+test('dependency installs disable third-party lifecycle scripts by default', () => {
+  const config = new Map(npmrc.split(/\r?\n/).filter(Boolean).map(line => line.split('=', 2)));
+  assert.strictEqual(config.get('ignore-scripts'), 'true');
 });
 
 test('dist packaging runs a VSIX content allow/deny inspection', () => {
