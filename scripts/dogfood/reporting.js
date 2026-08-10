@@ -3,6 +3,7 @@ const path = require('path');
 
 function targetLane(env = process.env) {
   return [
+    env.LGVS_DOGFOOD_REMOTE_CHECKOUT && `remote-checkout-${env.LGVS_DOGFOOD_REMOTE_SCENARIO || 'direct'}`,
     env.LGVS_DOGFOOD_FAST_PREVIEW_TABS && 'preview-tabs',
     env.LGVS_DOGFOOD_FAST_VIM_ESCAPE && 'vim-escape',
     env.LGVS_DOGFOOD_FAST_RESET_STATE && 'reset-state',

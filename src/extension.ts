@@ -22,10 +22,9 @@ import { planAndPerformReflogAction, type ReflogDirection } from './undoRedo';
 import { panelBlockNavigationBindings } from './panelKeyboardRouter';
 import { gutterBadge } from './gutterBadge'; import { LatestWinsAsyncGate } from './previewRequestGate'; import { performanceSnapshot, recordInputMessage, recordPanelRender, recordRenderFanout } from './performanceMetrics';
 import { COMMIT_FILE_RANGE_MESSAGE, CommitFilesController, canInspectSingleCommit, commitFilesFocusMessageAllowed, commitFilesHostMessageAllowed, commitFilesRowIdentity, createCommitFilesHostContext, isCommitFilesOwnerRepositoryCurrent, readOnlyCommitFileHunkState } from './commitFilesController';
-import { EMPTY_COMMIT_RANGE, clampCommitRange, extendNonStickyCommitRange, findCommitIndexByHash, hasVisibleCopiedCommit, isCommitInRange, moveCommitSelection, pasteCopiedCommits as pasteCherryPickBuffer, resetCherryPickBuffer, toggleCopiedCommitRange, toggleStickyCommitRange, type CherryPickBuffer, type CommitRangeSelection } from './commitCherryPick'; import { dropSelectedCommits } from './commitDrop'; import { discardCommitFileChanges } from './commitFileDiscard'; import { FIXUP_MENU_ITEMS, FIXUP_MENU_TITLE, fixupSelectedCommits } from './commitFixup'; import { nativeCreateFixupCommitMenuItem } from './commitCreateFixupUi'; import { squashSelectedCommits } from './commitSquash';
-import { chooseApplyFixupCommitsAction, commitAutosquashMenuItem } from './commitAutosquash'; import { commitEditMenuItem } from './commitEdit'; import { commitMoveMenuItem } from './commitMove'; import { commitRewordMenuItem } from './commitReword';
+import { EMPTY_COMMIT_RANGE, clampCommitRange, extendNonStickyCommitRange, findCommitIndexByHash, hasVisibleCopiedCommit, isCommitInRange, moveCommitSelection, pasteCopiedCommits as pasteCherryPickBuffer, resetCherryPickBuffer, toggleCopiedCommitRange, toggleStickyCommitRange, type CherryPickBuffer, type CommitRangeSelection } from './commitCherryPick'; import { dropSelectedCommits } from './commitDrop'; import { discardCommitFileChanges } from './commitFileDiscard'; import { FIXUP_MENU_ITEMS, FIXUP_MENU_TITLE, fixupSelectedCommits } from './commitFixup'; import { nativeCreateFixupCommitMenuItem } from './commitCreateFixupUi'; import { squashSelectedCommits } from './commitSquash'; import { chooseApplyFixupCommitsAction, commitAutosquashMenuItem } from './commitAutosquash'; import { commitEditMenuItem } from './commitEdit'; import { commitMoveMenuItem } from './commitMove'; import { commitRewordMenuItem } from './commitReword';
 import { showChangedFilesQuickPick } from './changedFilesQuickPick';
-import { recordDogfoodBoundary, repoChangeDescription, repoDescription, statusClass, statusIcon, statusRepositoryLabel } from './viewFormatting';
+import { recordDogfoodBoundary, repoChangeDescription, repoDescription, statusClass, statusIcon, statusRepositoryLabel } from './viewFormatting'; import { branchIdentityIndex, runRemoteBranchCheckoutController, type RemoteBranchAction, type RemoteBranchControllerContext } from './remoteBranchCheckout';
 const virtualPreviewProvider = new VirtualPreviewProvider();
 class PanelViewProvider implements vscode.WebviewViewProvider {
   constructor(private readonly app: LazyGitVSController, private readonly panel: ViewPanel) {} resolveWebviewView(view: vscode.WebviewView) { this.app.attach(this.panel, view); }
@@ -627,8 +626,9 @@ class LazyGitVSController {
     this.modeStatusBarItem.tooltip = this.editorHunkMode ? this.focusHint() : `LazyGitVS mode · ${this.focusHint()}`;
     if ((this.visible() && (this.ownsModeStatus || this.focusArea === 'viewer' || this.focusArea === 'panel')) || this.editorHunkMode || this.editorEditMode) this.modeStatusBarItem.show(); else this.modeStatusBarItem.hide();
   }
-  private async refresh(updatePreview: boolean) {
-    await this.refreshCoordinator.request(updatePreview, async refreshPreview => {
+  private async refresh(updatePreview: boolean, loadBranches: () => Promise<Branch[]> = () => branches().catch(() => []), exact = false) {
+    const request = exact ? this.refreshCoordinator.requestExact.bind(this.refreshCoordinator) : this.refreshCoordinator.request.bind(this.refreshCoordinator);
+    await request(updatePreview, async refreshPreview => {
       const refreshSelectionEpoch = this.selectionEpoch;
       const refreshPanel = this.activePanel;
       const refreshEditorMode = this.editorHunkMode || this.editorEditMode;
@@ -643,7 +643,7 @@ class LazyGitVSController {
         this.statusLine = 'Select a repository in 1 Status'; this.clampSelections(); this.updateModeStatusBar(); this.renderAll();
         return;
       }
-      const [files, branchItems, tagItems, remoteItems, commitItems, stashItems] = await Promise.all([changedFiles(this.lazygitGit), branches().catch(() => []), tags().catch(() => []), remotes().catch(() => []), commits(this.commitListForBranch?.name).catch(() => []), stashes().catch(() => [])]);
+      const [files, branchItems, tagItems, remoteItems, commitItems, stashItems] = await Promise.all([changedFiles(this.lazygitGit), loadBranches(), tags().catch(() => []), remotes().catch(() => []), commits(this.commitListForBranch?.name).catch(() => []), stashes().catch(() => [])]);
       const liveRootBeforePublication = getActiveWorkspaceRoot(), ownerBeforePublication = this.commitFilesController.owner;
       if (ownerBeforePublication && (!liveRootBeforePublication || liveRootBeforePublication !== ownerBeforePublication.repoPath || !fs.existsSync(ownerBeforePublication.repoPath) || !await isCommitFilesOwnerRepositoryCurrent(ownerBeforePublication, (args, cwd) => git(args, cwd)))) { await this.resetCommitFilesState(false); return; }
       this.files = files; this.branchItems = branchItems; this.tagItems = tagItems; this.remoteItems = remoteItems; this.commitItems = commitItems; this.stashItems = stashItems;
@@ -654,16 +654,10 @@ class LazyGitVSController {
       this.updateModeStatusBar();
       this.updateEditorHunkDecorations();
       this.renderAll();
-      if (
-        refreshPreview &&
-        this.selectionEpoch === refreshSelectionEpoch &&
-        this.activePanel === refreshPanel &&
-        !refreshEditorMode &&
-        !this.editorHunkMode &&
-        !this.editorEditMode
-      ) await this.openCurrent(this.activeViewPanel(), true).catch(() => undefined);
+      if (refreshPreview && this.selectionEpoch === refreshSelectionEpoch && this.activePanel === refreshPanel && !refreshEditorMode && !this.editorHunkMode && !this.editorEditMode) await this.openCurrent(this.activeViewPanel(), true).catch(() => undefined);
     });
   }
+  private async refreshBranchesStrict(loadBranches: () => Promise<Branch[]>): Promise<Branch[]> { let liveBranches: Branch[] | undefined; await this.refresh(false, async () => { liveBranches = await loadBranches(); return liveBranches!; }, true); return liveBranches!; }
   private activeViewPanel(): ViewPanel { return this.activePanel === 'hunks' ? 'files' : this.activePanel; }
   private panelForView(panel: ViewPanel): Panel { return panel === 'files' ? this.activePanel === 'hunks' ? 'hunks' : 'files' : panel; }
   private clampSelections() {
@@ -755,6 +749,7 @@ class LazyGitVSController {
   private currentCommit(): Commit | undefined { return this.filteredCommits()[this.commitSelected]; }
   private currentStash(): Stash | undefined { return this.filteredStashes()[this.stashSelected]; }
   private currentConflict(): ConflictFile | undefined { return this.filteredConflicts()[this.conflictSelected]; }
+  private async runRemoteBranchAction(action: RemoteBranchAction, branch: Branch, context: RemoteBranchControllerContext): Promise<boolean> { const locale = { LC_ALL: 'C', LANG: 'C', LC_MESSAGES: 'C' }; return runRemoteBranchCheckoutController({ action, branch, context, getActiveRepository: getActiveWorkspaceRoot, getSelectionEpoch: () => this.selectionEpoch, getSelectedBranch: () => this.currentBranch(), runGit: (args, cwd) => git(args, cwd, locale), refreshBranchesStrict: loadBranches => this.refreshBranchesStrict(loadBranches), loadBranches: () => branches(), publishBranchesAndSelect: (liveBranches, identity) => { this.branchItems = liveBranches; const index = branchIdentityIndex(this.filteredBranches(), identity); if (index >= 0) { this.branchSelected = index; this.selectionEpoch++; this.clampSelections(); this.renderAll(); } return index; } }); }
   private async select(viewPanel: ViewPanel, index: number) {
     const panel = this.panelForView(viewPanel);
     const len = this.activeLength(panel);
@@ -1001,14 +996,14 @@ class LazyGitVSController {
     ];
   }
   private branchCommandCatalog(): GitMenuItem[] {
-    const b = this.currentBranch();
+    const b = this.currentBranch(), remoteRepoPath = b?.kind === 'remote' ? workspaceRoot() : undefined, remoteContext = remoteRepoPath ? { repoPath: remoteRepoPath, head: git(['rev-parse', '--verify', 'HEAD'], remoteRepoPath, { LC_ALL: 'C', LANG: 'C', LC_MESSAGES: 'C' }).then(value => ({ value }), error => ({ error })), selectionEpoch: this.selectionEpoch } : undefined;
     const k = this.lazygitKeymap.branches, u = this.lazygitKeymap.universal;
     const key = (value: string | string[] | undefined) => this.keyLabel(value);
     const items: GitMenuItem[] = [];
-    if (b) items.push({ key: key(u.select) || '<space>', label: '$(git-branch) Checkout branch', description: b.name, run: async () => { await git(['checkout', b.name]); } });
+    if (b?.kind === 'remote') items.push({ key: key(u.select) || '<space>', label: '$(git-branch) Checkout branch', description: b.name, remoteBranchAction: 'checkout', run: async () => { await this.runRemoteBranchAction('checkout', b, remoteContext!); } }); else if (b) items.push({ key: key(u.select) || '<space>', label: '$(git-branch) Checkout branch', description: b.name, run: async () => { await git(['checkout', b.name]); } });
     items.push({ key: key(k.checkoutBranchByName) || 'c', label: '$(symbol-key) Checkout by name', description: "enter '-' for previous branch", run: async () => { const name = await vscode.window.showInputBox({ title: 'Checkout branch by name', placeHolder: "branch name or '-'" }); if (name?.trim()) await git(['checkout', name.trim()]); } });
     items.push({ key: key(k.checkoutPreviousBranch) || '-', label: '$(history) Checkout previous branch', description: 'git checkout -', args: ['checkout', '-'] });
-    items.push({ key: key(u.new) || 'n', label: '$(add) New branch', description: 'git checkout -b <name>', run: async () => { const name = await vscode.window.showInputBox({ title: 'New branch', validateInput: v => v.trim() ? undefined : 'Branch name required.' }); if (name?.trim()) await git(['checkout', '-b', name.trim()]); } });
+    if (b?.kind === 'remote') items.push({ key: key(u.new) || 'n', label: '$(add) New branch', description: `git checkout -b <name> ${b.name}`, remoteBranchAction: 'new', run: async () => { await this.runRemoteBranchAction('new', b, remoteContext!); } }); else items.push({ key: key(u.new) || 'n', label: '$(add) New branch', description: 'git checkout -b <name>', run: async () => { const name = await vscode.window.showInputBox({ title: 'New branch', validateInput: (v: string) => v.trim() ? undefined : 'Branch name required.' }); if (name?.trim()) await git(['checkout', '-b', name.trim()]); } });
     if (b && b.kind === 'local') items.push({ key: key(k.renameBranch) || 'R', label: '$(edit) Rename branch', description: b.name, run: async () => { const name = await vscode.window.showInputBox({ title: `Rename ${b.name}`, value: b.name, validateInput: v => v.trim() ? undefined : 'Branch name required.' }); if (name?.trim()) await git(['branch', '-m', b.name, name.trim()]); } });
     if (b && !b.current) items.push({ key: key(k.mergeIntoCurrentBranch) || 'M', label: '$(git-merge) Merge into current branch', description: b.name, danger: true, confirm: `Merge ${b.name} into current branch?`, args: ['merge', b.name] });
     if (b && !b.current) items.push({ key: key(k.rebaseBranch) || 'r', label: '$(debug-restart) Rebase current branch onto selected', description: b.name, danger: true, confirm: `Rebase current branch onto ${b.name}?`, args: ['rebase', b.name] });
@@ -1153,8 +1148,8 @@ class LazyGitVSController {
       await this.focusPanel(this.activeViewPanel()).catch(() => undefined);
       return;
     }
-    await pickGitAction(`${this.title(panel)} commands`, items.filter(item => item.key));
-    if (this.ownsModeStatus) await this.focusPanel(this.activeViewPanel()).catch(() => undefined);
+    try { await pickGitAction(`${this.title(panel)} commands`, items.filter(item => item.key)); }
+    finally { if (this.ownsModeStatus) await this.focusPanel(this.activeViewPanel()).catch(() => undefined); }
   }
   private async stageAll() { if (!this.files.length) return; await toggleStageAll(this.files); await this.refresh(true); }
   private async commit(mode?: 'commit' | 'body' | 'amend' | 'amendNoEdit' | 'noVerify') { await commitFlow(mode); await this.refresh(true); }
@@ -1192,7 +1187,7 @@ class LazyGitVSController {
     try {
       if (this.panelForView(viewPanel) === 'branches') await this.resetCommitFilesState(false);
       await executeGitMenuItem(item);
-      await this.refresh(false);
+      if (!item.remoteBranchAction) await this.refresh(false);
     } finally {
       await this.restorePanelFocusAfterModal(viewPanel, () => this.ownsModeStatus);
     }

@@ -5,7 +5,7 @@ import { git, type ChangedFile, type Commit } from './gitService';
 import { type Hunk } from './hunkPatch';
 import { decorateMenuItems, findMenuItemByKey } from './lazygitMenu';
 
-export type GitMenuItem = vscode.QuickPickItem & { key?: string; args?: string[]; danger?: boolean; confirm?: string; disabled?: boolean; run?: () => Promise<void> };
+export type GitMenuItem = vscode.QuickPickItem & { key?: string; args?: string[]; danger?: boolean; confirm?: string; disabled?: boolean; remoteBranchAction?: 'checkout' | 'new'; run?: () => Promise<void> };
 export type CopyText = (text: string, label?: string, shouldNotify?: () => boolean) => Promise<void>;
 export type GitRunner = (args: string[], cwd?: string) => Promise<string>;
 export type GitMenuExecution = { cwd?: string; runGit?: GitRunner };
@@ -48,21 +48,21 @@ export async function pickGitAction(title: string, items: GitMenuItem[], executi
   qp.title = title;
   qp.placeholder = 'type the lazygit key or filter options';
   qp.items = decorateMenuItems(items) as GitMenuItem[];
-  return await new Promise<boolean>(resolve => {
+  return await new Promise<boolean>((resolve, reject) => {
     let done = false;
-    const finish = async (item?: GitMenuItem) => {
+    const finish = (item?: GitMenuItem) => {
       if (done) return;
       if (item?.disabled) return;
       done = true;
       qp.hide();
       if (!item || !('args' in item || 'run' in item)) { resolve(false); return; }
-      resolve(await executeGitMenuItem(item, execution));
+      executeGitMenuItem(item, execution).then(resolve, reject);
     };
     qp.onDidChangeValue(value => {
       const item = findMenuItemByKey(items, value);
-      if (item) void finish(item);
+      if (item) finish(item);
     });
-    qp.onDidAccept(() => void finish(qp.selectedItems[0] ?? qp.activeItems[0]));
+    qp.onDidAccept(() => finish(qp.selectedItems[0] ?? qp.activeItems[0]));
     qp.onDidHide(() => { if (!done) { done = true; resolve(false); } qp.dispose(); });
     qp.show();
   });

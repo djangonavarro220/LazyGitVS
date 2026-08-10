@@ -210,11 +210,11 @@ function parseAheadBehind(track: string): { ahead: number; behind: number } {
 }
 
 export async function branches(): Promise<Branch[]> {
-  const out = await refreshGit(['branch', '--all', '--format=%(HEAD)%09%(refname:short)%09%(upstream:short)%09%(upstream:track)']);
+  const out = await refreshGit(['branch', '--all', '--format=%(HEAD)%09%(refname)%09%(upstream:short)%09%(upstream:track)']);
   const items: Branch[] = out.split('\n').filter(Boolean).map(line => {
-    const [head, raw, upstream = '', track = ''] = line.split('\t');
-    const kind = raw.startsWith('remotes/') ? 'remote' : 'local';
-    const name = kind === 'remote' ? raw.replace(/^remotes\//, '') : raw;
+    const [head, refname, upstream = '', track = ''] = line.split('\t');
+    const kind = refname.startsWith('refs/remotes/') ? 'remote' : 'local';
+    const name = refname.replace(kind === 'remote' ? /^refs\/remotes\// : /^refs\/heads\//, '');
     return { name, label: name, current: head.trim() === '*', kind, upstream, ...parseAheadBehind(track) };
   });
   const worktrees = await refreshGit(['worktree', 'list', '--porcelain']).catch(() => '');

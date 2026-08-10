@@ -16,6 +16,7 @@ const { makeFixtureResult, classifyFailure, collectProcessTreeMetrics } = requir
 const { discoverOwnedCdp, makeChildTerminalFailure, publishJsonOnce, readProcessIdentity, readRunEnvelope, runChildPreRuntimeLifecycle, terminateOwnedProcessGroup } = require('./dogfood/run-envelope');
 const { writeNativeScreenshot, writeScreenshot } = require('./dogfood/screenshots');
 const { connectResponsiveWorkbench, CdpRootDomUnreachableError } = require('./dogfood/cdp-workbench');
+const { resolveBranchesFromDirectTargets } = require('./dogfood/cdp-webview-target');
 
 const CDP = require('chrome-remote-interface');
 const { downloadAndUnzipVSCode } = require('@vscode/test-electron');
@@ -170,9 +171,10 @@ async function key(Input, key, opts = {}) {
   const codeMap = { Enter: 'Enter', Escape: 'Escape', Tab: 'Tab', Backspace: 'Backspace', ArrowDown: 'ArrowDown', ArrowUp: 'ArrowUp', Home: 'Home', End: 'End', F1: 'F1', F8: 'F8', F9: 'F9', Space: 'Space', '?': 'Slash', '1': 'Digit1', '2': 'Digit2', '3': 'Digit3', '4': 'Digit4', '5': 'Digit5', '6': 'Digit6', '7': 'Digit7', '8': 'Digit8', '9': 'Digit9', '0': 'Digit0' };
   const vkeyMap = { Enter: 13, Escape: 27, Tab: 9, Backspace: 8, ArrowDown: 40, ArrowUp: 38, Home: 36, End: 35, F1: 112, F8: 119, F9: 120, Space: 32, '?': 191 };
   const code = codeMap[key] || (/^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key);
-  const text = !opts.ctrl && !opts.alt && !opts.meta && key.length === 1 ? (opts.shift ? key.toUpperCase() : key) : undefined;
+  const eventKey = key === 'Space' ? ' ' : key;
+  const text = !opts.ctrl && !opts.alt && !opts.meta && (key.length === 1 || key === 'Space') ? (key === 'Space' ? ' ' : opts.shift ? key.toUpperCase() : key) : undefined;
   const virtualKey = vkeyMap[key] ?? (/^[a-z]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : /^[0-9]$/.test(key) ? key.charCodeAt(0) : undefined);
-  const event = { key, code, modifiers: mods, windowsVirtualKeyCode: virtualKey, nativeVirtualKeyCode: virtualKey };
+  const event = { key: eventKey, code, modifiers: mods, windowsVirtualKeyCode: virtualKey, nativeVirtualKeyCode: virtualKey };
   await Input.dispatchKeyEvent({ type: text ? 'keyDown' : 'rawKeyDown', ...event, text });
   await Input.dispatchKeyEvent({ type: 'keyUp', ...event });
 }
@@ -318,6 +320,7 @@ async function main() {
   let cdpOwnership;
   let terminalPublished = false;
   let fixture;
+  let remoteCheckoutWorktree;
   let useVim;
   let vimExtension;
   let started;
@@ -330,6 +333,12 @@ async function main() {
   started = new Date().toISOString();
   const fixtureStartedAtMs = Date.now();
   fixture = makeFixture();
+  if (process.env.LGVS_DOGFOOD_REMOTE_CHECKOUT) {
+    const head = git(fixture, 'rev-parse', 'HEAD').trim();
+    for (const name of ['remote-dogfood', 'help-dogfood', 'switch-dogfood']) git(fixture, 'update-ref', `refs/remotes/origin/${name}`, head);
+    remoteCheckoutWorktree = path.join(path.dirname(fixture), `${path.basename(fixture)}-remote-checkout-worktree`);
+    git(fixture, 'worktree', 'add', '-b', 'worktree-dogfood', remoteCheckoutWorktree);
+  }
   const fixtureReadyAtMs = Date.now();
   const fixtureRepositories = process.env.LGVS_DOGFOOD_FILES_EDITOR_FOCUS ? [fixture] : fixtureRepos(fixture);
   const secondaryRepo = secondaryFixtureRepo(fixture);
@@ -662,11 +671,185 @@ async function main() {
         await focusFilesPanelForEditorHandoff(`LGVS Files panel after ${openKey} editor-focus handoff`);
       }
     }
+    async function exerciseRemoteBranchCheckout() {
+      const fixtureBranchRows = () => {
+        const rows = git(fixture, 'branch', '--all', '--format=%(HEAD)|%(refname)').split('\n').filter(Boolean).map(line => {
+          const [head, refname] = line.split('|');
+          const kind = refname.startsWith('refs/remotes/') ? 'remote' : 'local';
+          return { current: head.trim() === '*', kind, name: refname.replace(kind === 'remote' ? /^refs\/remotes\// : /^refs\/heads\//, '') };
+        });
+        for (const line of git(fixture, 'worktree', 'list', '--porcelain').split('\n')) if (line.startsWith('branch ')) rows.push({ current: false, kind: 'worktree', name: line.slice(7).replace(/^refs\/heads\//, '') });
+        const rank = row => row.kind === 'local' ? 0 : row.kind === 'worktree' ? 1 : 2;
+        return rows.sort((a, b) => Number(b.current) - Number(a.current) || rank(a) - rank(b) || a.name.localeCompare(b.name));
+      };
+      const resolvePhysicalBranches = name => resolveBranchesFromDirectTargets(
+        () => CDP.List({ host: '127.0.0.1', port: PORT }),
+        target => CDP({ host: '127.0.0.1', port: PORT, target: target.id }),
+        { expectedRemoteIdentity: name }
+      );
+      const selectRemote = async name => {
+        const resolveExact = () => resolvePhysicalBranches(name);
+        const focusBranches = async expectedIndex => {
+          if ((await quickInputState(Runtime)).visible) {
+            await key(Input, 'Escape');
+            await waitFor(async () => !(await quickInputState(Runtime)).visible, 5000, 100);
+          }
+          await key(Input, '3');
+          try {
+            return await waitFor(async () => {
+              const snapshot = await resolveExact();
+              return snapshot.hasFocus && snapshot.selected && (expectedIndex === undefined || snapshot.selected.index === expectedIndex) ? snapshot : undefined;
+            }, 5000, 100);
+          } catch {
+            await runCommandPalette(Input, 'LazyGitVS: Focus 3 Branches');
+            return waitFor(async () => {
+              const snapshot = await resolveExact();
+              return snapshot.hasFocus && snapshot.selected && (expectedIndex === undefined || snapshot.selected.index === expectedIndex) ? snapshot : undefined;
+            }, 8000, 100);
+          }
+        };
+        let snapshot = await focusBranches();
+        const targetPosition = snapshot.rows.findIndex(row => row.kind === 'remote' && row.identity === name);
+        if (targetPosition < 0) throw new Error(`Exact remote identity missing from Branches webview: ${name}`);
+        let selectedPosition = snapshot.rows.findIndex(row => row.index === snapshot.selected.index);
+        if (selectedPosition < 0) throw new Error(`Selected Branches row ${snapshot.selected.index} is absent from the semantic row model`);
+        const moves = [];
+        while (selectedPosition !== targetPosition) {
+          const direction = selectedPosition < targetPosition ? 1 : -1;
+          const expectedPosition = selectedPosition + direction;
+          const expected = snapshot.rows[expectedPosition];
+          const previous = snapshot.selected;
+          let acknowledged;
+          for (let attempt = 1; attempt <= 3 && !acknowledged; attempt++) {
+            snapshot = await focusBranches(previous.index);
+            await key(Input, direction > 0 ? 'ArrowDown' : 'ArrowUp');
+            try {
+              acknowledged = await waitFor(async () => {
+                const next = await resolveExact();
+                return next.selected?.index === expected.index && next.selected.identity === expected.identity && next.selected.kind === expected.kind ? next : undefined;
+              }, 2500, 100);
+            } catch (error) {
+              const observed = await resolveExact();
+              if (observed.selected?.index === expected.index && observed.selected.identity === expected.identity && observed.selected.kind === expected.kind) acknowledged = observed;
+              else if (observed.selected?.index !== previous.index || observed.selected.identity !== previous.identity || observed.selected.kind !== previous.kind || attempt === 3) throw error;
+            }
+          }
+          snapshot = acknowledged;
+          moves.push({ targetId: snapshot.targetId, selected: snapshot.selected, hasFocus: snapshot.hasFocus });
+          selectedPosition = expectedPosition;
+          if (selectedPosition !== targetPosition && !snapshot.hasFocus) snapshot = await focusBranches(expected.index);
+        }
+        if (!snapshot.hasFocus) snapshot = await focusBranches(snapshot.selected.index);
+        const fixtureRows = fixtureBranchRows();
+        const fixtureTargetIndex = fixtureRows.findIndex(row => row.kind === 'remote' && row.name === name);
+        return { rows: fixtureRows, target: fixtureRows[fixtureTargetIndex], targetIndex: fixtureTargetIndex, physicalRows: snapshot.rows, physicalTargetIndex: targetPosition, selected: snapshot.selected, targetId: snapshot.targetId, moves };
+      };
+      const assertRestoredBranchFocus = async (label, expectedRemoteIdentity, expectedSelectedIdentity) => {
+        let stableSamples = 0;
+        let stableTargetId;
+        const focusSnapshot = await waitFor(async () => {
+          if ((await quickInputState(Runtime)).visible) { stableSamples = 0; stableTargetId = undefined; return undefined; }
+          const snapshot = await resolvePhysicalBranches(expectedRemoteIdentity);
+          const stable = snapshot.hasFocus && snapshot.selected?.identity === expectedSelectedIdentity;
+          if (!stable || (stableTargetId && stableTargetId !== snapshot.targetId)) { stableSamples = 0; stableTargetId = snapshot.targetId; return undefined; }
+          stableTargetId = snapshot.targetId;
+          stableSamples += 1;
+          return stableSamples >= 3 ? snapshot : undefined;
+        }, 8000, 150);
+        evidence.push({ step: 'remote-checkout-focus-restored', label, targetId: focusSnapshot.targetId, selected: focusSnapshot.selected, hasFocus: focusSnapshot.hasFocus, stableSamples });
+        await key(Input, '?', { shift: true });
+        const text = await waitForText(Runtime, /Branches commands/, 5000);
+        checks.push({ name: `${label} restores physical Branches keyboard focus`, ok: /Branches commands/.test(text) });
+        await key(Input, 'Escape');
+        await waitFor(async () => !(await quickInputState(Runtime)).visible, 5000, 100, `${label} focus probe closed`);
+      };
+
+      await waitFor(async () => {
+        const text = (await pageText(Runtime)).slice(0, 7000);
+        return text.includes(path.basename(fixture)) && !text.includes('Scanning workspace for Git repositories') ? text : undefined;
+      }, 60000, 500, 'remote-checkout repository discovery');
+      await runCommandPalette(Input, 'LazyGitVS: Focus 3 Branches');
+      const directCdpTargets = await CDP.List({ host: '127.0.0.1', port: PORT }).catch(error => [{ type: 'list-error', title: error.message }]);
+      evidence.push({ step: 'remote-checkout-cdp-list-preflight', targets: directCdpTargets.map(target => ({ id: target.id, type: target.type, title: target.title, url: target.url, webSocketDebuggerUrl: target.webSocketDebuggerUrl })) });
+      if (process.env.LGVS_DOGFOOD_REMOTE_TARGET_PREFLIGHT === '1') {
+        const error = new Error('Remote checkout CDP target preflight complete');
+        error.classification = 'harness-preflight';
+        throw error;
+      }
+      let branchPublication;
+      try {
+        branchPublication = await waitFor(() => resolvePhysicalBranches('origin/remote-dogfood'), 30000, 200);
+      } catch {
+        await runCommandPalette(Input, 'LazyGitVS: Select Status Repository');
+        await waitFor(async () => (await quickInputState(Runtime)).visible ? true : undefined, 8000, 100, 'repository picker');
+        await key(Input, 'a', { ctrl: true });
+        await typeText(Input, path.basename(fixture));
+        await waitForText(Runtime, new RegExp(path.basename(fixture).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 5000);
+        await key(Input, 'Enter');
+        await runCommandPalette(Input, 'LazyGitVS: Focus 3 Branches');
+        branchPublication = await waitFor(() => resolvePhysicalBranches('origin/remote-dogfood'), 20000, 100);
+      }
+      evidence.push({ step: 'remote-checkout-branches-published', targetId: branchPublication.targetId, selected: branchPublication.selected, rows: branchPublication.rows });
+      const scenario = process.env.LGVS_DOGFOOD_REMOTE_SCENARIO || 'direct';
+      if (scenario === 'direct') {
+        const direct = await selectRemote('origin/remote-dogfood');
+        const worktreeIndex = direct.rows.findIndex(row => row.kind === 'worktree');
+        checks.push({ name: 'Remote checkout fixture has a preceding real worktree row', ok: worktreeIndex >= 0 && worktreeIndex < direct.targetIndex, worktreeIndex, targetIndex: direct.targetIndex, target: direct.target });
+        await key(Input, 'Space');
+        await waitForText(Runtime, /Checkout origin\/remote-dogfood[\s\S]*New local branch/, 5000);
+        await key(Input, 'Enter');
+        await waitFor(() => git(fixture, 'branch', '--show-current').trim() === 'remote-dogfood', 10000, 200, 'direct remote tracking checkout');
+        checks.push({ name: 'Direct Space creates and checks out the real tracking branch', ok: git(fixture, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}').trim() === 'origin/remote-dogfood', status: status(fixture) });
+        await assertRestoredBranchFocus('Direct remote checkout', 'origin/remote-dogfood', 'remote-dogfood');
+      } else if (scenario === 'help-cancel') {
+        await selectRemote('origin/help-dogfood');
+        await key(Input, '?', { shift: true });
+        await waitForText(Runtime, /Branches commands/, 5000);
+        await key(Input, 'n');
+        await waitFor(async () => { const state = await quickInputState(Runtime); return state.visible && state.text === 'help-dogfood' ? state : undefined; }, 5000, 100, 'Help remote branch name input');
+        await key(Input, 'Escape');
+        await waitFor(async () => !(await quickInputState(Runtime)).visible, 5000, 100, 'cancelled Help remote input');
+        checks.push({ name: 'Help-route input cancellation leaves Git unchanged', ok: !git(fixture, 'branch', '--list', 'help-dogfood').trim() });
+        await assertRestoredBranchFocus('Cancelled Help remote checkout', 'origin/help-dogfood', 'origin/help-dogfood');
+      } else if (scenario === 'help-error') {
+        await selectRemote('origin/help-dogfood');
+        await key(Input, '?', { shift: true });
+        await waitForText(Runtime, /Branches commands/, 5000);
+        await key(Input, 'n');
+        await waitFor(async () => (await quickInputState(Runtime)).text === 'help-dogfood', 5000, 100, 'Help error branch input');
+        await key(Input, 'a', { ctrl: true });
+        await typeText(Input, 'bad name');
+        await key(Input, 'Enter');
+        const helpErrorText = await waitForText(Runtime, /not a valid branch name|not a valid ref|fatal:/i, 10000);
+        checks.push({ name: 'Help-route Git errors reach the visible VS Code error surface', ok: /not a valid branch name|not a valid ref|fatal:/i.test(helpErrorText), textSample: helpErrorText.slice(-1200) });
+        await assertRestoredBranchFocus('Failed Help remote checkout', 'origin/help-dogfood', 'origin/help-dogfood');
+      } else if (scenario === 'repo-switch') {
+        await selectRemote('origin/switch-dogfood');
+        await key(Input, 'Space');
+        await waitForText(Runtime, /Checkout origin\/switch-dogfood/, 5000);
+        await key(Input, '9', { ctrl: true, alt: true });
+        await sleep(600);
+        if ((await quickInputState(Runtime)).visible) await key(Input, 'Enter');
+        const staleRepoText = await waitForText(Runtime, /repository changed while choosing a remote branch action/i, 10000);
+        checks.push({ name: 'Repository switch during an open checkout menu fails closed and surfaces the error', ok: /repository changed/i.test(staleRepoText) && !git(fixture, 'branch', '--list', 'switch-dogfood').trim(), textSample: staleRepoText.slice(-1200) });
+        await key(Input, '0', { ctrl: true, alt: true });
+        await waitFor(() => resolvePhysicalBranches('origin/switch-dogfood'), 20000, 100);
+        await key(Input, '3', { ctrl: true, alt: true });
+        await selectRemote('origin/switch-dogfood');
+        await assertRestoredBranchFocus('Repository-switch remote checkout error', 'origin/switch-dogfood', 'origin/switch-dogfood');
+      } else throw new Error(`Unknown remote checkout dogfood scenario: ${scenario}`);
+      evidence.push({ step: `remote-branch-checkout-${scenario}`, screenshot: await screenshot(Page, `03-remote-branch-checkout-${scenario}`, { force: true }), status: status(fixture), rows: fixtureBranchRows() });
+    }
     addCheck(checks, { name: 'Light theme dogfood profile is active', ok: !!process.env.LGVS_DOGFOOD_FAST_THEME || THEME.toLowerCase().includes('light'), theme: THEME });
     addCheck(checks, { name: `${useVim ? 'VSCodeVim' : 'No Vim'} dogfood variant is active`, ok: true, variant: VARIANT, vimExtension: useVim, vimVersion: vimExtension?.version });
     checks.push({ name: 'SCM sidebar exposes default LazyGitVS panels while Status stays hidden until 1', ok: !sidebarText.includes('1 STATUS') && ['2 FILES', '3 BRANCHES', '4 COMMITS', '5 STASH', '6 CONFLICTS', '7 TAGS', '8 REMOTES'].every(label => sidebarText.includes(label)), textSample: sidebarText.slice(0, 1200) });
     checks.push({ name: 'No noisy focus footer in LGVS panels', ok: !/Focus:\s+LG panel/i.test(sidebarText), textSample: sidebarText.slice(-800) });
     checks.push({ name: 'Right chat / secondary side bar stays closed in screenshots', ok: !/CHAT\s+Build with Agent/i.test(sidebarText), textSample: sidebarText.slice(-800) });
+    if (process.env.LGVS_DOGFOOD_REMOTE_CHECKOUT) {
+      await exerciseRemoteBranchCheckout();
+      finishDogfoodReport({ controllerAcceptance: 'remote-branch-checkout' });
+      return;
+    }
     if (process.env.LGVS_DOGFOOD_FILES_EDITOR_FOCUS) {
       await waitFor(async () => {
         await key(Input, 'F8');
@@ -1475,7 +1658,7 @@ async function main() {
       process: { root: rootProcessIdentity, listener: cdpOwnership?.listenerIdentity },
       error: String(error && error.stack || error),
       cdpTargetAttempts: error instanceof CdpRootDomUnreachableError ? { targets: error.targets, attemptedTargetIds: error.attemptedTargetIds } : undefined
-    } : { ok: false, classification: classifyFailure(error), variant: VARIANT, vimExtension: useVim, vimExtensionInfo: vimExtension, started, finished: new Date().toISOString(), theme: THEME, fixture, checks, evidence, failureScreenshot, error: String(error && error.stack || error), processOutput: procOut.slice(-8000) };
+    } : { ok: false, classification: error?.classification || classifyFailure(error), variant: VARIANT, vimExtension: useVim, vimExtensionInfo: vimExtension, started, finished: new Date().toISOString(), theme: THEME, fixture, checks, evidence, failureScreenshot, error: String(error && error.stack || error), errorEvidence: error?.evidence, processOutput: procOut.slice(-8000) };
     if (TELEMETRY && !terminalPublished) {
       publishJsonOnce(REPORT_JSON, report, { runRoot: RUN_ENVELOPE.paths.runRoot });
       terminalPublished = true;
@@ -1492,6 +1675,10 @@ async function main() {
     }
     if (closingClient) {
       await Promise.race([closingClient, sleep(5000)]);
+    }
+    if (remoteCheckoutWorktree) {
+      try { git(fixture, 'worktree', 'remove', '--force', remoteCheckoutWorktree); } catch {}
+      try { fs.rmSync(remoteCheckoutWorktree, { recursive: true, force: true }); } catch {}
     }
     if (TELEMETRY) process.exit(process.exitCode || 0);
   }

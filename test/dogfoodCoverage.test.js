@@ -244,7 +244,7 @@ test('deep SCM panel reveal limitation stays honest and guarded against fake fix
 
 test('large repo refresh contract coalesces refresh storms and preserves file selection by path', () => {
   assert(/if \(this\.refreshTimer\) clearTimeout\(this\.refreshTimer\)/.test(extension), 'scheduled refreshes must debounce file watcher bursts');
-  assert(extension.includes('this.refreshCoordinator.request(updatePreview'), 'in-flight refreshes must use the awaitable coalescing coordinator');
+  assert(extension.includes('this.refreshCoordinator.request.bind(this.refreshCoordinator)') && extension.includes('this.refreshCoordinator.requestExact.bind(this.refreshCoordinator)') && extension.includes('await request(updatePreview'), 'refreshes must use the awaitable coordinator, with normal coalescing and a non-discardable exact lane');
   assert(/previousPath = this\.currentFile\(\)\?\.path/.test(extension), 'refresh must snapshot the active file path before reloading Git state');
   assert(/findIndex\(row => row\.kind === 'file' && row\.file\.path === previousPath\)/.test(extension), 'refresh must restore the active file row by path when the selection did not move');
   assert(/virtualRows\(fileRows, this\.selected/.test(extension), 'large Files panels must render through the virtualized row window');

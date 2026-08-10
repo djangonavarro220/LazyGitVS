@@ -34,12 +34,15 @@ Upstream binds `<enter>` to **View branches** for the selected remote. It copies
 
 Upstream `i` belongs to Local Commits and starts interactive rebase from the first merge/main-branch boundary, using `--interactive --autostash --keep-empty --no-autosquash --rebase-merges` plus an initial `break`. It is not “rebase from the selected row.” LGVS has no equivalent upstream start route or status/main-boundary model.
 
+### Bounded remote-branch checkout slice (`PARTIAL`, implemented)
+
+LGVS now has a focused remote-row `Space`/`n` route for the current flattened Branches list: exact checkout-mode title/prompt/order/tooltips, existing-local short-circuit using live refs before and after async UI, tracked versus explicit detached checkout, remote-aware branch naming with `--no-track`, synchronous strict branch-model refresh after tracking-ref creation, dirty-worktree Autostash/retry/pop with context revalidation between steps, cancellation, surfaced stash/retry/pop/refresh errors, frozen repository/HEAD/selection/remote-ref validation before mutation, identity-based selection across worktree rows, and one focus owner. This closes the bounded checkout route with real-Git coverage; it does **not** claim the separate `Remotes` → `RemoteBranches` context, remote action set, worktree creation, or full upstream panel parity.
+
 ## Ranked next work
 
 ### NEED
 
-1. **Remote-branch checkout** (`branches.remote-checkout`) — current flattened LGVS remote-kind checkout can enter detached behavior, but does not expose the upstream existing-local short-circuit, ordered **New local branch** versus **Detached head** menu, tracking argv, remote-aware `n`, dirty-worktree autostash/retry/pop, or the complete cancellation/refresh/focus/error contract. Do not call this exact parity.
-2. **Bounded top-level Files `<ctrl+f>` find-base-for-fixup** (`shared-ctrl-f`) — stage-first zero-context analysis, exact candidate/error behavior, tracked-only `git add -u` for unstaged success, no commit creation, and exact Commits selection/focus recovery. The Staging binding is a possible later scope expansion, not permission to guess at model semantics.
+1. **Bounded top-level Files `<ctrl+f>` find-base-for-fixup** (`shared-ctrl-f`) — stage-first zero-context analysis, exact candidate/error behavior, tracked-only `git add -u` for unstaged success, no commit creation, and exact Commits selection/focus recovery. The Staging binding is a possible later scope expansion, not permission to guess at model semantics.
 
 ### MAYBE
 
@@ -60,7 +63,7 @@ Upstream `i` belongs to Local Commits and starts interactive rebase from the fir
 - Keep one row per section/context/key/action for all 294 bindings.
 - Keep dynamic menus, operation-state variants, and behavior-changing configuration as separate functional-contract rows.
 - Classify implementation gaps without changing product behavior or marking them complete without new evidence. Evidence closure is separate from product-gap status: `missingSet: []` is evidence-complete, while the product still has 184 `MISSING` and 341 `PARTIAL` rows.
-- Keep remote checkout first, then Files `<ctrl+f>` find-base-for-fixup, as the next `NEED` priorities; retain the targeted `m`, Tags `<enter>`, Remotes `<enter>`, and `i` findings above.
+- Keep Files `<ctrl+f>` find-base-for-fixup as the next `NEED` priority; retain the targeted `m`, Tags `<enter>`, Remotes `<enter>`, and `i` findings above. Keep the bounded remote-checkout slice explicitly separate from the remaining `RemoteBranches`/worktree scope.
 
 ## Evidence-backed bounded implementation slices
 
@@ -69,6 +72,7 @@ These checked items describe bounded LGVS behavior already exercised by source/t
 - [x] Show merge/rebase/cherry-pick state in Status as `(operation) repo → branch`.
 - [x] Open operation options with `m`: `c` continue, `a` abort, and `s` skip where applicable.
 - [x] Detect revert operation status and expose `c` continue, `a` abort, and `s` skip options.
+- [x] Bounded remote-branch `Space`/`n` checkout: existing-local short-circuit, tracking/detached choice, remote-aware naming, dirty-worktree recovery, cancellation, and identity-based refresh/selection; full `RemoteBranches` context/actions remain open.
 - Branches `<enter>` views commits for the selected branch; re-audited against lazygit keybinding docs/source extract.
 - [x] Commits `viewBisectOptions` remains a separate workflow; Bisect remains intentionally outside Status.
 
