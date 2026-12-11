@@ -35,4 +35,39 @@ assert(dogfood.includes('Untitled'), 'preview-tabs dogfood must guard against Un
 assert(dogfood.includes('previewTabs multiple still keeps one transient rich preview'), 'preview-tabs dogfood must reproduce and assert the reported multiple-mode rich preview policy');
 assert(dogfood.includes('^LazyGitVS\\b'), 'preview-tabs dogfood must count named virtual tabs like "LazyGitVS Branch ...", not only LazyGitVS: diff/webview tabs');
 
+const Module = require('module');
+const originalLoad = Module._load;
+Module._load = function mockVscode(request, parent, isMain) {
+  if (request === 'vscode') {
+    return {
+      EventEmitter: class {
+        constructor() { this.event = () => ({ dispose() {} }); }
+        fire() {}
+      },
+      Uri: {
+        from: ({ scheme, path: p, query }) => ({ scheme, path: p, query, toString: () => `${scheme}:${p}?${query}` }),
+      },
+    };
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+let VirtualPreviewProvider;
+try {
+  delete require.cache[require.resolve('../out/previewDocuments')];
+  ({ VirtualPreviewProvider } = require('../out/previewDocuments'));
+} finally {
+  Module._load = originalLoad;
+}
+
+const provider = new VirtualPreviewProvider();
+const uris = [];
+for (let i = 0; i < 52; i++) {
+  uris.push(provider.set(`Preview #${i}`, `content-${i}`));
+}
+assert(uris[51].scheme === 'lazygitvs-preview' && uris[51].path === '/Preview 51.diff', 'virtual preview URI should sanitize filename');
+assert(provider.provideTextDocumentContent(uris[0]) === '', 'oldest cached virtual previews beyond 48 entries must be evicted');
+assert(provider.provideTextDocumentContent(uris[3]) === '', 'fourth oldest entry must be evicted when 52 previews are inserted');
+assert(provider.provideTextDocumentContent(uris[4]) === 'content-4', '48th-newest entry must stay cached');
+assert(provider.provideTextDocumentContent(uris[51]) === 'content-51', 'newest entry must stay cached');
+
 console.log('virtualPreview tests passed');

@@ -1,6 +1,5 @@
 import * as cp from 'child_process';
-import * as fs from 'fs';
-import * as path from 'path';
+import { detectGitOperationState } from './gitOperationState';
 
 export type ReflogDirection = 'undo' | 'redo';
 export type ReflogAction = {
@@ -93,17 +92,6 @@ export function reflogActionPrompt(action: ReflogAction, direction: ReflogDirect
   return `Are you sure you want to hard reset to '${shortHash(target)}'? An auto-stash will be performed if necessary.`;
 }
 
-async function gitPathExists(cwd: string, marker: string): Promise<boolean> {
-  const gitPath = (await runGit(cwd, ['rev-parse', '--git-path', marker])).trim();
-  return fs.existsSync(path.isAbsolute(gitPath) ? gitPath : path.join(cwd, gitPath));
-}
-
-async function operationInProgress(cwd: string): Promise<boolean> {
-  const markers = ['rebase-merge', 'rebase-apply', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'];
-  const states = await Promise.all(markers.map(marker => gitPathExists(cwd, marker)));
-  return states.some(Boolean);
-}
-
 async function trackedWorkingTreeDirty(cwd: string): Promise<boolean> {
   const status = await runGit(cwd, ['status', '--porcelain=v1', '--untracked-files=no']);
   return status.trim().length > 0;
@@ -147,7 +135,7 @@ export async function performReflogAction(
   direction: ReflogDirection,
   confirm: ReflogConfirm,
 ): Promise<boolean> {
-  if (await operationInProgress(cwd)) throw new Error(`Can't ${direction} while rebasing`);
+  if (detectGitOperationState(cwd)) throw new Error(`Can't ${direction} while rebasing`);
   if (!action) return false;
   const confirmed = await confirm(reflogActionPrompt(action, direction), direction === 'undo' ? 'Undo' : 'Redo');
   if (!confirmed) return false;

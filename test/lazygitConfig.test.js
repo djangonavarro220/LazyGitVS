@@ -36,6 +36,15 @@ keybinding:
   assert.equal(parsed.keybinding.universal.push, 'X');
   assert.deepEqual(parsed.keybinding.universal.jumpToBlock, ['1', '2']);
   assert.equal(parsed.keybinding.files.confirmDiscard, 'z');
+
+  const nestedList = parseSimpleYaml(`
+customCommands:
+  - key: 'Z'
+    command: 'echo ok'
+    nested:
+      flag: true
+`);
+  assert.equal(nestedList.customCommands[0].nested.flag, true);
 });
 
 test('readLazyGitKeymap merges LG_CONFIG_FILE over defaults read-only', () => {

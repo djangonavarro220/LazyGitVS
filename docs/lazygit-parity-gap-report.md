@@ -10,9 +10,9 @@ This report is the product-facing ranking derived from the canonical census:
 
 ## Current usable foundations
 
-- LazyGit-compatible keymap/config reader with VS Code-native QuickPick, editor, SCM, and real-Git surfaces.
-- Numbered Status, Files, Branches, Commits, Stash, Conflicts, Tags, and Remotes panels.
-- Files staging/discard/reset/stash/commit slices, HUNK/LINE mode, scoped editor ownership, and real Git-state refresh guards.
+- LazyGit-compatible keymap/config reader (`keybinding`, `gui`, `git.autoFetch`, and `customCommands` templates/prompts) with VS Code-native QuickPick, editor, SCM, and real-Git surfaces.
+- Numbered Status, Files, Branches, Commits, Stash, Conflicts, Tags, and Remotes panels with virtualized large lists and incremental webview updates.
+- Files staging/discard/reset/stash/commit slices, HUNK/LINE mode, scoped editor ownership, Diffing menu (`W`, including `r` diff against ref), and real Git-state refresh guards.
 - Bounded commit operations and operation-state recovery where the census says `PARTIAL`; bounded behavior is not represented as full upstream parity.
 - Undo/redo reflog actions and operation-state detection are available on their supported LGVS surfaces.
 
@@ -22,13 +22,13 @@ This report is the product-facing ranking derived from the canonical census:
 
 Upstream `m` is the global **View merge/rebase options** action: it is state-sensitive, exposes continue/abort/skip according to the active operation, keeps cancellation non-mutating, and preserves recovery state. LGVS has a real operation detector and `c`/`a`/`s` actions with repository/state revalidation, but its QuickPick labels, exact menu lifecycle, conflict follow-up prompts, and full upstream presentation are not identical. Keep this as `PARTIAL`, not done.
 
-### Tags `<enter>` — view tag commits (`MISSING`)
+### Tags `<enter>` — view tag commits (`PARTIAL`, implemented)
 
-Upstream binds `<enter>` to **View commits** for the selected tag. It loads a transient `SubCommits` context, keeps Tags as the parent, selects the first commit, and returns to Tags on Escape. LGVS `enter()` calls `tagMenu()` instead; it does not create the upstream sub-commit context.
+Upstream binds `<enter>` to **View commits** for the selected tag in a transient `SubCommits` context. LGVS now enters tag-scoped `Commits · <tag>` (`commitListForTag`), resets to the tag's first commit, supports `+` commit pagination, and returns to `7 Tags` on `Esc`; standalone upstream `SubCommits` stack differences and full sub-context parity remain partial.
 
-### Remotes `<enter>` — view remote branches (`MISSING`)
+### Remotes `<enter>` — view remote branches (`PARTIAL`, implemented)
 
-Upstream binds `<enter>` to **View branches** for the selected remote. It copies the remote's branches into a transient `RemoteBranches` context, sets the parent/title/selection, and reports `No branches for this remote` when empty. LGVS `enter()` calls `remoteMenu()` and has no equivalent `RemoteBranches` context.
+Upstream binds `<enter>` to **View branches** for the selected remote in a `RemoteBranches` context. LGVS now enters `Remote branches · <remote>` inside `8 Remotes`, supports `<enter>` to inspect a remote branch's commits, returns cleanly on `Esc`, and reports `No branches for this remote. Press f to fetch.` when empty; standalone upstream `RemoteBranches` stack differences remain partial.
 
 ### `i` — start interactive rebase (`MISSING`)
 
@@ -48,7 +48,7 @@ LGVS now has a focused remote-row `Space`/`n` route for the current flattened Br
 
 - Tags and Remotes nested contexts, RemoteBranches commit view, worktree options, Reflog/Submodules/secondary panels, and broader stash variants.
 - Full commit/rebase/cherry-pick parity beyond the bounded slices already documented in the census.
-- LazyGit config migrations, custom commands, custom pagers/diff renderers, and layout/theme customization after core workflows are proven.
+- Broader custom command actions (non-`git` interactive TUIs/pagers, `context: subCommits`, `context: localBranches` vs `remoteBranches` nuance), custom pagers/diff renderers, and layout/theme customization.
 
 ### REJECT
 
@@ -63,7 +63,7 @@ LGVS now has a focused remote-row `Space`/`n` route for the current flattened Br
 - Keep one row per section/context/key/action for all 294 bindings.
 - Keep dynamic menus, operation-state variants, and behavior-changing configuration as separate functional-contract rows.
 - Classify implementation gaps without changing product behavior or marking them complete without new evidence. Evidence closure is separate from product-gap status: `missingSet: []` is evidence-complete, while the product still has 184 `MISSING` and 341 `PARTIAL` rows.
-- Keep Files `<ctrl+f>` find-base-for-fixup as the next `NEED` priority; retain the targeted `m`, Tags `<enter>`, Remotes `<enter>`, and `i` findings above. Keep the bounded remote-checkout slice explicitly separate from the remaining `RemoteBranches`/worktree scope.
+- Keep Files `<ctrl+f>` find-base-for-fixup as the next `NEED` priority; retain the targeted `m` and `i` findings plus the remaining upstream `SubCommits`/`RemoteBranches` caveats. Keep the bounded remote-checkout slice explicitly separate from the remaining `RemoteBranches`/worktree scope.
 
 ## Evidence-backed bounded implementation slices
 
@@ -72,7 +72,9 @@ These checked items describe bounded LGVS behavior already exercised by source/t
 - [x] Show merge/rebase/cherry-pick state in Status as `(operation) repo → branch`.
 - [x] Open operation options with `m`: `c` continue, `a` abort, and `s` skip where applicable.
 - [x] Detect revert operation status and expose `c` continue, `a` abort, and `s` skip options.
-- [x] Bounded remote-branch `Space`/`n` checkout: existing-local short-circuit, tracking/detached choice, remote-aware naming, dirty-worktree recovery, cancellation, and identity-based refresh/selection; full `RemoteBranches` context/actions remain open.
+- [x] Tags `<enter>` views tag-scoped commits and returns on `Esc`; Remotes `<enter>` enters remote branches and drills down to commits (`SubCommits`/`RemoteBranches` standalone stack differences stay `PARTIAL`).
+- [x] Config `customCommands` (`prompts`, `{{.Form.*}}` / `{{.Selected*}}` templates) and Diffing menu `r` diff-against-ref work in bounded LGVS form.
+- [x] Bounded remote-branch `Space`/`n` checkout: existing-local short-circuit, tracking/detached choice, remote-aware naming, dirty-worktree recovery, cancellation, and identity-based refresh/selection; full `RemoteBranches` stack parity/worktree options remain open.
 - Branches `<enter>` views commits for the selected branch; re-audited against lazygit keybinding docs/source extract.
 - [x] Commits `viewBisectOptions` remains a separate workflow; Bisect remains intentionally outside Status.
 

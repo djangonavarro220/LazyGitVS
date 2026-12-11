@@ -10,6 +10,7 @@ assert.deepStrictEqual(normalizeWebviewMessage({ type: 'webviewReady' }), { type
 function runIncrementalWebviewHarness() {
   const originalLoad = Module._load;
   const providers = {};
+  const commandsMap = {};
   const subscriptions = [];
   const noopDisposable = { dispose() {} };
   const mockVscode = {
@@ -53,7 +54,7 @@ function runIncrementalWebviewHarness() {
     },
     commands: {
       executeCommand: async () => undefined,
-      registerCommand: () => noopDisposable,
+      registerCommand: (id, fn) => { commandsMap[id] = fn; return noopDisposable; },
     },
   };
 
@@ -80,7 +81,8 @@ function runIncrementalWebviewHarness() {
   extModule.activate(fakeContext);
   const filesProvider = providers[VIEW_IDS.files];
   const branchesProvider = providers[VIEW_IDS.branches];
-  assert(filesProvider && branchesProvider, 'WebviewViewProviders must register via VIEW_IDS');
+  const statusProvider = providers[VIEW_IDS.status];
+  assert(filesProvider && branchesProvider && statusProvider, 'WebviewViewProviders must register via VIEW_IDS');
 
   function createMockView() {
     const view = {
@@ -108,12 +110,17 @@ function runIncrementalWebviewHarness() {
 
   const fakeWebviewView = createMockView();
   const fakeBranchesView = createMockView();
+  const fakeStatusView = createMockView();
 
   filesProvider.resolveWebviewView(fakeWebviewView);
   branchesProvider.resolveWebviewView(fakeBranchesView);
+  statusProvider.resolveWebviewView(fakeStatusView);
   assert.strictEqual(fakeWebviewView.htmlSetCount, 1, 'initial attach sets HTML once');
   assert(fakeWebviewView.lastHtml.includes("event.data.type==='renderUpdate'"), 'initial HTML handles incremental renderUpdate messages');
   assert(fakeWebviewView.lastHtml.includes("vscode.postMessage({type:'webviewReady'})"), 'initial HTML notifies extension when ready');
+  assert(fakeWebviewView.lastHtml.includes("Home:'<home>',End:'<end>'"), 'webview key normalizer must map Home and End to <home>/<end>');
+  assert(fakeStatusView.lastHtml.includes('status-repo'), 'Status webview must render repository rows');
+  assert(fakeWebviewView.lastHtml.includes("if(d.activeRowId)syncPanelSelection();else{document.body.removeAttribute('aria-activedescendant')"), 'clearing panel focus must clear stale aria-selected row highlight');
 
   return (async () => {
     await fakeWebviewView.messageHandler({ type: 'webviewReady' });
@@ -144,12 +151,28 @@ function runIncrementalWebviewHarness() {
       'becoming visible must flush deferred dirty panel incrementally'
     );
 
+    // Pre-webviewReady updates on Status must coalesce without rewriting HTML and block stray panel focus steals.
+    await commandsMap['lazygitvs.focusPanel1']();
+    assert.strictEqual(fakeStatusView.htmlSetCount, 1, 'pre-webviewReady render must not overwrite initial status HTML');
+    assert.strictEqual(fakeStatusView.postedMessages.filter(m => m.type === 'renderUpdate').length, 0, 'pre-webviewReady updates must wait for webviewReady before postMessage');
+    await fakeStatusView.messageHandler({ type: 'webviewReady' });
+    assert.strictEqual(fakeStatusView.htmlSetCount, 1, 'webviewReady flush must not rebuild initial HTML');
+    assert(fakeStatusView.postedMessages.some(m => m.type === 'renderUpdate'), 'webviewReady must flush coalesced dirty renderUpdate');
+    const statusUpdatesBeforeStray = fakeStatusView.postedMessages.filter(m => m.type === 'renderUpdate').length;
+    await fakeWebviewView.messageHandler({ type: 'focusArea', area: 'panel' });
+    assert.strictEqual(
+      fakeStatusView.postedMessages.filter(m => m.type === 'renderUpdate').length,
+      statusUpdatesBeforeStray,
+      'pendingFocusOwner guard must block async focusArea steals from non-owner views'
+    );
+
     // Cleanup timer & subscriptions cleanly on deactivate/dispose
     const controller = subscriptions.find(s => typeof s.dispose === 'function' && s !== noopDisposable && s.constructor?.name === 'LazyGitVSController');
     assert(controller, 'controller must be registered in context.subscriptions for cleanup');
     controller.dispose();
     fakeWebviewView.disposeHandler();
     fakeBranchesView.disposeHandler();
+    fakeStatusView.disposeHandler();
   })();
 }
 
@@ -159,5 +182,10 @@ function runIncrementalWebviewHarness() {
   assert(extensionSource.includes('this.runtimeIntervalRegistered'), 'ensureRuntimeInterval must register cleanup once instead of leaking subscriptions');
   assert(extensionSource.includes('this.focusTimers'), 'focus setTimeout handles must be tracked and cleared on dispose/reset');
   assert.strictEqual((extensionSource.match(/this\.virtualRows\(/g) || []).length >= 7, true, 'all large panel lists must render through virtualRows');
+  const postedTypes = Array.from(extensionSource.matchAll(/vscode\.postMessage\(\{\s*type:\s*'([^']+)'/g), m => m[1]);
+  assert(postedTypes.length >= 20, 'expected webview postMessage call sites');
+  for (const type of new Set(postedTypes)) {
+    assert.deepStrictEqual(normalizeWebviewMessage({ type }), { type }, `webview message type '${type}' must be allowed in webviewSecurity.ts`);
+  }
   console.log('incrementalWebviewRender tests passed');
 })();

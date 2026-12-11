@@ -27,6 +27,7 @@ export const allowedMessageTypes = new Set([
   'fetch',
   'statusMenu',
   'repoMenu',
+  'operationOptions',
   'helpMenu',
   'reflogUndo',
   'reflogRedo',

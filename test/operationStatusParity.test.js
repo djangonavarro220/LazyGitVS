@@ -28,6 +28,8 @@ assert.deepStrictEqual(operationBinding, {
   when: 'focusedView == lazygitvs.statusView && lazygitvs.statusViewVisible && !editorTextFocus'
 }, 'm must be scoped to the visible native Status view and never steal editor input');
 assert(extension.includes('hit(e,u.createRebaseOptionsMenu)') && extension.includes("type:'operationOptions'"), 'webview panels must route the configured global lazygit operation-options key');
+const { normalizeWebviewMessage } = require('../out/webviewSecurity');
+assert.deepStrictEqual(normalizeWebviewMessage({ type: 'operationOptions' }), { type: 'operationOptions' }, 'operationOptions must be admitted by webview message normalization');
 assert(extension.includes("explicitRepoPath ?? (typeof selected?.id === 'string' ? selected.id : getActiveWorkspaceRoot())"), 'operation options must use an explicit target, selected Status repo, or active repo, never an implicit first repo');
 assert(operation.includes('if (!isAvailable())') && operation.includes('detectGitOperationState(repoPath)'), 'operation execution must revalidate both repository target and operation state');
 assert(operation.includes('Deliberately do not stage anything'), 'operation actions must not invent implicit conflict staging');

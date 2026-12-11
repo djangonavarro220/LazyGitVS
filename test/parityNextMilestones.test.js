@@ -6,6 +6,7 @@ const root = path.join(__dirname, '..');
 const extension = [
   'extension.ts',
   'panels.ts',
+  'panelExtras.ts',
   'panelRows.ts'
 ].map(file => fs.readFileSync(path.join(root, 'src', file), 'utf8')).join('\n');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

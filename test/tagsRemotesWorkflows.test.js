@@ -44,8 +44,18 @@ function loadGitServiceWithMockVscode() {
       if (i === 5) git(dir, 'tag', 'v0.5');
     }
 
-    const { commits, setActiveWorkspaceRoot, tags } = loadGitServiceWithMockVscode();
+    const { commits, compactRefs, conflictsFromChangedFiles, setActiveWorkspaceRoot, tags } = loadGitServiceWithMockVscode();
     setActiveWorkspaceRoot(dir);
+    assert.strictEqual(compactRefs('HEAD -> main, tag: v1.0'), 'main');
+    assert.strictEqual(compactRefs('tag: v1.0, origin/main'), '🏷 v1.0');
+    assert.deepStrictEqual(
+      conflictsFromChangedFiles([
+        { path: 'a.txt', xy: 'UU', staged: false, unstaged: true, untracked: false },
+        { path: 'b.txt', xy: 'AA', staged: true, unstaged: true, untracked: false },
+        { path: 'c.txt', xy: ' M', staged: false, unstaged: true, untracked: false },
+      ]).map(c => c.path),
+      ['a.txt', 'b.txt']
+    );
 
     const defaultBatch = await commits();
     assert.strictEqual(defaultBatch.length, 80, 'default commits query caps at 80');
@@ -73,6 +83,64 @@ function loadGitServiceWithMockVscode() {
   assert(extension.includes('pickAndShowDiffAgainstRef('), 'Diffing menu must expose Diff against ref');
   assert(extras.includes('Delete remote branch'), 'Remote branch subview must allow remote branch deletion');
   assert(extras.includes('pickAndShowDiffAgainstRef'), 'Diff against ref helper must exist');
+
+  // Exercise panelExtras helpers with a mock vscode host.
+  const origLoad = Module._load;
+  let pickedOptions;
+  Module._load = function mockExtrasVscode(request, parent, isMain) {
+    if (request === 'vscode') {
+      return {
+        Uri: { file: p => ({ fsPath: p, scheme: 'file' }) },
+        window: {
+          showQuickPick: async items => { pickedOptions = items; return items[1]; },
+          showInputBox: async () => undefined,
+          showInformationMessage: async () => undefined,
+          showWarningMessage: async () => undefined,
+        },
+        workspace: { getConfiguration: () => ({ get: (_k, d) => d }) },
+        env: { openExternal: async () => true },
+        extensions: { getExtension: () => undefined },
+      };
+    }
+    return origLoad.call(this, request, parent, isMain);
+  };
+  let panelExtras;
+  try {
+    delete require.cache[require.resolve('../out/panelExtras')];
+    panelExtras = require('../out/panelExtras');
+  } finally {
+    Module._load = origLoad;
+  }
+
+  const gitCfg = { diffContextSize: 99, ignoreWhitespaceInDiffView: false, renameSimilarityThreshold: 0, branchLogCmd: '', autoFetch: true };
+  let lastStatus = '';
+  const diffItems = panelExtras.buildDiffingMenuItems({
+    gitConfig: gitCfg,
+    universalKeymap: {},
+    keyLabel: () => '',
+    setStatus: s => { lastStatus = s; },
+    diffAgainstRef: async () => {},
+  });
+  await diffItems[1].run(); // increase context capped at 99
+  assert.strictEqual(gitCfg.diffContextSize, 99);
+  assert.strictEqual(lastStatus, 'Diff context: 99');
+  await diffItems[4].run(); // decrease rename threshold clamped at 0
+  assert.strictEqual(gitCfg.renameSimilarityThreshold, 0);
+  await diffItems[0].run(); // toggle whitespace
+  assert.strictEqual(gitCfg.ignoreWhitespaceInDiffView, true);
+
+  const fileSort = await panelExtras.pickFileSortMode();
+  assert.strictEqual(fileSort.mode, 'name');
+  assert.strictEqual(pickedOptions.length, 3);
+  const branchSort = await panelExtras.pickBranchSortMode();
+  assert.strictEqual(branchSort.mode, 'name');
+
+  const tagMenu = panelExtras.buildTagCommandCatalog({
+    tag: { name: 'v0.5', date: 'now' },
+    keys: { createTag: 'T', select: '<space>', new: 'n', pushTag: 'P', remove: 'd', enter: '<enter>' },
+    enterTagCommits: async () => {},
+  });
+  assert.strictEqual(tagMenu[0].key, '<enter>');
 
   console.log('tagsRemotesWorkflows tests passed');
 })();

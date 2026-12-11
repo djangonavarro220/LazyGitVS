@@ -5,13 +5,13 @@ import * as fs from 'fs';
 import { cloneGitConfig, cloneGuiConfig, cloneKeymap, readLazyGitConfig } from './lazygitConfig';
 import { collectCustomCommandKeys, type CustomCommandTemplateContext } from './customCommands';
 import { shouldTriggerWatcherRefresh } from './workspaceRefreshFilter';
-import { buildConflictCommandCatalog, buildCustomCommandMenuItems, buildHealthSnapshot, buildRemoteCommandCatalog, buildStatusCommandCatalog, buildTagCommandCatalog, pickAndShowDiffAgainstRef, pickBranchSortMode, pickFileSortMode, pickFileStatusFilter } from './panelExtras';
+import { buildConflictCommandCatalog, buildCustomCommandMenuItems, buildDiffingMenuItems, buildHealthSnapshot, buildRemoteCommandCatalog, buildStatusCommandCatalog, buildTagCommandCatalog, pickAndShowDiffAgainstRef, pickBranchSortMode, pickFileSortMode, pickFileStatusFilter } from './panelExtras';
 import { branches, changedFiles, commitFiles, commits, conflictsFromChangedFiles, discoverWorkspaceRepositories, getActiveWorkspaceRoot, git, remotes, setActiveWorkspaceRoot, stashes, stashFiles, tags, workspaceRoot, type Branch, type ChangedFile, type Commit, type CommitFile, type ConflictFile, type Remote, type Stash, type StashFile, type Tag, type WorkspaceRepository } from './gitService';
 import { applyHunk, applyLine, discardUnstagedLine, gitDiffConfigArgs, hunksForFile, toggleStage, toggleStageAll, toggleStageSelected } from './gitActions';
 import { normalizeWebviewMessage, scriptJson, webviewContentSecurityPolicy } from './webviewSecurity';
 import { hunkBodyLines, hunkChangedEditorLine, hunkSelectableLineIndexes, hunkStartLine, type Hunk } from './hunkPatch';
 import { EMPTY_PREVIEW_SCHEME, EmptyProvider, VIRTUAL_PREVIEW_SCHEME, VirtualPreviewProvider } from './previewDocuments';
-import { FilePanelListModel, FocusArea, isPanel, isViewPanel, PANEL_ORDER, REFRESH_INTERVAL_MS, STATE_KEY, VIEW_IDS, type FileTreeRow, type Panel, type ViewPanel } from './panels';
+import { FilePanelListModel, FocusArea, isPanel, isViewPanel, PANEL_ORDER, REFRESH_INTERVAL_MS, sortChangedFiles, STATE_KEY, VIEW_IDS, type FileTreeRow, type Panel, type ViewPanel } from './panels';
 import { RefreshCoordinator } from './refreshCoordinator';
 import { activeDescendantId, branchRow, commitRow, dirRow, escapeHtml, fileRow, fileStateLabel, fileStatusHtml, row, treeFileRow } from './panelRows';
 import { originCommitUrl, pickGitAction, runGitAction, executeGitMenuItem, showCommitCopyMenu, showCommitResetMenu, showDiscardFileMenu, showDiscardHunkMenu, showPullMenu, showPushMenu, showResetMenu, showResetToUpstreamMenu, showStashCreateMenu, type GitMenuItem } from './gitMenus';
@@ -19,7 +19,7 @@ import { findMenuItemByKey } from './lazygitMenu';
 import { runBisectOptions, type BisectQuickPickItem } from './bisectOptions';
 import { dangerousGitMenuItem } from './destructiveActions';
 import { showGitOperationOptions } from './statusGitOperation';
-import { appendIgnore, branchLogArgs, closeLazyGitVSPreviewTabsIfSingle, commitFlow, copyText, editPath, focusActiveEditorGroup, focusOpenedEditor, openPath, previewCommitFileDiff, previewDiff, previewStashFileDiff, reconcileCommitFilePreviewPublication, revealVisibleEditorLine, showCommitPreview, showStashPreview } from './workspaceActions';
+import { appendIgnore, branchLogArgs, closeLazyGitVSPreviewTabsIfSingle, commitFlow, copyText, currentPreviewRevision, editPath, focusActiveEditorGroup, focusOpenedEditor, openPath, previewCommitFileDiff, previewDiff, previewStashFileDiff, reconcileCommitFilePreviewPublication, revealVisibleEditorLine, showCommitPreview, showStashPreview, suppressBackgroundPreviews } from './workspaceActions';
 import { clearHunkDecorationsForEditor, createHunkDecorationSet, deletedGhostDecorations, editorLineRange, excludeRangeLines, hunkChangedEditorRanges, rangeLineSet, type HunkDecorationSet } from './hunkEditorDecorations';
 import { planAndPerformReflogAction, type ReflogDirection } from './undoRedo';
 import { panelBlockNavigationBindings } from './panelKeyboardRouter';
@@ -68,6 +68,7 @@ class LazyGitVSController {
   private stashFileItems: StashFile[] = [];
   private stashFilesFor: Stash | undefined;
   private conflictItems: ConflictFile[] = [];
+  private statusSelected = 0;
   private selected = 0;
   private fileRangeAnchor: number | undefined;
   private fileRangeSelected = new Set<number>();
@@ -105,9 +106,11 @@ class LazyGitVSController {
   private readonly focusTimers = new Set<ReturnType<typeof setTimeout>>();
   private pendingFilesPreviewTimer?: ReturnType<typeof setTimeout>; private filesPreviewEpoch = 0;
   private readonly readyWebviews = new WeakSet<vscode.Webview>();
+  private readonly htmlInitializedWebviews = new WeakSet<vscode.Webview>();
   private readonly lastCommitFilesRendered = new WeakMap<vscode.Webview, boolean>();
   private readonly lastRowsHtml = new Map<ViewPanel, string>();
   private readonly dirtyPanels = new Set<ViewPanel>();
+  private readonly dirtyAutoFocusPanels = new Set<ViewPanel>();
   private readonly refreshCoordinator = new RefreshCoordinator();
   private readonly filePanelListModel = new FilePanelListModel();
   private windowFocused = vscode.window.state.focused; private refreshDirtyWhileUnfocused = false;
@@ -123,6 +126,9 @@ class LazyGitVSController {
   private lazygitConfigFiles: string[] = [];
   private suppressWebviewAutoFocusUntil = 0;
   private pendingWebviewAutoFocus = false;
+  private pendingFocusOwner?: ViewPanel;
+  private pendingFocusOwnerUntil = 0;
+  private focusOwnerEpoch = 0;
   private pendingPanelFocusTransition?: { from: ViewPanel; to: ViewPanel }; private defaultPanelsRevealed = false;
   constructor(private readonly context: vscode.ExtensionContext) {
     this.hunkDecorations = createHunkDecorationSet(context);
@@ -154,21 +160,24 @@ class LazyGitVSController {
   attach(panel: ViewPanel, view: vscode.WebviewView) {
     this.views.set(panel, view);
     view.webview.options = { enableScripts: true };
-    view.onDidDispose(() => { this.views.delete(panel); this.readyWebviews.delete(view.webview); this.lastRowsHtml.delete(panel); this.dirtyPanels.delete(panel); }, null, this.context.subscriptions);
+    view.onDidDispose(() => { this.views.delete(panel); this.readyWebviews.delete(view.webview); this.htmlInitializedWebviews.delete(view.webview); this.lastRowsHtml.delete(panel); this.dirtyPanels.delete(panel); this.dirtyAutoFocusPanels.delete(panel); }, null, this.context.subscriptions);
     view.onDidChangeVisibility(() => { if (view.visible) { if (this.dirtyPanels.delete(panel)) this.render(panel); this.scheduleRefresh(0); } else if (!this.visible()) this.clearRuntimeTimers(); }, null, this.context.subscriptions);
     view.webview.onDidReceiveMessage(async rawMessage => {
       try {
         const message = normalizeWebviewMessage(rawMessage);
         if (!message) return;
         const type = message.type;
-        if (type === 'webviewReady') { this.readyWebviews.add(view.webview); if (this.dirtyPanels.delete(panel)) this.render(panel); return; }
+        if (type === 'webviewReady') { this.readyWebviews.add(view.webview); if (this.dirtyPanels.delete(panel)) { if (this.dirtyAutoFocusPanels.delete(panel)) this.requestWebviewAutoFocus(); this.render(panel); } return; }
         const requestedCapability = typeof message.capability === 'string' ? message.capability : undefined;
         const commitFilesRequestAllowed = () => commitFilesHostMessageAllowed(panel, { ...this.commitFilesController.context(), capability: requestedCapability }, requestedCapability); const commitFilesFocusRequestAllowed = () => commitFilesFocusMessageAllowed(panel, { ...this.commitFilesController.context(), capability: requestedCapability }, requestedCapability);
         if (!this.commitFilesController.active && requestedCapability) return;
         if (this.commitFilesController.active && panel === 'commits' && !(type === 'focusArea' ? commitFilesFocusRequestAllowed() : commitFilesRequestAllowed())) return;
         if (['checkoutCommitFile', 'discardCommitFile', 'copyCommitFileInfo'].includes(type) && !commitFilesRequestAllowed()) return;
         if (type === 'dogfoodBoundary') recordDogfoodBoundary(String(message.event ?? 'unknown'), { panel, key: String(message.key ?? '') }); recordInputMessage(type, panel);
-        if (type === 'focusArea') { if (message.area === 'panel' && this.activeViewPanel() !== panel) { const previousViewPanel = this.activeViewPanel(); this.ownsModeStatus = true; this.webviewKeyboardOwner = true; this.activePanel = panel; this.setFocusArea('panel'); void vscode.commands.executeCommand('setContext', 'lazygitvs.keyboardMode', true); void this.updateActiveViewContext(); this.persistNavigationState(); if (previousViewPanel !== panel) this.render(previousViewPanel); } else this.setFocusArea(message.area === 'panel' ? 'panel' : 'none'); const transition = this.pendingPanelFocusTransition; if (message.area === 'panel' && transition?.to === panel) { recordDogfoodBoundary('panelFocus', { ...transition, activeView: this.activeViewPanel() }); this.pendingPanelFocusTransition = undefined; } }
+        if (type === 'focusArea') {
+          if (message.area === 'panel' && this.pendingFocusOwner && Date.now() < this.pendingFocusOwnerUntil && panel !== this.pendingFocusOwner) return;
+          if (message.area === 'panel' && this.activeViewPanel() !== panel) { const previousViewPanel = this.activeViewPanel(); this.ownsModeStatus = true; this.webviewKeyboardOwner = true; this.activePanel = panel; this.setFocusArea('panel'); void vscode.commands.executeCommand('setContext', 'lazygitvs.keyboardMode', true); void this.updateActiveViewContext(); this.persistNavigationState(); if (previousViewPanel !== panel) this.render(previousViewPanel); } else this.setFocusArea(message.area === 'panel' ? 'panel' : 'none'); const transition = this.pendingPanelFocusTransition; if (message.area === 'panel' && transition?.to === panel) { recordDogfoodBoundary('panelFocus', { ...transition, activeView: this.activeViewPanel() }); this.pendingPanelFocusTransition = undefined; }
+        }
         if (type === 'commandPalette') await this.openCommandPalette();
         if (type === 'move') await this.move(panel, message.delta);
         if (type === 'moveTo') await this.moveTo(panel, message.position);
@@ -186,7 +195,7 @@ class LazyGitVSController {
         if (type === 'ignoreMenu') await this.ignoreCurrentFile();
         if (type === 'fetch') await this.fetch();
         if (type === 'statusMenu') await this.statusMenu();
-        if (type === 'repoMenu') await this.recentReposMenu();
+        if (type === 'repoMenu') await this.statusEnter();
         if (type === 'operationOptions') await this.openOperationOptions();
         if (type === 'helpMenu') await this.helpMenu(panel);
         if (type === 'reflogUndo') recordDogfoodBoundary('reflogUndo:handler', { panel, root: getActiveWorkspaceRoot() });
@@ -260,9 +269,13 @@ class LazyGitVSController {
     if (typeof target === 'object' && target.operationOptions) return this.openOperationOptions(target);
     const repoPath = typeof target === 'string' ? target : target?.repoPath;
     const selected = this.statusTree?.selection?.[0];
-    const selectedRepoPath = repoPath ?? (typeof selected?.id === 'string' ? selected.id : undefined);
+    const rowRepo = this.workspaceRepos[this.statusSelected];
+    const selectedRepoPath = repoPath ?? (typeof selected?.id === 'string' ? selected.id : rowRepo?.path);
     const selectedRepo = this.workspaceRepos.find(repo => repo.path === selectedRepoPath);
-    if (selectedRepoPath && selectedRepoPath === getActiveWorkspaceRoot() && selectedRepo?.operation) return this.openOperationOptions(selectedRepoPath);
+    if (selectedRepoPath && selectedRepoPath === getActiveWorkspaceRoot()) {
+      if (selectedRepo?.operation) return this.openOperationOptions(selectedRepoPath);
+      if (!repoPath) return this.recentReposMenu();
+    }
     if (selectedRepoPath) return this.selectRepository(selectedRepoPath);
     return this.recentReposMenu();
   }
@@ -275,7 +288,10 @@ class LazyGitVSController {
     if (!repoPath) return;
     const isAvailable = () => fs.existsSync(repoPath);
     if (!isAvailable()) return;
-    await showGitOperationOptions(repoPath, isAvailable, () => this.refresh(true));
+    const returnPanel = this.ownsModeStatus ? this.activeViewPanel() : undefined;
+    this.suppressFocusSteal();
+    try { await showGitOperationOptions(repoPath, isAvailable, () => this.refresh(true)); }
+    finally { if (returnPanel) await this.restorePanelFocusAfterModal(returnPanel, () => this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); }
   }
   async enterSelected() {
     if (this.editorHunkMode || this.editorEditMode) return;
@@ -332,8 +348,11 @@ class LazyGitVSController {
   private async revealDefaultOpenPanels() {
     if (this.defaultPanelsRevealed) return;
     this.defaultPanelsRevealed = true;
+    const target = this.activeViewPanel();
+    this.pendingFocusOwner = target;
+    this.pendingFocusOwnerUntil = Date.now() + 2000;
     for (const panel of PANEL_ORDER.filter((panel): panel is ViewPanel => panel !== 'status')) {
-      await this.revealPanelView(panel).catch(() => undefined);
+      await this.revealPanelView(panel, panel !== target).catch(() => undefined);
     }
   }
   async focusNumberPanel(index: number) {
@@ -387,29 +406,37 @@ class LazyGitVSController {
     const snapshot = this.healthSnapshot();
     await showText('LazyGitVS Health', JSON.stringify(snapshot, null, 2), false, true);
   }
-  private async focusPanel(panel: ViewPanel, transition?: { from: ViewPanel; to: ViewPanel }) {
+  private async focusPanel(panel: ViewPanel, transition?: { from: ViewPanel; to: ViewPanel }, skipRefresh = false) {
     const previousViewPanel = this.activeViewPanel();
-    this.ownsModeStatus = true;
-    this.webviewKeyboardOwner = true;
-    this.setFocusArea('panel');
+    const focusEpoch = ++this.focusOwnerEpoch;
+    suppressBackgroundPreviews();
+    this.pendingFocusOwner = panel; this.pendingFocusOwnerUntil = Date.now() + 2000;
+    this.ownsModeStatus = true; this.webviewKeyboardOwner = true; this.setFocusArea('panel');
     void vscode.commands.executeCommand('setContext', 'lazygitvs.keyboardMode', true);
-    this.activePanel = panel;
-    await this.updateActiveViewContext();
-    this.requestWebviewAutoFocus();
-    this.persistNavigationState();
-    this.updateModeStatusBar();
-    if (panel === 'status' || this.activeLength(panel) === 0) await this.refresh(false).catch(() => undefined);
+    this.activePanel = panel; this.requestWebviewAutoFocus(); this.persistNavigationState(); this.updateModeStatusBar();
     this.renderFocusedPanels(previousViewPanel, panel);
     await this.revealPanelView(panel);
+    if (focusEpoch !== this.focusOwnerEpoch) return;
+    await this.updateActiveViewContext();
+    if (focusEpoch !== this.focusOwnerEpoch) return;
+    if (!skipRefresh) { if (panel === 'status' || this.activeLength(panel) === 0) await this.refresh(false).catch(() => undefined); }
+    if (focusEpoch !== this.focusOwnerEpoch) return;
     if (panel === 'status') await this.revealCurrentStatusRepo().catch(() => undefined);
+    if (focusEpoch !== this.focusOwnerEpoch) return;
     this.ensureRuntimeInterval();
     await this.openCurrent(panel, true).catch(() => undefined);
+    if (focusEpoch !== this.focusOwnerEpoch) return;
     this.requestWebviewAutoFocus();
+    if (panel === 'status') await this.revealCurrentStatusRepo().catch(() => undefined);
+    if (focusEpoch !== this.focusOwnerEpoch) return;
     this.renderActivePanel(panel);
     await this.revealPanelView(panel);
-    if (panel === 'status') await this.revealCurrentStatusRepo().catch(() => undefined);
+    if (focusEpoch !== this.focusOwnerEpoch) return;
     if (transition) this.pendingPanelFocusTransition = transition;
-    await new Promise<void>(resolve => this.scheduleFocusTimer(resolve, 50)); await this.views.get(panel)?.webview.postMessage({ type: 'focusBody' });
+    await new Promise<void>(resolve => this.scheduleFocusTimer(resolve, 50));
+    if (focusEpoch !== this.focusOwnerEpoch) return;
+    await this.views.get(panel)?.webview.postMessage({ type: 'focusBody' });
+    this.scheduleFocusTimer(() => { if (this.focusOwnerEpoch === focusEpoch && this.pendingFocusOwner === panel) this.pendingFocusOwner = undefined; }, 350);
   }
   private async restorePanelFocusAfterModal(viewPanel: ViewPanel, shouldContinue: () => boolean = () => true) {
     await this.focusPublicationGate.request(async isCurrent => {
@@ -419,13 +446,20 @@ class LazyGitVSController {
       this.setFocusArea('panel'); void vscode.commands.executeCommand('setContext', 'lazygitvs.keyboardMode', true); this.requestWebviewAutoFocus(); this.persistNavigationState(); this.updateModeStatusBar(); this.setWebviewKeyboardEnabled(true); this.renderAll(); await this.revealPanelView(this.activeViewPanel());
       if (!isCurrent() || !shouldContinue()) return;
       this.requestWebviewAutoFocus(); this.setWebviewKeyboardEnabled(true); this.renderAll();
+      await new Promise<void>(resolve => this.scheduleFocusTimer(resolve, 50));
+      if (isCurrent() && shouldContinue()) await this.views.get(this.activeViewPanel())?.webview.postMessage({ type: 'focusBody' });
     });
   }
-  private async revealPanelView(panel: ViewPanel) {
+  private async revealPanelView(panel: ViewPanel, preserveFocus = false) {
     const viewId = VIEW_IDS[panel];
     const reveal = async () => {
       if (!this.visible()) {
         try { await vscode.commands.executeCommand('workbench.view.scm'); } catch { /* ignore */ }
+      }
+      if (preserveFocus) {
+        try { this.views.get(panel)?.show(true); } catch { /* ignore */ }
+        if (!this.views.has(panel)) { try { await vscode.commands.executeCommand(`${viewId}.focus`, { preserveFocus: true }); } catch { /* ignore */ } }
+        return;
       }
       try { this.views.get(panel)?.show(false); } catch { /* ignore */ }
       try { await vscode.commands.executeCommand(`${viewId}.focus`, { preserveFocus: false }); } catch { /* ignore */ }
@@ -436,7 +470,7 @@ class LazyGitVSController {
     this.statusTreeProvider?.refresh();
     const items = this.statusTreeItems();
     const item = items.find(item => item.id === getActiveWorkspaceRoot()) ?? items[0];
-    if (item) await this.statusTree?.reveal(item, { select: true, focus: true }).then(undefined, () => undefined);
+    if (item) await this.statusTree?.reveal(item, { select: true, focus: false }).then(undefined, () => undefined);
   }
   private requestWebviewAutoFocus() {
     this.pendingWebviewAutoFocus = true;
@@ -450,9 +484,16 @@ class LazyGitVSController {
     this.pendingWebviewAutoFocus = false;
     return true;
   }
-  private async openCommandPalette() {
+  private suppressFocusSteal(durationMs = 2500) {
+    this.focusOwnerEpoch++;
+    this.pendingFocusOwner = undefined;
     this.pendingWebviewAutoFocus = false;
-    this.suppressWebviewAutoFocusUntil = Date.now() + 2500;
+    this.cancelFilesPreview();
+    suppressBackgroundPreviews();
+    this.suppressWebviewAutoFocusUntil = Math.max(this.suppressWebviewAutoFocusUntil, Date.now() + durationMs);
+  }
+  private async openCommandPalette() {
+    this.suppressFocusSteal();
     this.setFocusArea('none');
     await vscode.commands.executeCommand('workbench.action.quickOpen', '>');
   }
@@ -605,6 +646,7 @@ class LazyGitVSController {
   private activeViewPanel(): ViewPanel { return this.activePanel === 'hunks' ? 'files' : this.activePanel; }
   private panelForView(panel: ViewPanel): Panel { return panel === 'files' ? this.activePanel === 'hunks' ? 'hunks' : 'files' : panel; }
   private clampSelections() {
+    this.statusSelected = clamp(this.statusSelected, this.workspaceRepos.length);
     this.selected = clamp(this.selected, this.fileTreeRows().length);
     this.hunkSelected = clamp(this.hunkSelected, this.hunks.length);
     this.branchSelected = clamp(this.branchSelected, this.filteredBranches().length);
@@ -618,16 +660,16 @@ class LazyGitVSController {
     this.conflictSelected = clamp(this.conflictSelected, this.filteredConflicts().length);
     this.hunkLineSelected = clamp(this.hunkLineSelected, this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0);
   }
-  private activeIndex(panel: Panel): number { return panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? this.hunkLineSelected : this.hunkSelected) : panel === 'branches' ? this.branchSelected : panel === 'tags' ? this.tagSelected : panel === 'remotes' ? (this.remoteBranchesFor ? this.remoteBranchSelected : this.remoteSelected) : panel === 'commits' ? (this.commitFilesController.active ? this.commitFilesController.selected : this.commitSelected) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileSelected : this.stashSelected) : panel === 'conflicts' ? this.conflictSelected : this.selected; }
-  private setActiveIndex(panel: Panel, value: number) { if (panel === 'hunks') { if (this.hunkSelectionMode === 'line') this.hunkLineSelected = value; else this.hunkSelected = value; } else if (panel === 'branches') this.branchSelected = value; else if (panel === 'tags') this.tagSelected = value; else if (panel === 'remotes') { if (this.remoteBranchesFor) this.remoteBranchSelected = value; else this.remoteSelected = value; } else if (panel === 'commits') { if (this.commitFilesController.active) this.commitFilesController.setSelected(value, this.selectionEpoch); else this.commitSelected = value; } else if (panel === 'stash') { if (this.stashFilesFor) this.stashFileSelected = value; else this.stashSelected = value; } else if (panel === 'conflicts') this.conflictSelected = value; else this.selected = value; }
-  private activeLength(panel: Panel): number { return panel === 'status' ? 0 : panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? (this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0) : this.hunks.length) : panel === 'branches' ? this.filteredBranches().length : panel === 'tags' ? this.filteredTags().length : panel === 'remotes' ? (this.remoteBranchesFor ? this.filteredRemoteBranches().length : this.filteredRemotes().length) : panel === 'commits' ? (this.commitFilesController.commit ? this.commitFilesController.rows(this.lazygitGui).length : this.filteredCommits().length) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileItems.length : this.filteredStashes().length) : panel === 'conflicts' ? this.filteredConflicts().length : this.fileTreeRows().length; }
+  private activeIndex(panel: Panel): number { return panel === 'status' ? this.statusSelected : panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? this.hunkLineSelected : this.hunkSelected) : panel === 'branches' ? this.branchSelected : panel === 'tags' ? this.tagSelected : panel === 'remotes' ? (this.remoteBranchesFor ? this.remoteBranchSelected : this.remoteSelected) : panel === 'commits' ? (this.commitFilesController.active ? this.commitFilesController.selected : this.commitSelected) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileSelected : this.stashSelected) : panel === 'conflicts' ? this.conflictSelected : this.selected; }
+  private setActiveIndex(panel: Panel, value: number) { if (panel === 'status') this.statusSelected = value; else if (panel === 'hunks') { if (this.hunkSelectionMode === 'line') this.hunkLineSelected = value; else this.hunkSelected = value; } else if (panel === 'branches') this.branchSelected = value; else if (panel === 'tags') this.tagSelected = value; else if (panel === 'remotes') { if (this.remoteBranchesFor) this.remoteBranchSelected = value; else this.remoteSelected = value; } else if (panel === 'commits') { if (this.commitFilesController.active) this.commitFilesController.setSelected(value, this.selectionEpoch); else this.commitSelected = value; } else if (panel === 'stash') { if (this.stashFilesFor) this.stashFileSelected = value; else this.stashSelected = value; } else if (panel === 'conflicts') this.conflictSelected = value; else this.selected = value; }
+  private activeLength(panel: Panel): number { return panel === 'status' ? this.workspaceRepos.length : panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? (this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0) : this.hunks.length) : panel === 'branches' ? this.filteredBranches().length : panel === 'tags' ? this.filteredTags().length : panel === 'remotes' ? (this.remoteBranchesFor ? this.filteredRemoteBranches().length : this.filteredRemotes().length) : panel === 'commits' ? (this.commitFilesController.commit ? this.commitFilesController.rows(this.lazygitGui).length : this.filteredCommits().length) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileItems.length : this.filteredStashes().length) : panel === 'conflicts' ? this.filteredConflicts().length : this.fileTreeRows().length; }
   private filteredFiles(): ChangedFile[] {
     let items = this.files;
     if (this.fileStatusFilter === 'staged') items = items.filter(f => f.staged);
     if (this.fileStatusFilter === 'unstaged') items = items.filter(f => f.xy[1] !== ' ' || f.untracked);
     if (this.fileStatusFilter === 'tracked') items = items.filter(f => !f.untracked);
     if (this.fileStatusFilter === 'untracked') items = items.filter(f => f.untracked);
-    return this.sortFilesByLazyGitConfig(this.applyTextFilter(items, f => f.path));
+    return sortChangedFiles(this.applyTextFilter(items, f => f.path), this.fileSortMode, this.lazygitGui);
   }
   private fileTreeRows(): readonly Readonly<FileTreeRow>[] { return this.filePanelListModel.read({ files: this.files, selection: this.selected, projectionKey: `${this.fileStatusFilter}\0${this.filterText}\0${this.fileSortMode}\0${this.lazygitGui.fileTreeSortOrder}\0${this.lazygitGui.fileTreeSortCaseSensitive}`, treeKey: `${this.lazygitGui.showFileTree}\0${Array.from(this.collapsedFileDirs).sort().join('\0')}`, project: () => this.filteredFiles(), options: this.lazygitGui, collapsedDirs: this.collapsedFileDirs }); }
   private currentFileTreeRow(): FileTreeRow | undefined { return this.fileTreeRows()[this.selected]; }
@@ -644,23 +686,31 @@ class LazyGitVSController {
     }
     if (index >= 0) this.selected = index;
   }
-  private allFileTreeDirs(): string[] { return Array.from(new Set(this.filteredFiles().flatMap(file => file.path.split('/').slice(0, -1).map((_part, index, parts) => file.path.split('/').slice(0, index + 1).join('/'))))).filter(Boolean); }
+  private allFileTreeDirs(): string[] {
+    const dirs = new Set<string>();
+    for (const file of this.filteredFiles()) {
+      for (let i = file.path.indexOf('/'); i >= 0; i = file.path.indexOf('/', i + 1)) {
+        if (i > 0) dirs.add(file.path.slice(0, i));
+      }
+    }
+    return Array.from(dirs);
+  }
   private async toggleCurrentFileTreeNode() {
     const row = this.currentFileTreeRow();
     if (row?.kind !== 'dir') return false;
     if (this.collapsedFileDirs.has(row.path)) this.collapsedFileDirs.delete(row.path); else this.collapsedFileDirs.add(row.path);
     this.clampSelections();
-    this.renderAll();
+    this.renderActivePanel('files');
     await this.restorePanelFocusAfterModal('files');
     return true;
   }
   private async toggleCurrentCommitFileTreeNode() {
     if (!this.commitFilesController.toggleDirectory(++this.selectionEpoch)) return false;
-    this.clampSelections(); this.renderAll(); await this.restorePanelFocusAfterModal('commits');
+    this.clampSelections(); this.renderActivePanel('commits'); await this.restorePanelFocusAfterModal('commits');
     return true;
   }
-  private async collapseAllFileTree() { this.collapsedFileDirs = new Set(this.allFileTreeDirs()); this.clampSelections(); this.renderAll(); await this.restorePanelFocusAfterModal('files'); }
-  private async expandAllFileTree() { this.collapsedFileDirs.clear(); this.clampSelections(); this.renderAll(); await this.restorePanelFocusAfterModal('files'); }
+  private async collapseAllFileTree() { this.collapsedFileDirs = new Set(this.allFileTreeDirs()); this.clampSelections(); this.renderActivePanel('files'); await this.restorePanelFocusAfterModal('files'); }
+  private async expandAllFileTree() { this.collapsedFileDirs.clear(); this.clampSelections(); this.renderActivePanel('files'); await this.restorePanelFocusAfterModal('files'); }
   private filteredBranches(): Branch[] {
     const items = this.applyTextFilter(this.branchItems, b => b.label);
     if (this.branchSortMode === 'name') return [...items].sort((a, b) => a.label.localeCompare(b.label));
@@ -678,20 +728,6 @@ class LazyGitVSController {
   private filteredStashes(): Stash[] { return this.applyTextFilter(this.stashItems, s => `${s.ref} ${s.message}`); }
   private filteredConflicts(): ConflictFile[] { return this.applyTextFilter(this.conflictItems, f => f.path); }
   private applyTextFilter<T>(items: T[], text: (item: T) => string): T[] { const q = this.filterText.trim().toLowerCase(); return q ? items.filter(item => text(item).toLowerCase().includes(q)) : items; }
-  private sortFilesByLazyGitConfig(items: ChangedFile[]): ChangedFile[] {
-    if (this.fileSortMode === 'name') return [...items].sort((a, b) => a.path.localeCompare(b.path));
-    if (this.fileSortMode === 'status') return [...items].sort((a, b) => a.xy.localeCompare(b.xy) || a.path.localeCompare(b.path));
-    const order = this.lazygitGui.fileTreeSortOrder;
-    const normalize = (value: string) => this.lazygitGui.fileTreeSortCaseSensitive ? value : value.toLocaleLowerCase();
-    const weight = (filePath: string) => filePath.includes('/') ? 1 : 0;
-    return [...items].sort((a, b) => {
-      if (order === 'filesFirst' || order === 'foldersFirst') {
-        const aw = weight(a.path), bw = weight(b.path);
-        if (aw !== bw) return order === 'filesFirst' ? aw - bw : bw - aw;
-      }
-      return normalize(a.path).localeCompare(normalize(b.path));
-    });
-  }
   private currentFile(): ChangedFile | undefined { return this.currentFileTreeRow()?.file; }
   private currentBranch(): Branch | undefined { return this.filteredBranches()[this.branchSelected]; }
   private currentTag(): Tag | undefined { return this.filteredTags()[this.tagSelected]; }
@@ -848,13 +884,13 @@ class LazyGitVSController {
   private async toggleFileTree() {
     this.lazygitGui.showFileTree = !this.lazygitGui.showFileTree;
     this.statusLine = `File tree ${this.lazygitGui.showFileTree ? 'on' : 'off'}`;
-    this.renderAll();
+    this.renderActivePanel('files');
     await this.restorePanelFocusAfterModal('files');
   }
   private async fileSortMenu() {
     const picked = await pickFileSortMode();
     if (!picked) return;
-    this.fileSortMode = picked.mode; this.statusLine = `Files sort: ${picked.label}`; this.renderAll(); await this.restorePanelFocusAfterModal('files');
+    this.fileSortMode = picked.mode; this.statusLine = `Files sort: ${picked.label}`; this.renderActivePanel('files'); await this.restorePanelFocusAfterModal('files');
   }
   private statusCommandCatalog(): GitMenuItem[] {
     return buildStatusCommandCatalog({
@@ -865,6 +901,7 @@ class LazyGitVSController {
     });
   }
   private async recentReposMenu() {
+    this.suppressFocusSteal();
     const repos = await discoverWorkspaceRepositories();
     this.workspaceRepos = repos;
     if (!repos.length) { vscode.window.showInformationMessage('LazyGitVS: no Git repositories found in this workspace.'); return; }
@@ -894,10 +931,11 @@ class LazyGitVSController {
     if (!repo) return this.recentReposMenu();
     const clearedCopiedCommits = !!this.cherryPickBuffer.sourceRepoPath && this.cherryPickBuffer.sourceRepoPath !== repo.path; if (clearedCopiedCommits) this.cherryPickBuffer = resetCherryPickBuffer();
     this.cancelFilesPreview(); this.commitRange = EMPTY_COMMIT_RANGE; await this.resetCommitFilesState(); if (this.editorHunkMode || this.editorEditMode) await this.setEditorHunkMode(false);
-    setActiveWorkspaceRoot(repo.path); this.selectionEpoch++; this.commitLimit = 80; this.commitListForTag = undefined; this.remoteBranchesFor = undefined; this.workspaceRepos = repos; this.statusLine = `Repository: ${repo.name}${clearedCopiedCommits ? ' · copied commits cleared' : ''}`;
-    await this.refresh(true); await this.focusPanel('status');
+    setActiveWorkspaceRoot(repo.path); this.selectionEpoch++; this.commitLimit = 80; this.commitListForTag = undefined; this.remoteBranchesFor = undefined; this.workspaceRepos = repos; const selectedIdx = repos.findIndex(r => r.path === repo.path); if (selectedIdx >= 0) this.statusSelected = selectedIdx; this.statusLine = `Repository: ${repo.name}${clearedCopiedCommits ? ' · copied commits cleared' : ''}`;
+    await this.refresh(true); await this.focusPanel('status', undefined, true);
   }
   private async statusMenu() {
+    this.suppressFocusSteal();
     await pickGitAction('Status options', this.statusCommandCatalog());
   }
   private keyLabel(value: string | string[] | undefined): string { return Array.isArray(value) ? String(value[0] ?? '') : String(value ?? ''); }
@@ -962,7 +1000,7 @@ class LazyGitVSController {
   private async branchSortMenu() {
     const picked = await pickBranchSortMode();
     if (!picked) return;
-    this.branchSortMode = picked.mode; this.statusLine = `Branch sort: ${picked.label}`; this.renderAll(); await this.restorePanelFocusAfterModal('branches');
+    this.branchSortMode = picked.mode; this.statusLine = `Branch sort: ${picked.label}`; this.renderActivePanel('branches'); await this.restorePanelFocusAfterModal('branches');
   }
   private tagCommandCatalog(): GitMenuItem[] {
     const k = this.lazygitKeymap.branches, u = this.lazygitKeymap.universal;
@@ -1137,6 +1175,7 @@ class LazyGitVSController {
   }
   private async stashAll() { await runGitAction('Stash all changes', ['stash', 'push']); await this.refresh(true); }
   private async runMenu(menu: () => Promise<unknown>, viewPanel: ViewPanel = this.activeViewPanel()) { try {
+      this.suppressFocusSteal();
       await menu();
       await this.refresh(false);
     } finally {
@@ -1366,13 +1405,15 @@ class LazyGitVSController {
     editor.setDecorations(this.hunkDecorations.unstagedGutter, active?.staged ? [] : marker);
     editor.setDecorations(this.hunkDecorations.stagedGutter, active?.staged ? marker : []);
   }
-  private async toggleHunkPanel() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSide = this.hunkSide === 'unstaged' ? 'staged' : 'unstaged'; this.hunkSelected = 0; this.hunkLineSelected = 0; this.filterHunks(); this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderAll(); }
-  private showPendingLineMode() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSelectionMode = this.hunkSelectionMode === 'hunk' ? 'line' : 'hunk'; this.hunkLineSelected = 0; this.statusLine = this.hunkSelectionMode === 'line' ? 'Line mode' : 'Hunk mode'; this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderAll(); }
+  private async toggleHunkPanel() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSide = this.hunkSide === 'unstaged' ? 'staged' : 'unstaged'; this.hunkSelected = 0; this.hunkLineSelected = 0; this.filterHunks(); this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderActivePanel('files'); }
+  private showPendingLineMode() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSelectionMode = this.hunkSelectionMode === 'hunk' ? 'line' : 'hunk'; this.hunkLineSelected = 0; this.statusLine = this.hunkSelectionMode === 'line' ? 'Line mode' : 'Hunk mode'; this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderActivePanel('files'); }
   private async loadHunks(showMessage: boolean) { const f = this.currentFile(); this.allHunks = f ? await hunksForFile(f, this.lazygitGit) : []; this.filterHunks(); this.hunkSelected = clamp(this.hunkSelected, this.hunks.length); if (showMessage && f?.untracked) vscode.window.showInformationMessage('LazyGitVS: untracked file has no hunks yet; space stages whole file.'); }
   private filterHunks() { this.hunks = this.allHunks.filter(h => this.hunkSide === 'staged' ? h.staged : !h.staged); }
   private async openCurrent(viewPanel: ViewPanel, preserveFocus: boolean, forceListPreview = false, scheduledFilesPreview?: { epoch: number; filePath?: string }) {
     if (!scheduledFilesPreview) this.cancelFilesPreview();
     if (!preserveFocus) { this.ownsModeStatus = false; this.setFocusArea('viewer'); this.renderAll(); }
+    const ownerEpoch = this.focusOwnerEpoch, previewRev = currentPreviewRevision();
+    activeBackgroundPreviewRevision = preserveFocus ? previewRev : undefined;
     const panel = this.panelForView(viewPanel);
     if ((this.editorHunkMode || this.editorEditMode) && (panel === 'files' || panel === 'hunks')) {
       if (!forceListPreview) return;
@@ -1384,13 +1425,11 @@ class LazyGitVSController {
       const f = this.currentFile();
       if (f) { if (scheduledFilesPreview && (scheduledFilesPreview.epoch !== this.filesPreviewEpoch || f.path !== scheduledFilesPreview.filePath)) return;
         const previewHunks = await hunksForFile(f, this.lazygitGit).catch(() => []); if (scheduledFilesPreview && (scheduledFilesPreview.epoch !== this.filesPreviewEpoch || this.currentFile()?.path !== scheduledFilesPreview.filePath)) return;
-        this.allHunks = previewHunks;
-        this.hunkSide = previewHunks.some(h => !h.staged) ? 'unstaged' : 'staged';
-        this.filterHunks();
-        this.hunkSelected = 0;
-        this.hunkLineSelected = 0;
+        if (preserveFocus && (this.focusOwnerEpoch !== ownerEpoch || currentPreviewRevision() !== previewRev)) return;
+        this.allHunks = previewHunks; this.hunkSide = previewHunks.some(h => !h.staged) ? 'unstaged' : 'staged'; this.filterHunks(); this.hunkSelected = 0; this.hunkLineSelected = 0;
         const shown = await previewDiff(f, preserveFocus, () => !scheduledFilesPreview || (scheduledFilesPreview.epoch === this.filesPreviewEpoch && this.currentFile()?.path === scheduledFilesPreview.filePath));
         if (!shown) return;
+        if (preserveFocus && (this.focusOwnerEpoch !== ownerEpoch || currentPreviewRevision() !== previewRev)) return;
         const firstHunk = previewHunks[0];
         if (firstHunk) revealVisibleEditorLine(f.path, hunkStartLine(firstHunk));
         this.updateEditorHunkDecorations();
@@ -1421,27 +1460,25 @@ class LazyGitVSController {
   }
   private diffArgs(...args: string[]): string[] { return ['diff', ...gitDiffConfigArgs(this.lazygitGit, true), ...args]; }
   private showArgs(...args: string[]): string[] { return ['show', ...gitDiffConfigArgs(this.lazygitGit, true), ...args]; }
+  private async openRefCommits(refName: string, loadedCommits: Commit[]) {
+    this.commitSelected = 0; this.commitLimit = 80;
+    this.commitItems = loadedCommits;
+    this.statusLine = `Commits for ${refName}`;
+    this.renderActivePanel('commits');
+    await this.focusPanel('commits');
+    await this.openCurrent('commits', true).catch(() => undefined);
+  }
   private async enterBranchCommits() {
     const b = this.currentBranch();
     if (!b) return;
     await this.resetCommitFilesState(false); this.commitListForTag = undefined; this.commitListForBranch = b;
-    this.commitSelected = 0; this.commitLimit = 80;
-    this.commitItems = await commits(b.name);
-    this.statusLine = `Commits for ${b.name}`;
-    this.renderAll();
-    await this.focusPanel('commits');
-    await this.openCurrent('commits', true).catch(() => undefined);
+    await this.openRefCommits(b.name, await commits(b.name));
   }
   private async enterTagCommits() {
     const t = this.currentTag();
     if (!t) return;
     await this.resetCommitFilesState(false); this.commitListForBranch = undefined; this.commitListForTag = t;
-    this.commitSelected = 0; this.commitLimit = 80;
-    this.commitItems = await commits(t.name, this.commitLimit);
-    this.statusLine = `Commits for ${t.name}`;
-    this.renderAll();
-    await this.focusPanel('commits');
-    await this.openCurrent('commits', true).catch(() => undefined);
+    await this.openRefCommits(t.name, await commits(t.name));
   }
   private async enterRemote() {
     if (this.remoteBranchesFor) {
@@ -1452,16 +1489,11 @@ class LazyGitVSController {
     const r = this.currentRemote();
     if (!r) return;
     this.remoteBranchesFor = r; this.remoteBranchSelected = 0;
-    this.renderAll();
+    this.renderActivePanel('remotes');
   }
   private async enterRemoteBranchCommits(b: Branch) {
     await this.resetCommitFilesState(false); this.commitListForTag = undefined; this.commitListForBranch = b;
-    this.commitSelected = 0; this.commitLimit = 80;
-    this.commitItems = await commits(b.name, this.commitLimit);
-    this.statusLine = `Commits for ${b.name}`;
-    this.renderAll();
-    await this.focusPanel('commits');
-    await this.openCurrent('commits', true).catch(() => undefined);
+    await this.openRefCommits(b.name, await commits(b.name));
   }
   private async loadMoreCommits() {
     this.commitLimit += 200;
@@ -1522,62 +1554,21 @@ class LazyGitVSController {
     this.renderAll();
     await this.openCurrent('stash', true);
   }
-  private async clearFilterOrBack(viewPanel: ViewPanel) {
-    if (this.filterText) { this.filterText = ''; this.selectionEpoch++; this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText }); this.clampSelections(); this.persistNavigationState(); this.renderAll(); await this.openCurrent(viewPanel, true).catch(() => undefined); return; }
-    await this.back(viewPanel);
-  }
-  private async searchPanel() {
-    const value = await vscode.window.showInputBox({ title: `Search ${this.title(this.activePanel)}`, value: this.filterText, prompt: 'Empty clears the filter.' });
-    if (value === undefined) return;
-    this.filterText = value;
-    this.selectionEpoch++;
-    this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText });
-    this.clampSelections();
-    this.renderAll();
-  }
-  private async statusFilterMenu() {
-    const picked = await pickFileStatusFilter();
-    if (!picked) return;
-    this.fileStatusFilter = picked; this.selected = 0; this.selectionEpoch++;
-    this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText });
-    this.renderAll();
-  }
+  private invalidateFilterState() { this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText }); }
+  private async clearFilterOrBack(viewPanel: ViewPanel) { if (this.filterText) { this.filterText = ''; this.selectionEpoch++; this.invalidateFilterState(); this.clampSelections(); this.persistNavigationState(); this.renderAll(); await this.openCurrent(viewPanel, true).catch(() => undefined); return; } await this.back(viewPanel); }
+  private async searchPanel() { const value = await vscode.window.showInputBox({ title: `Search ${this.title(this.activePanel)}`, value: this.filterText, prompt: 'Empty clears the filter.' }); if (value === undefined) return; this.filterText = value; this.selectionEpoch++; this.invalidateFilterState(); this.clampSelections(); this.renderAll(); }
+  private async statusFilterMenu() { const picked = await pickFileStatusFilter(); if (!picked) return; this.fileStatusFilter = picked; this.selected = 0; this.selectionEpoch++; this.invalidateFilterState(); this.renderAll(); }
   private async diffingMenu() {
-    const u = this.lazygitKeymap.universal as any;
-    await pickGitAction('Diffing menu', [
-      { key: this.keyLabel(u.toggleWhitespaceInDiffView) || '<ctrl+w>', label: '$(whitespace) Toggle whitespace in diff view', description: this.lazygitGit.ignoreWhitespaceInDiffView ? 'currently ignoring whitespace' : 'currently showing whitespace', run: async () => { this.lazygitGit.ignoreWhitespaceInDiffView = !this.lazygitGit.ignoreWhitespaceInDiffView; this.statusLine = `Whitespace ${this.lazygitGit.ignoreWhitespaceInDiffView ? 'ignored' : 'shown'}`; } },
-      { key: this.keyLabel(u.increaseContextInDiffView) || '}', label: '$(add) Increase diff context size', description: String(this.lazygitGit.diffContextSize), run: async () => { this.lazygitGit.diffContextSize = Math.min(99, Number(this.lazygitGit.diffContextSize || 0) + 1); this.statusLine = `Diff context: ${this.lazygitGit.diffContextSize}`; } },
-      { key: this.keyLabel(u.decreaseContextInDiffView) || '{', label: '$(remove) Decrease diff context size', description: String(this.lazygitGit.diffContextSize), run: async () => { this.lazygitGit.diffContextSize = Math.max(0, Number(this.lazygitGit.diffContextSize || 0) - 1); this.statusLine = `Diff context: ${this.lazygitGit.diffContextSize}`; } },
-      { key: this.keyLabel(u.increaseRenameSimilarityThreshold) || ')', label: '$(diff-renamed) Increase rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.min(100, Number(this.lazygitGit.renameSimilarityThreshold || 0) + 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },
-      { key: this.keyLabel(u.decreaseRenameSimilarityThreshold) || '(', label: '$(diff-renamed) Decrease rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.max(0, Number(this.lazygitGit.renameSimilarityThreshold || 0) - 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },
-      { key: 'r', label: '$(git-compare) Diff against ref...', description: 'branch, tag, commit, or HEAD~1', run: async () => pickAndShowDiffAgainstRef(this.lazygitGit, this.branchItems, this.tagItems, this.currentFile()?.path, (t, content, pf, p) => showText(t, content, pf, p)) },
-    ]);
-    await this.refresh(true);
-    await this.restorePanelFocusAfterModal(this.activeViewPanel());
+    this.suppressFocusSteal();
+    await pickGitAction('Diffing menu', buildDiffingMenuItems({ gitConfig: this.lazygitGit, universalKeymap: this.lazygitKeymap.universal as unknown as Record<string, unknown>, keyLabel: value => this.keyLabel(value as string | string[] | undefined), setStatus: text => { this.statusLine = text; }, diffAgainstRef: () => pickAndShowDiffAgainstRef(this.lazygitGit, this.branchItems, this.tagItems, this.currentFile()?.path, (t, content, pf, p) => showText(t, content, pf, p)) }));
+    await this.refresh(true); await this.restorePanelFocusAfterModal(this.activeViewPanel());
   }
-  private async conflictMenu() {
-    const f = this.currentConflict();
-    if (!f) return;
-    await pickGitAction(`Merge conflicts · ${f.path}`, this.conflictCommandCatalog());
-    await this.refresh(true);
-  }
-  private async branchMenu() {
-    await pickGitAction('Branch options', this.branchCommandCatalog());
-    await this.refresh(true);
-  }
-  private async tagMenu() {
-    await pickGitAction('Tag options', this.tagCommandCatalog());
-    await this.refresh(true);
-  }
-  private async remoteMenu() {
-    await pickGitAction('Remote options', this.remoteCommandCatalog());
-    await this.refresh(true);
-  }
-  private async stashItemMenu() {
-    const s = this.currentStash();
-    await pickGitAction(s ? `${s.ref}` : 'Stash options', this.stashCommandCatalog());
-    await this.refresh(true);
-  }
+  private async pickMenuAndRefresh(title: string, items: GitMenuItem[]) { await pickGitAction(title, items); await this.refresh(true); }
+  private async conflictMenu() { const f = this.currentConflict(); if (f) await this.pickMenuAndRefresh(`Merge conflicts · ${f.path}`, this.conflictCommandCatalog()); }
+  private branchMenu() { return this.pickMenuAndRefresh('Branch options', this.branchCommandCatalog()); }
+  private tagMenu() { return this.pickMenuAndRefresh('Tag options', this.tagCommandCatalog()); }
+  private remoteMenu() { return this.pickMenuAndRefresh('Remote options', this.remoteCommandCatalog()); }
+  private stashItemMenu() { const s = this.currentStash(); return this.pickMenuAndRefresh(s ? `${s.ref}` : 'Stash options', this.stashCommandCatalog()); }
   private async animateExplosion() {
     this.explosion = true; this.statusLine = 'Nuking working tree…'; this.renderAll();
     await new Promise(resolve => setTimeout(resolve, 850));
@@ -1594,16 +1585,22 @@ class LazyGitVSController {
     const panel = this.panelForView(viewPanel);
     const title = this.title(panel);
     const isActiveView = this.activeViewPanel() === viewPanel;
-    const shouldFocus = this.consumeWebviewAutoFocus(viewPanel);
     const commitFilesCapability = viewPanel === 'commits' && this.commitFilesController.active ? this.commitFilesController.capabilityForRender() : undefined;
     const commitFilesActive = !!this.commitFilesController.commit;
+    const canIncremental = viewPanel !== 'commits' || this.lastCommitFilesRendered.get(view.webview) === commitFilesActive;
+    if (!this.readyWebviews.has(view.webview) && this.htmlInitializedWebviews.has(view.webview) && canIncremental) {
+      this.dirtyPanels.add(viewPanel);
+      if (this.consumeWebviewAutoFocus(viewPanel)) this.dirtyAutoFocusPanels.add(viewPanel);
+      return;
+    }
+    const shouldFocus = this.consumeWebviewAutoFocus(viewPanel);
     const showPanelSelection = isActiveView && this.focusArea === 'panel';
     const rows = this.rows(panel, showPanelSelection);
-    const selectedRowId = activeDescendantId(true, panel === 'status' ? 0 : this.activeIndex(panel), panel === 'status' ? 1 : this.activeLength(panel)), activeRowId = showPanelSelection ? selectedRowId : '';
+    const selectedRowId = activeDescendantId(true, this.activeIndex(panel), this.activeLength(panel)), activeRowId = showPanelSelection ? selectedRowId : '';
     const footer = '';
     const boom = this.explosion && (viewPanel === 'status' || viewPanel === 'files') ? '<div class="boom"><div class="bomb">💣</div><div class="blast">💥</div></div>' : '';
     const customCommandKeys = collectCustomCommandKeys(this.lazygitCustomCommands);
-    if (this.readyWebviews.has(view.webview) && (viewPanel !== 'commits' || this.lastCommitFilesRendered.get(view.webview) === commitFilesActive)) {
+    if (this.readyWebviews.has(view.webview) && canIncremental) {
       const rowsChanged = this.lastRowsHtml.get(viewPanel) !== rows;
       this.lastRowsHtml.set(viewPanel, rows);
       const keyboardEnabled = this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode;
@@ -1611,6 +1608,7 @@ class LazyGitVSController {
       return;
     }
     this.readyWebviews.delete(view.webview);
+    this.htmlInitializedWebviews.add(view.webview);
     this.lastRowsHtml.set(viewPanel, rows);
     this.lastCommitFilesRendered.set(view.webview, commitFilesActive);
     const nonce = crypto.randomBytes(16).toString('base64');
@@ -1619,25 +1617,25 @@ class LazyGitVSController {
       html,body{height:100%;margin:0;}:root{--lgvs-font-size:var(--vscode-font-size);--lgvs-meta-size:clamp(10px,calc(var(--lgvs-font-size) - 2px),var(--lgvs-font-size));--lgvs-row-gap:1px;}body{font-family:var(--vscode-font-family);font-size:var(--lgvs-font-size);line-height:1.3;color:var(--vscode-foreground);background:var(--vscode-sideBar-background);overflow:hidden;}
       .root{position:relative;height:100%;display:flex;flex-direction:column;}.title{display:${panel === viewPanel ? 'none' : 'block'};padding:4px 8px;color:var(--vscode-descriptionForeground);border-bottom:1px solid var(--vscode-sideBarSectionHeader-border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.rows{overflow:auto;flex:1;padding:2px 0;}
       .virtual-spacer{height:var(--virtual-height,0px);pointer-events:none;}
-      .root.wrap-staging .row.hunk{height:auto;min-height:20px;white-space:normal;align-items:start;padding-top:2px;padding-bottom:2px}.root.wrap-staging .row.hunk .path{overflow:visible;text-overflow:clip;white-space:normal}.row{display:grid;grid-template-columns:5px 28px minmax(0,1fr) minmax(0,20%);align-items:center;column-gap:var(--lgvs-row-gap);height:20px;padding:0 1px;box-sizing:border-box;white-space:nowrap;min-width:0;color:var(--vscode-list-foreground,var(--vscode-foreground));cursor:default;font-size:var(--lgvs-font-size);font-weight:400;}.row.file{grid-template-columns:5px 26px minmax(0,1fr);}.row.branch{grid-template-columns:5px 16px minmax(0,1fr) minmax(0,42px);}.row.commit{grid-template-columns:5px 40px minmax(0,1fr);}.branch-row{grid-template-columns:5px 16px minmax(0,1fr) max-content;column-gap:var(--lgvs-row-gap)}.commit-row{grid-template-columns:5px 40px minmax(0,1fr) max-content;column-gap:var(--lgvs-row-gap)}.row.commit .meta{display:none}.commit-row .meta{display:block}.row.sel{background:var(--vscode-list-activeSelectionBackground);color:var(--vscode-list-activeSelectionForeground);outline:1px solid var(--vscode-list-focusOutline);outline-offset:-1px;}.row.range:not(.sel){background:var(--vscode-list-inactiveSelectionBackground);}.row.commit-row.copied:not(.sel){box-shadow:inset 2px 0 0 var(--vscode-textLink-foreground);}.row:not(.sel):hover{background:var(--vscode-list-hoverBackground);}.cursor{width:5px;color:var(--vscode-focusBorder);}.status{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);font-weight:400;overflow:hidden;text-overflow:clip;}.path,.summary{overflow:hidden;text-overflow:ellipsis;min-width:0;}.meta{opacity:.68;margin-left:2px;overflow:hidden;text-overflow:ellipsis;justify-self:end;min-width:0;font-size:var(--lgvs-meta-size);font-weight:400;}.empty{color:var(--vscode-descriptionForeground);padding:4px 6px;}
+      .root.wrap-staging .row.hunk{height:auto;min-height:20px;white-space:normal;align-items:start;padding-top:2px;padding-bottom:2px}.root.wrap-staging .row.hunk .path{overflow:visible;text-overflow:clip;white-space:normal}.row{display:grid;grid-template-columns:5px 28px minmax(0,1fr) minmax(0,20%);align-items:center;column-gap:var(--lgvs-row-gap);height:20px;padding:0 1px;box-sizing:border-box;white-space:nowrap;min-width:0;color:var(--vscode-list-foreground,var(--vscode-foreground));cursor:default;font-size:var(--lgvs-font-size);font-weight:400;}.row.file{grid-template-columns:5px 26px minmax(0,1fr);}.row.branch{grid-template-columns:5px 16px minmax(0,1fr) minmax(0,42px);}.row.commit{grid-template-columns:5px 40px minmax(0,1fr);}.row.status-repo{grid-template-columns:5px minmax(0,1fr) max-content;column-gap:4px}.row.status-repo .status{display:none}.branch-row{grid-template-columns:5px 16px minmax(0,1fr) max-content;column-gap:var(--lgvs-row-gap)}.commit-row{grid-template-columns:5px 40px minmax(0,1fr) max-content;column-gap:var(--lgvs-row-gap)}.row.commit .meta{display:none}.commit-row .meta{display:block}.row.sel{background:var(--vscode-list-activeSelectionBackground);color:var(--vscode-list-activeSelectionForeground);outline:1px solid var(--vscode-list-focusOutline);outline-offset:-1px;}.row.range:not(.sel){background:var(--vscode-list-inactiveSelectionBackground);}.row.commit-row.copied:not(.sel){box-shadow:inset 2px 0 0 var(--vscode-textLink-foreground);}.row:not(.sel):hover{background:var(--vscode-list-hoverBackground);}.cursor{width:5px;color:var(--vscode-focusBorder);}.status{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);font-weight:400;overflow:hidden;text-overflow:clip;}.path,.summary{overflow:hidden;text-overflow:ellipsis;min-width:0;}.meta{opacity:.68;margin-left:2px;overflow:hidden;text-overflow:ellipsis;justify-self:end;min-width:0;font-size:var(--lgvs-meta-size);font-weight:400;}.empty{color:var(--vscode-descriptionForeground);padding:4px 6px;}
       .ref-kind{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:3px;background:var(--vscode-badge-background);color:var(--vscode-badge-foreground);font-size:10px;font-weight:700}.branch-row.current .ref-kind{background:var(--vscode-list-highlightForeground);color:var(--vscode-sideBar-background)}.branch-name{font-weight:400}.branch-meta,.commit-meta{color:var(--vscode-descriptionForeground);opacity:1}.hash-pill{font-family:var(--vscode-editor-font-family);font-size:10px;border-radius:3px;padding:1px 3px;background:var(--vscode-editorInlayHint-background);color:var(--vscode-editorInlayHint-foreground);overflow:hidden;text-overflow:ellipsis}.commit-main{font-weight:400}.row.sel .hash-pill,.row.sel .ref-kind{color:var(--vscode-list-activeSelectionForeground);border-color:var(--vscode-list-activeSelectionForeground)}
       .status-pair{display:grid;grid-template-columns:12px 12px;column-gap:2px;align-items:center;font-family:var(--vscode-editor-font-family);font-size:10px}.slot{display:inline-grid;place-items:center;width:12px;height:14px;border-radius:2px;font-size:10px;font-weight:700;line-height:1;box-sizing:border-box;color:var(--vscode-button-foreground,#fff)}.slot.empty{visibility:hidden;background:transparent;border-color:transparent;box-shadow:none}.slot.index{background:var(--vscode-gitDecoration-addedResourceForeground,#6a9955)}.slot.worktree{background:var(--vscode-gitDecoration-modifiedResourceForeground,#e06c75)}.slot.deleted,.slot.conflict{background:var(--vscode-errorForeground,#f85149)}.slot.untracked{background:var(--vscode-gitDecoration-untrackedResourceForeground,#d7ba7d);color:var(--vscode-sideBar-background,#1e1e1e)}.row.dir,.row.file.tree{grid-template-columns:5px minmax(0,1fr);}.tree-line{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;}.tree-indent{display:inline-block;flex:0 0 auto;width:var(--tree-indent,0ch)}.tree-name{overflow:hidden;text-overflow:ellipsis;}.tree-arrow{color:var(--vscode-descriptionForeground);}.status-dashboard{padding:7px 9px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}.lg-logo{font-family:var(--vscode-editor-font-family);font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--vscode-foreground);line-height:1.05}.lg-sub{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);margin-bottom:4px}.lg-link{display:flex;align-items:center;gap:5px;min-height:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lg-link span{overflow:hidden;text-overflow:ellipsis}.lg-repo{margin-top:6px;padding-top:6px;border-top:1px solid var(--vscode-sideBarSectionHeader-border);color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.current .path,.current .status{font-weight:700}.danger .status{color:var(--vscode-errorForeground)}.hint{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);line-height:1.35;padding:4px 8px 5px;border-top:1px solid var(--vscode-sideBarSectionHeader-border);background:var(--vscode-sideBar-background);}kbd{font-family:var(--vscode-editor-font-family);font-size:10px;color:var(--vscode-keybindingLabel-foreground);background:var(--vscode-keybindingLabel-background);border:1px solid var(--vscode-keybindingLabel-border);border-bottom-color:var(--vscode-keybindingLabel-bottomBorder);border-radius:3px;padding:0 3px;margin-right:2px;}.statusline{color:var(--vscode-descriptionForeground);padding-top:3px;}
       .boom{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--vscode-sideBar-background) 55%,transparent);z-index:5;pointer-events:none;}.bomb{font-size:46px;animation:bomb .45s ease-in forwards}.blast{position:absolute;font-size:76px;opacity:0;animation:blast .5s ease-out .35s forwards}@keyframes bomb{to{transform:scale(.35) rotate(20deg);opacity:0}}@keyframes blast{0%{transform:scale(.2);opacity:0}35%{opacity:1}100%{transform:scale(1.6);opacity:0}}
     </style></head><body tabindex="0" role="listbox" aria-label="${escapeHtml(title)}"${activeRowId ? ` aria-activedescendant="${activeRowId}"` : ''}><div class="root ${this.lazygitGui.wrapLinesInStagingView ? 'wrap-staging' : ''}">${boom}<div class="title">${title}</div><div class="rows">${rows}</div>${footer}</div><script nonce="${nonce}">
-      const vscode=acquireVsCodeApi(); let commitFilesCapability=${commitFilesCapability ? scriptJson(commitFilesCapability) : 'undefined'}; const rawPostMessage=vscode.postMessage.bind(vscode); vscode.postMessage=message=>rawPostMessage(commitFilesCapability?Object.assign({},message,{capability:commitFilesCapability}):message); let panel='${panel}', selectedRowId=${scriptJson(selectedRowId)}, customCommandKeys=${scriptJson(customCommandKeys)}; const shouldFocus=${shouldFocus ? 'true' : 'false'}; let keyboardEnabled=${this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode ? 'true' : 'false'}; window.addEventListener('message',event=>{if(event.data&&event.data.type==='keyboardEnabled')keyboardEnabled=!!event.data.enabled;if(event.data&&event.data.type==='focusBody'){document.body.focus();markPanelFocus();}if(event.data&&event.data.type==='renderUpdate'){const d=event.data;panel=d.panel;selectedRowId=d.selectedRowId||'';commitFilesCapability=d.commitFilesCapability||undefined;if(Array.isArray(d.customCommandKeys))customCommandKeys=d.customCommandKeys;keyboardEnabled=!!d.keyboardEnabled;document.body.setAttribute('aria-label',d.title||'');const t=document.querySelector('.title');if(t){t.textContent=d.title||'';t.style.display=d.showTitle?'block':'none';}const r=document.querySelector('.root');if(r){r.classList.toggle('wrap-staging',!!d.wrapStaging);const oldB=r.querySelector('.boom');if(oldB)oldB.remove();if(d.boom)r.insertAdjacentHTML('afterbegin',d.boom);}if(typeof d.rows==='string'){const rowsEl=document.querySelector('.rows');if(rowsEl)rowsEl.innerHTML=d.rows;}if(d.activeRowId)syncPanelSelection();else document.body.removeAttribute('aria-activedescendant');document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'});if(d.shouldFocus){document.body.focus();markPanelFocus();}}}); function syncPanelSelection(){if(!selectedRowId)return;const active=document.getElementById(selectedRowId);if(!active)return;document.querySelectorAll('.row[aria-selected="true"]').forEach(row=>{row.classList.remove('sel');row.setAttribute('aria-selected','false');const cursor=row.querySelector('.cursor');if(cursor)cursor.textContent=' ';});active.classList.add('sel');active.setAttribute('aria-selected','true');const cursor=active.querySelector('.cursor');if(cursor)cursor.textContent='›';document.body.setAttribute('aria-activedescendant',selectedRowId);} function markPanelFocus(){keyboardEnabled=true;syncPanelSelection();vscode.postMessage({type:'focusArea',area:'panel'});} window.addEventListener('focus',markPanelFocus); document.body.addEventListener('focus',markPanelFocus); setTimeout(()=>{document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'}); if(shouldFocus){ document.body.focus(); markPanelFocus(); }},0);
+      const vscode=acquireVsCodeApi(); let commitFilesCapability=${commitFilesCapability ? scriptJson(commitFilesCapability) : 'undefined'}; const rawPostMessage=vscode.postMessage.bind(vscode); vscode.postMessage=message=>rawPostMessage(commitFilesCapability?Object.assign({},message,{capability:commitFilesCapability}):message); let panel='${panel}', selectedRowId=${scriptJson(selectedRowId)}, customCommandKeys=${scriptJson(customCommandKeys)}; const shouldFocus=${shouldFocus ? 'true' : 'false'}; let keyboardEnabled=${this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode ? 'true' : 'false'}; window.addEventListener('message',event=>{if(event.data&&event.data.type==='keyboardEnabled')keyboardEnabled=!!event.data.enabled;if(event.data&&event.data.type==='focusBody'){document.body.focus();markPanelFocus();}if(event.data&&event.data.type==='renderUpdate'){const d=event.data;panel=d.panel;selectedRowId=d.selectedRowId||'';commitFilesCapability=d.commitFilesCapability||undefined;if(Array.isArray(d.customCommandKeys))customCommandKeys=d.customCommandKeys;keyboardEnabled=!!d.keyboardEnabled;document.body.setAttribute('aria-label',d.title||'');const t=document.querySelector('.title');if(t){t.textContent=d.title||'';t.style.display=d.showTitle?'block':'none';}const r=document.querySelector('.root');if(r){r.classList.toggle('wrap-staging',!!d.wrapStaging);const oldB=r.querySelector('.boom');if(oldB)oldB.remove();if(d.boom)r.insertAdjacentHTML('afterbegin',d.boom);}if(typeof d.rows==='string'){const rowsEl=document.querySelector('.rows');if(rowsEl)rowsEl.innerHTML=d.rows;}if(d.activeRowId)syncPanelSelection();else{document.body.removeAttribute('aria-activedescendant');document.querySelectorAll('.row[aria-selected="true"]').forEach(row=>{row.classList.remove('sel');row.setAttribute('aria-selected','false');const cursor=row.querySelector('.cursor');if(cursor)cursor.textContent=' ';});}document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'});if(d.shouldFocus){document.body.focus();markPanelFocus();}}}); function syncPanelSelection(){if(!selectedRowId)return;const active=document.getElementById(selectedRowId);if(!active)return;document.querySelectorAll('.row[aria-selected="true"]').forEach(row=>{row.classList.remove('sel');row.setAttribute('aria-selected','false');const cursor=row.querySelector('.cursor');if(cursor)cursor.textContent=' ';});active.classList.add('sel');active.setAttribute('aria-selected','true');const cursor=active.querySelector('.cursor');if(cursor)cursor.textContent='›';document.body.setAttribute('aria-activedescendant',selectedRowId);} function markPanelFocus(){keyboardEnabled=true;syncPanelSelection();vscode.postMessage({type:'focusArea',area:'panel'});} window.addEventListener('focus',markPanelFocus); document.body.addEventListener('focus',markPanelFocus); setTimeout(()=>{document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'}); if(shouldFocus){ document.body.focus(); markPanelFocus(); }},0);
       const keymap=${scriptJson(this.lazygitKeymap)};
       const blockNavigation=${scriptJson(panelBlockNavigationBindings(this.lazygitKeymap.universal))};
       const panels={1:'status',2:'files',3:'branches',4:'commits',5:'stash',6:'conflicts',7:'tags',8:'remotes'};
-      function norm(e){ let key=e.key; if(key===' ')key='<space>'; else if(key==='Enter')key='<enter>'; else if(key==='Escape')key='<esc>'; else if(key==='Tab')key=e.shiftKey?'<backtab>':'<tab>'; else if(key==='Backspace')key='<backspace>'; else if(key==='ArrowDown')key='<down>'; else if(key==='ArrowUp')key='<up>'; else if(key==='ArrowLeft')key='<left>'; else if(key==='ArrowRight')key='<right>'; const mods=[]; if(e.ctrlKey)mods.push('ctrl'); if(e.altKey)mods.push('alt'); if(e.metaKey)mods.push('meta'); return mods.length?'<'+mods.join('+')+'+'+String(key).replace(/^<|>$/g,'')+'>':key; }
+      function norm(e){ let key=e.key; const special={' ':'<space>',Enter:'<enter>',Escape:'<esc>',Backspace:'<backspace>',ArrowDown:'<down>',ArrowUp:'<up>',ArrowLeft:'<left>',ArrowRight:'<right>',Home:'<home>',End:'<end>',PageUp:'<pgup>',PageDown:'<pgdown>',Delete:'<delete>'}; if(key==='Tab')key=e.shiftKey?'<backtab>':'<tab>'; else if(special[key])key=special[key]; const mods=[]; if(e.ctrlKey)mods.push('ctrl'); if(e.altKey)mods.push('alt'); if(e.metaKey)mods.push('meta'); return mods.length?'<'+mods.join('+')+'+'+String(key).replace(/^<|>$/g,'')+'>':key; }
       function keysEqual(expected,typed){ if(expected.startsWith('<')&&expected.endsWith('>'))return expected.toLowerCase()===typed.toLowerCase(); return expected===typed; }
       function hit(e,...bindings){ const k=norm(e); return bindings.flat().filter(Boolean).some(b => keysEqual(String(b),k)); }
       let clickTimer; document.querySelector('.rows')?.addEventListener('click',e=>{ const row=e.target.closest('.row[data-index]'); if(!row)return; clearTimeout(clickTimer); clickTimer=setTimeout(()=>{ document.body.focus(); vscode.postMessage({type:'select',index:Number(row.dataset.index)}); },220); });
       document.querySelector('.rows')?.addEventListener('dblclick',e=>{ const row=e.target.closest('.row[data-index]'); if(!row)return; clearTimeout(clickTimer); document.body.focus(); vscode.postMessage({type:'activateRow',index:Number(row.dataset.index)}); });
-      window.addEventListener('keydown',e=>{ if(!keyboardEnabled)return; if((e.ctrlKey||e.metaKey)&&e.shiftKey&&String(e.key).toLowerCase()==='p'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} if(e.key==='F1'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} const u=keymap.universal, f=keymap.files, m=keymap.main; const jump=Array.isArray(u.jumpToBlock)?u.jumpToBlock:[]; const jumpIndex=jump.indexOf(e.key); const jumpPanel = jumpIndex>=0 ? panels[String(jumpIndex+1)] : panels[e.key]; if(jumpPanel){e.preventDefault();vscode.postMessage({type:'switchPanel',panel:jumpPanel});return;}
+      window.addEventListener('keydown',e=>{ if(!keyboardEnabled)return; if((e.ctrlKey||e.metaKey)&&e.shiftKey&&String(e.key).toLowerCase()==='p'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} if(e.key==='F1'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} const u=keymap.universal, f=keymap.files, m=keymap.main; const jump=Array.isArray(u.jumpToBlock)?u.jumpToBlock:[]; const bareOrCtrlAlt=!e.metaKey&&!e.shiftKey&&e.ctrlKey===e.altKey; const jumpIndex=bareOrCtrlAlt?jump.indexOf(e.key):-1; const jumpPanel=bareOrCtrlAlt?(jumpIndex>=0?panels[String(jumpIndex+1)]:panels[e.key]):undefined; if(jumpPanel){e.preventDefault();vscode.postMessage({type:'switchPanel',panel:jumpPanel});return;}
         if(e.key==='?'){e.preventDefault();vscode.postMessage({type:'helpMenu'});return;} if(panel!=='conflicts'&&hit(e,u.undo)){e.preventDefault();vscode.postMessage({type:'dogfoodBoundary',event:'reflogUndo',key:norm(e)});vscode.postMessage({type:'reflogUndo'});return;} if(panel!=='conflicts'&&hit(e,u.redo)){e.preventDefault();vscode.postMessage({type:'reflogRedo'});return;} if(hit(e,u.focusMainView)){e.preventDefault();vscode.postMessage({type:'focusMainView'});return;} if(e.shiftKey&&e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:1});return;} if(e.shiftKey&&e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:-1});return;} if(e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;} if(hit(e,u.prevPage)){e.preventDefault();vscode.postMessage({type:'move',delta:-10});return;} if(hit(e,u.nextPage)){e.preventDefault();vscode.postMessage({type:'move',delta:10});return;} if(hit(e,u.gotoTop,u.gotoTopAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'top'});return;} if(hit(e,u.gotoBottom,u.gotoBottomAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'bottom'});return;} if(hit(e,u.toggleRangeSelect)){e.preventDefault();vscode.postMessage({type:'rangeToggle'});return;} if(hit(e,u.startSearch)){e.preventDefault();vscode.postMessage({type:'search'});return;} if(panel==='files'&&hit(e,f.openStatusFilter)){e.preventDefault();vscode.postMessage({type:'statusFilter'});return;} if(panel==='files'&&hit(e,f.toggleTreeView)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.collapseAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.expandAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(hit(e,u.nextItem,u.nextItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(hit(e,u.prevItem,u.prevItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;}
         if(hit(e,u.createRebaseOptionsMenu)){e.preventDefault();vscode.postMessage({type:'operationOptions'});return;} if(hit(e,u.diffingMenu,u.diffingMenuAlt)){e.preventDefault();vscode.postMessage({type:'diffingMenu'});return;} if(hit(e,blockNavigation.next)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:1});return;} if(hit(e,blockNavigation.previous)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:-1});return;}
         const c=keymap.commits, cf=keymap.commitFiles; if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyCommitFileInfo'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove)){e.preventDefault();vscode.postMessage({type:'discardCommitFile'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,cf.checkoutCommitFile)){e.preventDefault();vscode.postMessage({type:'checkoutCommitFile'});return;} if(panel==='commits'&&!${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove,c.squashDown,c.squashAboveCommits,c.markCommitAsFixup,c.moveDownCommit,c.moveUpCommit,c.checkoutCommit,c.copyCommitAttributeToClipboard,c.newBranch,c.renameCommit,c.amendToCommit,u.edit,c.createFixupCommit,c.cherryPickCopy,c.pasteCommits,c.resetCherryPick,c.revertCommit,c.createTag,c.tagCommit,c.viewBisectOptions,c.viewResetOptions,c.openInBrowser,c.openLogMenu)){e.preventDefault();vscode.postMessage({type:'commitAction',key:norm(e)});return;} if(panel==='commits'&&!${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,'+')){e.preventDefault();vscode.postMessage({type:'commitAction',key:'+'});return;} if(panel==='files'&&hit(e,c.viewResetOptions)){e.preventDefault();vscode.postMessage({type:'resetToUpstreamMenu'});return;}
-        const b=keymap.branches, st=keymap.stash; if(panel==='status'&&['o','e','a','A','u','<enter>'].includes(norm(e))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='hunks'&&hit(e,u.select,u.togglePanel,u.remove,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='branches'&&hit(e,u.select,u.new,u.remove,b.checkoutBranchByName,b.checkoutPreviousBranch,b.renameBranch,b.mergeIntoCurrentBranch,b.rebaseBranch,b.forceCheckoutBranch,b.setUpstream,b.fastForward,b.createTag,b.sortOrder)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='stash'&&hit(e,u.goInto,st.apply,st.popStash,st.newBranch,st.renameStash,u.remove)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='tags'&&hit(e,u.select,u.new,u.remove,b.createTag,b.pushTag)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='remotes'&&hit(e,u.select,u.new,u.edit,u.remove,b.fetchRemote,b.addForkRemote)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='conflicts'&&(hit(e,u.goInto,u.openFile)||['1','2','b','m'].includes(norm(e)))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;}
+        const b=keymap.branches, st=keymap.stash; if(panel==='status'&&['o','e','a','A','u'].includes(norm(e))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='hunks'&&hit(e,u.select,u.togglePanel,u.remove,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='branches'&&hit(e,u.select,u.new,u.remove,b.checkoutBranchByName,b.checkoutPreviousBranch,b.renameBranch,b.mergeIntoCurrentBranch,b.rebaseBranch,b.forceCheckoutBranch,b.setUpstream,b.fastForward,b.createTag,b.sortOrder)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='stash'&&hit(e,u.goInto,st.apply,st.popStash,st.newBranch,st.renameStash,u.remove)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='tags'&&hit(e,u.select,u.new,u.remove,b.createTag,b.pushTag)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='remotes'&&hit(e,u.select,u.new,u.edit,u.remove,b.fetchRemote,b.addForkRemote)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='conflicts'&&(hit(e,u.goInto,u.openFile)||['1','2','b','m'].includes(norm(e)))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;}
         if(hit(e,u.select)){e.preventDefault();vscode.postMessage({type:'toggle'});return;} if(panel==='status'&&hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'repoMenu'});return;} if(hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'enter'});return;} if(hit(e,u.openFile)){e.preventDefault();vscode.postMessage({type:'openFile'});return;} if(hit(e,u.edit)){e.preventDefault();vscode.postMessage({type:'editFile'});return;} if(panel==='files'&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.copyPath,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyPath'});return;} if(panel!=='files'&&hit(e,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.ignoreFile)){e.preventDefault();vscode.postMessage({type:'ignoreMenu'});return;} if(panel==='files'&&hit(e,f.fetch)){e.preventDefault();vscode.postMessage({type:'fetch'});return;}
         if(panel==='files'&&hit(e,f.toggleStagedAll)){e.preventDefault();vscode.postMessage({type:'stageAll'});return;} if(panel==='files'&&hit(e,f.commitChangesWithoutHook)){e.preventDefault();vscode.postMessage({type:'commitNoVerify'});return;} if(panel==='files'&&hit(e,f.amendLastCommit)){e.preventDefault();vscode.postMessage({type:'amendLastCommit'});return;} if(panel==='files'&&hit(e,f.commitChangesWithEditor)){e.preventDefault();vscode.postMessage({type:'commitWithEditor'});return;} if((panel==='files'||panel==='status')&&hit(e,f.commitChanges)){e.preventDefault();vscode.postMessage({type:'commit'});return;} if(hit(e,u.pushFiles,u.push)){e.preventDefault();vscode.postMessage({type:'push'});return;} if(hit(e,u.pullFiles,u.pull)){e.preventDefault();vscode.postMessage({type:'pull'});return;}
         if((panel==='files'||panel==='status')&&hit(e,f.stashAllChanges)){e.preventDefault();vscode.postMessage({type:'stashAll'});return;} if((panel==='files'||panel==='status')&&hit(e,f.viewStashOptions)){e.preventDefault();vscode.postMessage({type:'stashMenu'});return;} if(hit(e,u.remove)){e.preventDefault();vscode.postMessage({type:'discardMenu'});return;} if((panel==='files'||panel==='status')&&hit(e,f.viewResetOptions)){e.preventDefault();vscode.postMessage({type:'resetMenu'});return;}
@@ -1702,20 +1700,30 @@ class LazyGitVSController {
     }
     return this.hunks.length ? this.hunks.map((h,i)=>row(active && i===this.hunkSelected, `hunk ${h.staged?'staged':'unstaged'}`, h.staged?'S':'M', h.summary, '', i)).join('') : '<div class="empty">No hunks for this side.</div>';
   }
-  private renderStatus(active: boolean): string { const root = getActiveWorkspaceRoot(); return row(active, 'status-repo', 'enter', root ? path.basename(root) : 'Select repository', '', 0); }
+  private renderStatus(active: boolean): string {
+    const current = getActiveWorkspaceRoot();
+    if (!this.workspaceRepos.length) return row(active, 'status-repo', '', current ? path.basename(current) : 'Select repository', '', 0);
+    return this.virtualRows(this.workspaceRepos, this.statusSelected, (repo, i) => {
+      const isCurrent = repo.path === current;
+      return row(active && i === this.statusSelected, isCurrent ? 'status-repo current' : 'status-repo', '', statusRepositoryLabel(repo), repoDescription(repo, isCurrent), i);
+    });
+  }
 }
 function clamp(index: number, length: number): number { return length ? Math.max(0, Math.min(length - 1, index)) : 0; }
 function stripAnsi(s: string): string { return s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, ''); }
+let activeBackgroundPreviewRevision: number | undefined;
 async function showText(title: string, content: string, preserveFocus = false, preview = false, shouldOpen: () => boolean = () => true) {
-  if (!shouldOpen()) return;
+  const previewRev = currentPreviewRevision();
+  const guard = () => shouldOpen() && (!preserveFocus || !preview || (activeBackgroundPreviewRevision !== undefined ? activeBackgroundPreviewRevision === currentPreviewRevision() : previewRev === currentPreviewRevision()));
+  if (!guard()) return;
   await closeLazyGitVSPreviewTabsIfSingle();
-  if (!shouldOpen()) return;
+  if (!guard()) return;
   const uri = virtualPreviewProvider.set(title, stripAnsi(content));
-  if (!shouldOpen()) return;
+  if (!guard()) return;
   const doc = await vscode.workspace.openTextDocument(uri);
-  if (!shouldOpen()) return;
+  if (!guard()) return;
   await vscode.languages.setTextDocumentLanguage(doc, 'diff');
-  if (!shouldOpen()) return;
+  if (!guard()) return;
   await vscode.window.showTextDocument(doc, { preview, preserveFocus, viewColumn: vscode.ViewColumn.Active });
   if (!shouldOpen()) return;
 }

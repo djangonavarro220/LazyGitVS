@@ -48,4 +48,32 @@ assert(extension.includes('script nonce="${nonce}"'), 'Webview scripts must use 
 assert(extension.includes('const keymap=${scriptJson(this.lazygitKeymap)};'), 'Embedded webview JSON must escape script-breaking characters like < and U+2028');
 assert(extension.includes("showWarningMessage('Discard selected line?', { modal: true }, 'Discard')"), 'Discarding an unstaged LINE from HUNK mode must require modal confirmation');
 
+const { sortChangedFiles } = require('../out/panels');
+
+const unsortedFiles = [
+  { path: 'z.ts', xy: ' M', staged: false, unstaged: true, untracked: false },
+  { path: 'src/a.ts', xy: 'A ', staged: true, unstaged: false, untracked: false },
+  { path: 'src/b.ts', xy: '??', staged: false, unstaged: true, untracked: true },
+];
+assert.deepStrictEqual(
+  sortChangedFiles(unsortedFiles, 'name', { fileTreeSortOrder: 'mixed', fileTreeSortCaseSensitive: false }).map(f => f.path),
+  ['src/a.ts', 'src/b.ts', 'z.ts'],
+  'sortChangedFiles("name") must sort lexicographically'
+);
+assert.deepStrictEqual(
+  sortChangedFiles(unsortedFiles, 'status', { fileTreeSortOrder: 'mixed', fileTreeSortCaseSensitive: false }).map(f => f.path),
+  ['z.ts', 'src/b.ts', 'src/a.ts'],
+  'sortChangedFiles("status") must sort by XY status code before path'
+);
+assert.deepStrictEqual(
+  sortChangedFiles(unsortedFiles, 'config', { fileTreeSortOrder: 'filesFirst', fileTreeSortCaseSensitive: false }).map(f => f.path),
+  ['z.ts', 'src/a.ts', 'src/b.ts'],
+  'sortChangedFiles("config", filesFirst) must place top-level files before folders'
+);
+assert.deepStrictEqual(
+  sortChangedFiles(unsortedFiles, 'config', { fileTreeSortOrder: 'foldersFirst', fileTreeSortCaseSensitive: false }).map(f => f.path),
+  ['src/a.ts', 'src/b.ts', 'z.ts'],
+  'sortChangedFiles("config", foldersFirst) must place folders before top-level files'
+);
+
 console.log('filesPanelUx tests passed');

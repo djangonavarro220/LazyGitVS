@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 const crypto = require('crypto');
 const fs = require('fs');
+const net = require('net');
 const os = require('os');
+if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false);
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { fixtureKey, parseFixtureSelector, makeTelemetryReport, validateTelemetryReport } = require('./dogfood/telemetry');

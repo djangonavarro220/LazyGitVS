@@ -5,6 +5,7 @@
  * captures screenshots, and validates git state after staging flows.
  */
 const fs = require('fs');
+const net = require('net');
 const os = require('os');
 const path = require('path');
 const http = require('http');
@@ -41,6 +42,8 @@ const THEME = process.env.LGVS_DOGFOOD_THEME || 'Default Light Modern';
 const VIRTUAL_PREVIEW_URI_PREFIX = 'lazygitvs-preview:';
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false);
+function hasPanelHeader(text, label) { return String(text || '').toLowerCase().includes(label.toLowerCase()); }
 function writeTelemetryPhase(phase) {
   if (!TELEMETRY) return;
   const temporaryPath = `${TELEMETRY_PHASE_PATH}.${process.pid}.tmp`;
@@ -223,6 +226,15 @@ let nativeXauthority;
 async function nativeScreenshot(name) {
   return writeNativeScreenshot({ name, shots: LANE_SHOTS, display: NATIVE_DISPLAY, xauthority: nativeXauthority, sleep });
 }
+async function sendNativeX11Key(Input, cdpKey, x11Key) {
+  if (!NATIVE_DISPLAY) return key(Input, cdpKey);
+  try {
+    const env = { ...process.env, DISPLAY: NATIVE_DISPLAY, ...(nativeXauthority ? { XAUTHORITY: nativeXauthority } : {}) };
+    execFileSync('xdotool', ['key', '--clearmodifiers', x11Key], { env, stdio: 'ignore', timeout: 5000 });
+  } catch {
+    await key(Input, cdpKey);
+  }
+}
 async function runCommandPalette(Input, commandText) {
   // F1 is less prone than Ctrl+Shift+P to being eaten by LGVS/webview focus during CDP dogfood.
   await key(Input, 'F1');
@@ -250,6 +262,38 @@ async function runExactCommand(Runtime, Input, commandText, waitForHide = true) 
 async function pageText(Runtime) {
   const r = await Runtime.evaluate({ expression: `document.body.innerText`, returnByValue: true });
   return r.result.value || '';
+}
+async function statusWebviewText(port = PORT) {
+  const targets = await CDP.List({ host: '127.0.0.1', port }).catch(() => []);
+  for (const target of targets) {
+    if (target.type !== 'iframe' || !String(target.url || '').startsWith('vscode-webview://')) continue;
+    let webviewClient;
+    try {
+      webviewClient = await CDP({ host: '127.0.0.1', port, target: target.id });
+      const evalResult = await webviewClient.Runtime.evaluate({
+        expression: `(() => {
+          function findStatusBody(root, seen = new Set()) {
+            if (!root || seen.has(root)) return null;
+            seen.add(root);
+            const exact = root.matches?.('body[aria-label="Status"]') ? root : root.querySelector?.('body[aria-label="Status"]');
+            if (exact) return exact;
+            for (const element of Array.from(root.querySelectorAll?.('*') || [])) {
+              if (element.shadowRoot) { const nested = findStatusBody(element.shadowRoot, seen); if (nested) return nested; }
+              if (element.tagName === 'IFRAME' && element.contentDocument) { const nested = findStatusBody(element.contentDocument, seen); if (nested) return nested; }
+            }
+            return null;
+          }
+          const body = findStatusBody(document);
+          if (!body) return '';
+          return Array.from(body.querySelectorAll('.row')).map(r => [r.querySelector('.cursor')?.textContent, r.querySelector('.status')?.textContent, r.querySelector('.path')?.textContent, r.querySelector('.meta')?.textContent].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim()).join('\\n');
+        })()`,
+        returnByValue: true
+      });
+      if (evalResult?.result?.value) return evalResult.result.value;
+    } catch { /* ignore transient iframe target errors */ }
+    finally { if (webviewClient) await webviewClient.close().catch(() => undefined); }
+  }
+  return '';
 }
 async function lazyGitPreviewTabLabels(Runtime) {
   const r = await Runtime.evaluate({ expression: `Array.from(document.querySelectorAll('.tab:not(.tab .tab)')).map(el => el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').map(s => s.replace(/\s+/g, ' ').trim()).filter(s => /^LazyGitVS\b/.test(s) || s.includes(' LazyGitVS'))`, returnByValue: true });
@@ -485,13 +529,19 @@ async function main() {
     }
     async function selectSettingsJsonFixture() {
       await chord(Input, 'ctrl+alt+2');
+      await waitForText(Runtime, /-- FILES · LG --/, 10000);
       await key(Input, 'Home');
+      await sleep(100);
       await key(Input, 'ArrowDown');
+      await sleep(150);
     }
     async function selectOtherRepoStatusFixture() {
       await chord(Input, 'ctrl+alt+1');
+      await sleep(300);
       await key(Input, 'Home');
+      await sleep(100);
       await key(Input, 'ArrowDown');
+      await sleep(100);
       await key(Input, 'Enter');
     }
     async function exerciseCommitFileTree() {
@@ -518,12 +568,16 @@ async function main() {
       checks.push({ name: 'Esc from commit-file HUNK returns to the commit-file tree', ok: /-- COMMITS · LG --/.test(returnText), textSample: returnText.slice(0, 1200) });
     }
     async function exerciseOperationStatus() {
-      await waitForText(Runtime, /\(merging\)[^\n]*other-repo → master/, 15000);
-      await key(Input, '9', { ctrl: true, alt: true });
-      await sleep(1200);
-      await chord(Input, 'ctrl+alt+1');
-      const rowText = await waitForText(Runtime, /\(merging\)[^\n]*other-repo → master/, 10000);
+      await waitFor(async () => /\(merging\)[^\n]*other-repo → master/.test(await statusWebviewText()) ? true : undefined, 15000, 250, 'merging status row');
+      await key(Input, '0', { ctrl: true, alt: true });
+      await waitFor(async () => /lgvs-dogfood-[^\n]*→ master[^\n]*current/i.test(await statusWebviewText()) ? true : undefined, 10000, 150, 'primary status switch');
+      await sleep(300);
       await selectOtherRepoStatusFixture();
+      const rowText = await waitFor(async () => {
+        const text = await statusWebviewText();
+        return /\(merging\)[^\n]*other-repo[^\n]*current/i.test(text) ? text : undefined;
+      }, 10000, 200, 'operation row text');
+      await sleep(400);
       evidence.push({ step: 'status-operation-row', screenshot: await screenshot(Page, '11-status-operation-row', { force: true }), status: status(secondaryRepo), primaryStatus: status(fixture), textSample: rowText.slice(0, 3000) });
 
       await key(Input, 'm');
@@ -542,19 +596,24 @@ async function main() {
       if (abortSelectionState.visible) throw new Error(`Abort key did not close operation options: ${JSON.stringify(abortSelectionState)}`);
       await sleep(600);
       const confirmationText = await pageText(Runtime);
-      evidence.push({ step: 'status-operation-abort-confirmation', screenshot: nativeScreenshot('13-status-operation-abort-confirmation'), status: status(secondaryRepo), primaryStatus: status(fixture), textSample: confirmationText.slice(0, 3000) });
+      evidence.push({ step: 'status-operation-abort-confirmation', screenshot: await nativeScreenshot('13-status-operation-abort-confirmation'), status: status(secondaryRepo), primaryStatus: status(fixture), textSample: confirmationText.slice(0, 3000) });
       checks.push({ name: 'Status operation abort exposes a native confirmation before mutation', ok: mergeOperationInProgress(fixture) && mergeOperationInProgress(secondaryRepo), textSample: confirmationText.slice(0, 1400) });
-      await key(Input, 'Escape');
+      await sendNativeX11Key(Input, 'Escape', 'Escape');
       await sleep(500);
       checks.push({ name: 'Cancelling operation abort causes no repository mutation', ok: mergeOperationInProgress(fixture) && mergeOperationInProgress(secondaryRepo) && status(fixture) === primaryBeforeCancel && status(secondaryRepo) === secondaryBeforeCancel, primaryBefore: primaryBeforeCancel, primaryAfter: status(fixture), secondaryBefore: secondaryBeforeCancel, secondaryAfter: status(secondaryRepo) });
 
+      await key(Input, '0', { ctrl: true, alt: true });
+      await waitFor(async () => /lgvs-dogfood-[^\n]*→ master[^\n]*current/i.test(await statusWebviewText()) ? true : undefined, 10000, 150, 'primary status switch before reopen');
+      await sleep(300);
       await selectOtherRepoStatusFixture();
-      await runExactCommand(Runtime, Input, 'LazyGitVS: Open Operation Options');
+      await waitFor(async () => /\(merging\)[^\n]*other-repo[^\n]*current/i.test(await statusWebviewText()) ? true : undefined, 10000, 150, 'other-repo current status switch before reopen');
+      await sleep(400);
+      await runExactCommand(Runtime, Input, 'LazyGitVS: Open Operation Options', false);
       await waitForText(Runtime, /Merge options[\s\S]*a abort/i, 10000);
       await typeText(Input, 'a');
       await waitFor(async () => !(await quickInputState(Runtime)).visible, 5000, 100, 'confirmed abort option selection');
       await sleep(600);
-      await key(Input, 'Enter');
+      await sendNativeX11Key(Input, 'Enter', 'Return');
       await waitFor(() => !mergeOperationInProgress(secondaryRepo), 10000, 200, 'selected operation abort');
       evidence.push({ step: 'status-operation-aborted-selected-repo', screenshot: await screenshot(Page, '14-status-operation-aborted-selected-repo', { force: true }), status: status(secondaryRepo), primaryStatus: status(fixture) });
       checks.push({ name: 'Confirmed abort clears only the selected repository operation', ok: !mergeOperationInProgress(secondaryRepo) && mergeOperationInProgress(fixture), secondaryStatus: status(secondaryRepo), primaryStatus: status(fixture) });
@@ -570,12 +629,16 @@ async function main() {
       const [width, height] = process.env.LGVS_DOGFOOD_WINDOW_SIZE.split(',').map(Number);
       await Emulation.setDeviceMetricsOverride({ width, height, deviceScaleFactor: 1, mobile: false });
     }
-    await sleep(4500);
+    await waitForText(Runtime, /Source Control/i, 15000).catch(() => undefined);
+    await sleep(TELEMETRY ? 4500 : 2500);
     evidence.push({ step: 'initial-workbench', screenshot: await screenshot(Page, '01-initial-workbench'), status: status(fixture) });
 
     writeTelemetryPhase('telemetry/sidebar-focus');
     await focusTelemetrySidebar(Input);
-    const sidebarText = await waitForText(Runtime, /2 FILES|1 STATUS/);
+    const sidebarText = await waitForText(Runtime, /2 FILES|1 STATUS/i, 8000).catch(async () => {
+      await focusTelemetrySidebar(Input);
+      return waitForText(Runtime, /2 FILES|1 STATUS/i, 20000);
+    });
     evidence.push({ step: 'open-lgvs-scm-sidebar', screenshot: await screenshot(Page, '02-open-lgvs-scm-sidebar'), status: status(fixture), textSample: sidebarText });
     if (process.env.LGVS_DOGFOOD_TELEMETRY) {
       writeTelemetryPhase('telemetry/files-ready');
@@ -595,7 +658,7 @@ async function main() {
         if (kind === 'warm') {
           const sidebarStarted = Date.now();
           await runCommandPalette(Input, 'LazyGitVS: Focus SCM Sidebar');
-          await waitForText(Runtime, /2 FILES|1 STATUS/, 10000);
+          await waitForText(Runtime, /2 FILES|1 STATUS/i, 10000);
           phases.sidebarReadyMs.push({ kind, value: Date.now() - sidebarStarted });
         }
         const panel = index % 2 === 0 ? ['3', /-- BRANCHES · LG --/] : ['2', /-- FILES · LG --/];
@@ -842,7 +905,7 @@ async function main() {
     }
     addCheck(checks, { name: 'Light theme dogfood profile is active', ok: !!process.env.LGVS_DOGFOOD_FAST_THEME || THEME.toLowerCase().includes('light'), theme: THEME });
     addCheck(checks, { name: `${useVim ? 'VSCodeVim' : 'No Vim'} dogfood variant is active`, ok: true, variant: VARIANT, vimExtension: useVim, vimVersion: vimExtension?.version });
-    checks.push({ name: 'SCM sidebar exposes default LazyGitVS panels while Status stays hidden until 1', ok: !sidebarText.includes('1 STATUS') && ['2 FILES', '3 BRANCHES', '4 COMMITS', '5 STASH', '6 CONFLICTS', '7 TAGS', '8 REMOTES'].every(label => sidebarText.includes(label)), textSample: sidebarText.slice(0, 1200) });
+    checks.push({ name: 'SCM sidebar exposes default LazyGitVS panels while Status stays hidden until 1', ok: !hasPanelHeader(sidebarText, '1 STATUS') && ['2 FILES', '3 BRANCHES', '4 COMMITS', '5 STASH', '6 CONFLICTS', '7 TAGS', '8 REMOTES'].every(label => hasPanelHeader(sidebarText, label)), textSample: sidebarText.slice(0, 1200) });
     checks.push({ name: 'No noisy focus footer in LGVS panels', ok: !/Focus:\s+LG panel/i.test(sidebarText), textSample: sidebarText.slice(-800) });
     checks.push({ name: 'Right chat / secondary side bar stays closed in screenshots', ok: !/CHAT\s+Build with Agent/i.test(sidebarText), textSample: sidebarText.slice(-800) });
     if (process.env.LGVS_DOGFOOD_REMOTE_CHECKOUT) {
@@ -865,7 +928,7 @@ async function main() {
     await chord(Input, 'ctrl+alt+1');
     const statusPanelText = async () => {
       const text = (await pageText(Runtime)).slice(0, 3000);
-      return /1 STATUS/.test(text) ? text : undefined;
+      return /1 STATUS/i.test(text) ? text : undefined;
     };
     const unselectedStatusText = await waitFor(statusPanelText, 5000, 250, 'Status panel after dogfood focusPanel1 keybinding')
       .catch(async () => {
@@ -873,7 +936,7 @@ async function main() {
         return waitFor(statusPanelText, 10000, 250, 'Status panel after retried dogfood focusPanel1 keybinding');
       });
     evidence.push({ step: 'status-requires-explicit-repo-selection', screenshot: await screenshot(Page, '02-status-requires-explicit-repo-selection'), status: status(fixture), textSample: unselectedStatusText });
-    checks.push({ name: 'Multi-repo Status starts without visually marking the first repo current', ok: /1 STATUS/.test(unselectedStatusText) && !/current/i.test(unselectedStatusText), textSample: unselectedStatusText.slice(0, 1200) });
+    checks.push({ name: 'Multi-repo Status starts without visually marking the first repo current', ok: /1 STATUS/i.test(unselectedStatusText) && !/current/i.test(unselectedStatusText), textSample: unselectedStatusText.slice(0, 1200) });
     if (process.env.LGVS_DOGFOOD_OPERATION_STATUS) {
       checks.push({ name: 'Operation lane uses a real multi-repository merge fixture', ok: mergeOperationInProgress(fixture) && mergeOperationInProgress(secondaryRepo), fixture, secondaryRepo });
       await exerciseOperationStatus();
@@ -893,7 +956,7 @@ async function main() {
     await sleep(1200);
     const primarySelectedText = (await pageText(Runtime)).slice(0, 3000);
     evidence.push({ step: 'status-select-primary-repo-before-main-flow', screenshot: await screenshot(Page, '02-status-select-primary-repo-before-main-flow'), status: status(fixture), pickedPrimary, textSample: primarySelectedText });
-    checks.push({ name: 'Dogfood explicitly selects the primary repo before file actions', ok: !!pickedPrimary && /2 FILES/.test(primarySelectedText) && /README\.md|settings\.json|src\/app\.ts/.test(primarySelectedText), pickedPrimary, textSample: primarySelectedText.slice(0, 1200) });
+    checks.push({ name: 'Dogfood explicitly selects the primary repo before file actions', ok: !!pickedPrimary && /2 FILES/i.test(primarySelectedText) && /README\.md|settings\.json|src\/app\.ts/.test(primarySelectedText), pickedPrimary, textSample: primarySelectedText.slice(0, 1200) });
 
     await chord(Input, 'ctrl+alt+2');
     await waitForText(Runtime, /-- FILES · LG --/);
@@ -996,7 +1059,7 @@ async function main() {
 
     if (process.env.LGVS_DOGFOOD_FAST_THEME) {
       const themeLabel = process.env.LGVS_DOGFOOD_FAST_THEME === 'high-contrast' ? 'High contrast smoke: LGVS stays readable' : 'Dark theme smoke: LGVS stays readable';
-      checks.push({ name: themeLabel, ok: sidebarText.includes('2 FILES') && sidebarText.includes('8 REMOTES') && !/CHAT\s+Build with Agent/i.test(sidebarText), theme: THEME, textSample: sidebarText.slice(0, 1200) });
+      checks.push({ name: themeLabel, ok: hasPanelHeader(sidebarText, '2 FILES') && hasPanelHeader(sidebarText, '8 REMOTES') && !/CHAT\s+Build with Agent/i.test(sidebarText), theme: THEME, textSample: sidebarText.slice(0, 1200) });
       finishDogfoodReport();
       return;
     }
@@ -1005,7 +1068,7 @@ async function main() {
       let message = '';
       try { git(fixture, 'definitely-not-a-real-lgvs-command'); } catch (error) { message = String(error.message || error); }
       const afterFailureText = await pageText(Runtime);
-      checks.push({ name: 'Git failure path is visible and non-fatal', ok: /not-a-real-lgvs-command|not a git command/i.test(message) && afterFailureText.includes('2 FILES'), error: message.slice(0, 500), textSample: afterFailureText.slice(0, 1200) });
+      checks.push({ name: 'Git failure path is visible and non-fatal', ok: /not-a-real-lgvs-command|not a git command/i.test(message) && hasPanelHeader(afterFailureText, '2 FILES'), error: message.slice(0, 500), textSample: afterFailureText.slice(0, 1200) });
       finishDogfoodReport();
       return;
     }
@@ -1013,7 +1076,7 @@ async function main() {
     if (process.env.LGVS_DOGFOOD_LARGE_REPO) {
       const beforeRefresh = Date.now();
       await runCommandPalette(Input, 'LazyGitVS: Reset state');
-      await waitForText(Runtime, /2 FILES/, 10000);
+      await waitForText(Runtime, /2 FILES/i, 10000);
       const refreshLatencyMs = Date.now() - beforeRefresh;
       await key(Input, '2');
       await chord(Input, 'ctrl+alt+f');
@@ -1232,10 +1295,10 @@ async function main() {
       await chord(Input, `ctrl+alt+${panelKey}`);
       const panelText = async () => {
         const text = await pageText(Runtime);
-        if (panelKey === '1') return /-- (STATUS|HUNK)\b/.test(text) || text.includes('1 STATUS') || /master\s*·\s*current/i.test(text) ? text : null;
+        if (panelKey === '1') return /-- (STATUS|HUNK)\b/.test(text) || hasPanelHeader(text, '1 STATUS') || /master\s*·\s*current/i.test(text) ? text : null;
         if (panelKey === '2') return /-- FILES · LG --/.test(text) ? text : null;
-        if (panelKey === '7') return text.includes('7 TAGS') ? text : null;
-        if (panelKey === '8') return text.includes('8 REMOTES') ? text : null;
+        if (panelKey === '7') return hasPanelHeader(text, '7 TAGS') ? text : null;
+        if (panelKey === '8') return hasPanelHeader(text, '8 REMOTES') ? text : null;
         return new RegExp(`-- ${panelTitle.toUpperCase()} · LG --`).test(text) ? text : null;
       };
       const jumpText = await waitFor(panelText, 5000, 250, `panel ${panelKey} ${panelTitle} reveal`)
@@ -1262,10 +1325,10 @@ async function main() {
           return tabs.length === 1 ? { selection: 'stash@{0}', tabs } : null;
         }, 10000, 100, 'one rich-preview tab after the stash'));
       }
-      if (panelKey === '1') checks.push({ name: 'Focus 1 keeps LGVS ownership or reveals Status panel', ok: /-- (STATUS|HUNK)\b/.test(jumpText) || jumpText.includes('1 STATUS') || /master\s*·\s*current/i.test(jumpText), textSample: jumpText.slice(0, 1200) });
-      if (panelKey === '2') checks.push({ name: 'Moving from 1 Status to 2 Files hides Status again', ok: !jumpText.includes('1 STATUS') && /-- FILES · LG --/.test(jumpText), textSample: jumpText.slice(0, 1200) });
-      if (panelKey === '7') checks.push({ name: 'Focus 7 reveals Tags in the SCM sidebar', ok: jumpText.includes('7 TAGS'), textSample: jumpText.slice(0, 1200) });
-      if (panelKey === '8') checks.push({ name: 'Focus 8 reveals Remotes in the SCM sidebar', ok: jumpText.includes('8 REMOTES'), textSample: jumpText.slice(0, 1200) });
+      if (panelKey === '1') checks.push({ name: 'Focus 1 keeps LGVS ownership or reveals Status panel', ok: /-- (STATUS|HUNK)\b/.test(jumpText) || hasPanelHeader(jumpText, '1 STATUS') || /master\s*·\s*current/i.test(jumpText), textSample: jumpText.slice(0, 1200) });
+      if (panelKey === '2') checks.push({ name: 'Moving from 1 Status to 2 Files hides Status again', ok: !hasPanelHeader(jumpText, '1 STATUS') && /-- FILES · LG --/.test(jumpText), textSample: jumpText.slice(0, 1200) });
+      if (panelKey === '7') checks.push({ name: 'Focus 7 reveals Tags in the SCM sidebar', ok: hasPanelHeader(jumpText, '7 TAGS'), textSample: jumpText.slice(0, 1200) });
+      if (panelKey === '8') checks.push({ name: 'Focus 8 reveals Remotes in the SCM sidebar', ok: hasPanelHeader(jumpText, '8 REMOTES'), textSample: jumpText.slice(0, 1200) });
     }
 
     if (process.env.LGVS_DOGFOOD_FAST_PREVIEW_TABS) {
@@ -1346,8 +1409,9 @@ async function main() {
     // Regression: nearby staged settings edits in the same file must remain navigable as separate hunks.
     await runCommandPalette(Input, 'LazyGitVS: Focus SCM Sidebar');
     await key(Input, '0', { ctrl: true, alt: true });
-    await sleep(500);
+    await waitFor(async () => /lgvs-dogfood-[^\n]*current/i.test(await statusWebviewText()), 10000, 200, 'primary repo current in status');
     await key(Input, 'Escape');
+    await sleep(150);
     await selectSettingsJsonFixture();
     await runCommandPalette(Input, 'LazyGitVS: Enter current file HUNK mode');
     await waitFor(async () => /-- HUNK\b/.test((await pageText(Runtime)).slice(0, 5000)), 10000, 300, 'settings HUNK mode after primary-repo file click');
@@ -1420,7 +1484,7 @@ async function main() {
     await runCommandPalette(Input, 'LazyGitVS: Focus 2 Files');
     const filesContextVisible = async () => {
       const text = (await pageText(Runtime)).slice(0, 3000);
-      return /-- FILES · LG --/.test(text) || (useVim && /LazyGitVS: (README\.md|settings\.json)/.test(text) && /2 FILES/.test(text));
+      return /-- FILES · LG --/.test(text) || (useVim && /LazyGitVS: (README\.md|settings\.json)/.test(text) && /2 FILES/i.test(text));
     };
     await waitFor(filesContextVisible, 8000, 300, 'LGVS Files panel after viewer handoff');
     await sleep(STEP_DELAY);
@@ -1577,12 +1641,12 @@ async function main() {
     await sleep(STEP_DELAY);
     await selectOtherRepoStatusFixture();
     const secondaryStatusPageText = await waitFor(async () => {
-      const text = await pageText(Runtime);
-      return /other-repo[\s\S]*current/i.test(text) ? text : undefined;
+      const text = await statusWebviewText();
+      return /other-repo[^\n]*current/i.test(text) ? `${await pageText(Runtime)}\n${text}` : undefined;
     }, 10000, 200, 'other-repo current status selection');
     const secondaryStatusText = secondaryStatusPageText.slice(0, 3000);
     evidence.push({ step: 'status-enter-select-other-repo', screenshot: await screenshot(Page, '02-status-enter-select-other-repo'), status: status(secondaryRepo), textSample: secondaryStatusText });
-    checks.push({ name: 'Status Enter switches from the current repository row to other-repo', ok: /other-repo[\s\S]*current/i.test(secondaryStatusPageText), textSample: secondaryStatusText.slice(0, 1200) });
+    checks.push({ name: 'Status Enter switches from the current repository row to other-repo', ok: /other-repo[^\n]*current/i.test(secondaryStatusPageText), textSample: secondaryStatusText.slice(0, 1200) });
     await key(Input, 'm');
     const operationMenuText = await waitForText(Runtime, /Merge options[\s\S]*c continue[\s\S]*a abort/i, 3000)
       .catch(async () => {
@@ -1597,9 +1661,9 @@ async function main() {
     // screenshot plus unchanged MERGE_HEAD prove the confirmation boundary.
     await sleep(600);
     const operationConfirmationText = (await pageText(Runtime)).slice(0, 3000);
-    evidence.push({ step: 'status-operation-abort-confirmation', screenshot: nativeScreenshot('12-status-operation-abort-confirmation'), status: status(secondaryRepo), textSample: operationConfirmationText.slice(0, 3000) });
+    evidence.push({ step: 'status-operation-abort-confirmation', screenshot: await nativeScreenshot('12-status-operation-abort-confirmation'), status: status(secondaryRepo), textSample: operationConfirmationText.slice(0, 3000) });
     checks.push({ name: 'Status operation abort requires confirmation before Git mutation', ok: mergeOperationInProgress(secondaryRepo), status: status(secondaryRepo) });
-    await key(Input, 'Enter');
+    await sendNativeX11Key(Input, 'Enter', 'Return');
     await waitFor(() => !mergeOperationInProgress(secondaryRepo), 10000, 200, 'operation abort to clear MERGE_HEAD');
     evidence.push({ step: 'status-operation-aborted', screenshot: await screenshot(Page, '13-status-operation-aborted', { force: true }), status: status(secondaryRepo), primaryStatus: status(fixture) });
     checks.push({ name: 'Status operation abort runs only against the selected repository', ok: !mergeOperationInProgress(secondaryRepo) && status(fixture) === primaryStatusBeforeOperationAbort, status: status(secondaryRepo), primaryBefore: primaryStatusBeforeOperationAbort, primaryAfter: status(fixture) });
@@ -1617,7 +1681,10 @@ async function main() {
     await runCommandPalette(Input, 'LazyGitVS: Focus SCM Sidebar');
     await key(Input, '1');
     await sleep(STEP_DELAY);
-    const nestedStatusListText = (await pageText(Runtime)).slice(0, 4000);
+    const nestedStatusListText = await waitFor(async () => {
+      const text = `${await pageText(Runtime)}\n${await statusWebviewText()}`;
+      return text.includes('deep-repo') && text.includes('lgvs-dogfood') ? text : undefined;
+    }, 10000, 200, 'nested status list text');
     evidence.push({ step: 'status-shows-scan-depth-nested-repo', screenshot: await screenshot(Page, '02-status-shows-scan-depth-nested-repo'), status: status(deepRepo), textSample: nestedStatusListText });
     checks.push({ name: 'Status shows nested repo discovered through git.repositoryScanMaxDepth', ok: nestedStatusListText.includes('deep-repo') && nestedStatusListText.includes('lgvs-dogfood'), textSample: nestedStatusListText.slice(0, 1600) });
     checks.push({ name: 'Status shows pending-change counts for every repository', ok: /lgvs-dogfood-[^\n]*master[^\n]*3 changes/.test(nestedStatusListText) && /other-repo[^\n]*master[^\n]*1 change/.test(nestedStatusListText) && /deep-repo[^\n]*master[^\n]*1 change/.test(nestedStatusListText), textSample: nestedStatusListText.slice(0, 1600) });
@@ -1627,9 +1694,12 @@ async function main() {
     await sleep(STEP_DELAY);
     await key(Input, 'Enter');
     await sleep(1800);
-    const nestedStatusText = (await pageText(Runtime)).slice(0, 4000);
+    const nestedStatusText = await waitFor(async () => {
+      const text = await statusWebviewText();
+      return /deep-repo[^\n]*current/i.test(text) ? `${await pageText(Runtime)}\n${text}` : undefined;
+    }, 10000, 200, 'deep-repo current status selection');
     evidence.push({ step: 'status-enter-select-scan-depth-nested-repo', screenshot: await screenshot(Page, '02-status-enter-select-scan-depth-nested-repo'), status: status(deepRepo), textSample: nestedStatusText });
-    checks.push({ name: 'Status Enter switches to nested repo discovered by scan depth', ok: /deep-repo[\s\S]*current/i.test(nestedStatusText), textSample: nestedStatusText.slice(0, 1600) });
+    checks.push({ name: 'Status Enter switches to nested repo discovered by scan depth', ok: /deep-repo[^\n]*current/i.test(nestedStatusText), textSample: nestedStatusText.slice(0, 1600) });
     await key(Input, '2');
     await sleep(STEP_DELAY);
     const nestedFilesText = (await pageText(Runtime)).slice(0, 4000);

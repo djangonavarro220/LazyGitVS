@@ -39,9 +39,17 @@ async function closeRichPreviewPanels() {
   if (tabs.length) await vscode.window.tabGroups.close(tabs, true);
 }
 
+let previewRevision = 0;
+export function suppressBackgroundPreviews() { previewRevision++; }
+export function currentPreviewRevision() { return previewRevision; }
+
 export async function previewDiff(file: ChangedFile | ConflictFile, preserveFocus = true, shouldOpen = () => true) {
+  const previewRev = currentPreviewRevision();
+  const guard = () => shouldOpen() && (!preserveFocus || currentPreviewRevision() === previewRev);
+  if (!guard()) return false;
   await closeLazyGitVSPreviewTabsIfSingle();
   if (!shouldOpen()) return false;
+  if (preserveFocus && currentPreviewRevision() !== previewRev) return false;
   const root = workspaceRoot();
   const right = vscode.Uri.file(path.join(root, file.path));
   const untracked = 'untracked' in file && file.untracked;
@@ -51,11 +59,14 @@ export async function previewDiff(file: ChangedFile | ConflictFile, preserveFocu
 }
 
 export async function previewCommitFileDiff(commit: Commit, file: CommitFile, preserveFocus = true, shouldOpen: () => boolean = () => true, capturedRepoPath?: string) {
+  const previewRev = currentPreviewRevision();
+  const guard = () => shouldOpen() && (!preserveFocus || currentPreviewRevision() === previewRev);
   const publication = await commitFilePreviewPublication.request(async isCurrent => {
+    if (!isCurrent() || !guard()) return false;
     await closeLazyGitVSPreviewTabsIfSingle();
-    if (!isCurrent() || !shouldOpen()) return false;
+    if (!isCurrent() || !guard()) return false;
     const root = capturedRepoPath ?? workspaceRoot();
-    if (!isCurrent() || !shouldOpen()) return false;
+    if (!isCurrent() || !guard()) return false;
     const beforePath = file.oldPath ?? file.path;
     const afterPath = file.path;
     const before = vscode.Uri.file(path.join(root, beforePath)).with({ scheme: 'git', query: JSON.stringify({ path: path.join(root, beforePath), ref: `${commit.hash}^` }) });
@@ -64,15 +75,19 @@ export async function previewCommitFileDiff(commit: Commit, file: CommitFile, pr
     const status = file.status[0];
     const left = status === 'A' ? empty : before;
     const right = status === 'D' ? empty : after;
-    if (!isCurrent() || !shouldOpen()) return false;
+    if (!isCurrent() || !guard()) return false;
     await vscode.commands.executeCommand('vscode.diff', left, right, `LazyGitVS: ${file.path}`, { preview: preserveFocus, preserveFocus, viewColumn: vscode.ViewColumn.Active });
-    return isCurrent() && shouldOpen();
+    return isCurrent() && guard();
   });
   return publication === true;
 }
 
-export async function previewStashFileDiff(stash: Stash, file: StashFile, preserveFocus = true) {
+export async function previewStashFileDiff(stash: Stash, file: StashFile, preserveFocus = true, shouldOpen = () => true) {
+  const previewRev = currentPreviewRevision();
+  const guard = () => shouldOpen() && (!preserveFocus || currentPreviewRevision() === previewRev);
+  if (!guard()) return;
   await closeLazyGitVSPreviewTabsIfSingle();
+  if (!guard()) return;
   const root = workspaceRoot();
   const beforePath = file.oldPath ?? file.path;
   const afterPath = file.path;
@@ -150,15 +165,21 @@ async function showRichPreviewPanel(title: string, html: string, preserveFocus: 
   return singleRichPreviewPanel;
 }
 
-export async function showCommitPreview(commit: Commit, gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig(), preserveFocus = true) {
-  const shouldOpen = richPreviewShouldOpen(`commit:${commit.hash}`);
+export async function showCommitPreview(commit: Commit, gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig(), preserveFocus = true, externalShouldOpen: () => boolean = () => true) {
+  const previewRev = currentPreviewRevision();
+  const isLatest = richPreviewShouldOpen(`commit:${commit.hash}`);
+  const shouldOpen = () => isLatest() && externalShouldOpen() && (!preserveFocus || currentPreviewRevision() === previewRev);
+  if (!shouldOpen()) return;
   const patch = await git(['show', ...gitDiffConfigArgs(gitConfig, true), '--stat', '--patch', commit.hash]);
   if (!shouldOpen()) return;
   await showRichPreviewPanel(`LazyGitVS: Commit ${commit.hash}`, commitPatchPreviewHtml({ title: `Commit ${commit.hash}`, hash: commit.hash, subject: commit.subject, author: commit.author, relativeDate: commit.relativeDate }, patch), preserveFocus, shouldOpen);
 }
 
-export async function showStashPreview(stash: Stash, gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig(), preserveFocus = true) {
-  const shouldOpen = richPreviewShouldOpen(`stash:${stash.ref}`);
+export async function showStashPreview(stash: Stash, gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig(), preserveFocus = true, externalShouldOpen: () => boolean = () => true) {
+  const previewRev = currentPreviewRevision();
+  const isLatest = richPreviewShouldOpen(`stash:${stash.ref}`);
+  const shouldOpen = () => isLatest() && externalShouldOpen() && (!preserveFocus || currentPreviewRevision() === previewRev);
+  if (!shouldOpen()) return;
   const patch = await git(['stash', 'show', ...gitDiffConfigArgs(gitConfig, true), '--stat', '--patch', stash.ref]);
   if (!shouldOpen()) return;
   await showRichPreviewPanel(`LazyGitVS: ${stash.ref}`, commitPatchPreviewHtml({ title: stash.ref, subject: stash.message, subtitle: stash.ref }, patch), preserveFocus, shouldOpen);

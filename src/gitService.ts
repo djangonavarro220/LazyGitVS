@@ -157,6 +157,7 @@ async function addWorkspaceScannedRepositories(roots: Map<string, string>): Prom
 export async function discoverWorkspaceRepositories(): Promise<WorkspaceRepository[]> {
   recordDiscoveryStarted();
   const folders = vscode.workspace.workspaceFolders ?? [];
+  const folderOrder = new Map(folders.map((folder, index) => [folder.uri.fsPath, index]));
   const roots = new Map<string, string>();
   const branchHints = new Map<string, string>();
   for (const folder of folders) {
@@ -181,7 +182,8 @@ export async function discoverWorkspaceRepositories(): Promise<WorkspaceReposito
     changeCount: await pendingChangeCountForRepo(repoPath),
     operation: detectGitOperationState(repoPath)
   })));
-  const sortedRepos = repos.sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+  const folderRank = (repoPath: string) => folderOrder.get(repoPath) ?? Number.MAX_SAFE_INTEGER;
+  const sortedRepos = repos.sort((a, b) => folderRank(a.path) - folderRank(b.path) || a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
   recordDiscoveryCompleted(sortedRepos.length);
   return sortedRepos;
 }

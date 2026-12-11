@@ -62,6 +62,15 @@ npm run dogfood:ui
 
 By default this runs a two-lane matrix: no Vim extension, then VSCodeVim installed/enabled.
 
+Targeted lanes in `package.json`:
+
+- `npm run dogfood:ui:preview-tabs` — single rich-preview tab reuse across commits and stash
+- `npm run dogfood:ui:commit-file-tree` — commit-file tree drilldown and read-only HUNK/LINE `Esc` return
+- `npm run dogfood:ui:operation-status` — multi-repo operation status `m` options and isolated abort
+- `npm run dogfood:ui:remote-checkout` — direct/help-cancel/help-error/repo-switch remote branch checkout
+- `npm run dogfood:ui:undo-redo`, `dogfood:ui:large-repo`, `dogfood:ui:edge-files`, `dogfood:ui:dark-theme`, `dogfood:ui:high-contrast`, `dogfood:ui:git-failure`, `dogfood:ui:destructive-cancel`, `dogfood:ui:cramped`
+- `npm run verify:telemetry` — 9-fixture VS Code telemetry matrix and immutable contract checker
+
 For cramped-sidebar scroll/reveal checks, run the focused lane. It forces a small window and captures screenshots for `7 Tags` / `8 Remotes` state evidence, but it intentionally does not assert that VS Code visually scrolled a deep native SCM view header into sight:
 
 ```bash
@@ -104,6 +113,7 @@ CI should use `npm run package:dist` so the workflow artifact is created under `
 - It drives keyboard through CDP. Mouse click/double-click coverage can be added.
 - Visual assertions are screenshots plus deterministic state checks. Pixel-perfect checks would be overkill sludge right now.
 - Native VS Code SCM container scrolling is best-effort: a jump can set LGVS state correctly while VS Code refuses to visually scroll a collapsed deep native view into sight. Treat that as a known upstream/API limitation unless a screenshot proves otherwise.
+- VS Code >=1.150 displays sidebar section titles in Title Case (`2 Files`) rather than uppercase (`2 FILES`), so DOM text checks compare panel titles case-insensitively.
 
 ## Why this exists
 

@@ -198,6 +198,25 @@ export async function pickAndShowDiffAgainstRef(
   await showTextFn(`Diff against ${ref}${selectedFile ? ` · ${selectedFile}` : ''}`, output || '(no differences)', false, false);
 }
 
+/** Builds Diffing menu QuickPick items outside the main controller. */
+export function buildDiffingMenuItems(options: {
+  gitConfig: LazyGitGitRuntimeConfig;
+  universalKeymap: Record<string, unknown>;
+  keyLabel: (value: unknown) => string;
+  setStatus: (text: string) => void;
+  diffAgainstRef: () => Promise<void>;
+}): GitMenuItem[] {
+  const { gitConfig: g, universalKeymap: u, keyLabel, setStatus } = options;
+  return [
+    { key: keyLabel(u.toggleWhitespaceInDiffView) || '<ctrl+w>', label: '$(whitespace) Toggle whitespace in diff view', description: g.ignoreWhitespaceInDiffView ? 'currently ignoring whitespace' : 'currently showing whitespace', run: async () => { g.ignoreWhitespaceInDiffView = !g.ignoreWhitespaceInDiffView; setStatus(`Whitespace ${g.ignoreWhitespaceInDiffView ? 'ignored' : 'shown'}`); } },
+    { key: keyLabel(u.increaseContextInDiffView) || '}', label: '$(add) Increase diff context size', description: String(g.diffContextSize), run: async () => { g.diffContextSize = Math.min(99, Number(g.diffContextSize || 0) + 1); setStatus(`Diff context: ${g.diffContextSize}`); } },
+    { key: keyLabel(u.decreaseContextInDiffView) || '{', label: '$(remove) Decrease diff context size', description: String(g.diffContextSize), run: async () => { g.diffContextSize = Math.max(0, Number(g.diffContextSize || 0) - 1); setStatus(`Diff context: ${g.diffContextSize}`); } },
+    { key: keyLabel(u.increaseRenameSimilarityThreshold) || ')', label: '$(diff-renamed) Increase rename similarity threshold', description: String(g.renameSimilarityThreshold), run: async () => { g.renameSimilarityThreshold = Math.min(100, Number(g.renameSimilarityThreshold || 0) + 5); setStatus(`Rename similarity: ${g.renameSimilarityThreshold}%`); } },
+    { key: keyLabel(u.decreaseRenameSimilarityThreshold) || '(', label: '$(diff-renamed) Decrease rename similarity threshold', description: String(g.renameSimilarityThreshold), run: async () => { g.renameSimilarityThreshold = Math.max(0, Number(g.renameSimilarityThreshold || 0) - 5); setStatus(`Rename similarity: ${g.renameSimilarityThreshold}%`); } },
+    { key: 'r', label: '$(git-compare) Diff against ref...', description: 'branch, tag, commit, or HEAD~1', run: options.diffAgainstRef },
+  ];
+}
+
 /** Picks the Files status filter mode via VS Code QuickPick. */
 export async function pickFileStatusFilter(): Promise<'all' | 'staged' | 'unstaged' | 'tracked' | 'untracked' | undefined> {
   const item = await vscode.window.showQuickPick([
@@ -210,24 +229,30 @@ export async function pickFileStatusFilter(): Promise<'all' | 'staged' | 'unstag
   return item?.value;
 }
 
-/** Picks the Files sort order via VS Code QuickPick. */
-export async function pickFileSortMode(): Promise<{ mode: 'config' | 'name' | 'status'; label: string } | undefined> {
-  const picked = await vscode.window.showQuickPick([
-    { label: 'config', description: 'Use lazygit gui.fileTreeSortOrder', mode: 'config' as const },
-    { label: 'name', description: 'Sort by path/name', mode: 'name' as const },
-    { label: 'status', description: 'Sort by Git short status', mode: 'status' as const }
-  ], { title: 'Files sort order' });
+async function pickNamedMode<T extends string>(
+  title: string,
+  items: readonly (vscode.QuickPickItem & { mode: T })[],
+): Promise<{ mode: T; label: string } | undefined> {
+  const picked = await vscode.window.showQuickPick([...items], { title });
   return picked ? { mode: picked.mode, label: picked.label } : undefined;
 }
 
+/** Picks the Files sort order via VS Code QuickPick. */
+export function pickFileSortMode(): Promise<{ mode: 'config' | 'name' | 'status'; label: string } | undefined> {
+  return pickNamedMode('Files sort order', [
+    { label: 'config', description: 'Use lazygit gui.fileTreeSortOrder', mode: 'config' },
+    { label: 'name', description: 'Sort by path/name', mode: 'name' },
+    { label: 'status', description: 'Sort by Git short status', mode: 'status' },
+  ]);
+}
+
 /** Picks the Branches sort order via VS Code QuickPick. */
-export async function pickBranchSortMode(): Promise<{ mode: 'default' | 'name' | 'recent'; label: string } | undefined> {
-  const picked = await vscode.window.showQuickPick([
-    { label: 'default', description: 'lazygit-style local/worktree/remote grouping', mode: 'default' as const },
-    { label: 'name', description: 'Alphabetical', mode: 'name' as const },
-    { label: 'recent', description: 'Current first, then kind/name', mode: 'recent' as const }
-  ], { title: 'Branch sort order' });
-  return picked ? { mode: picked.mode, label: picked.label } : undefined;
+export function pickBranchSortMode(): Promise<{ mode: 'default' | 'name' | 'recent'; label: string } | undefined> {
+  return pickNamedMode('Branch sort order', [
+    { label: 'default', description: 'lazygit-style local/worktree/remote grouping', mode: 'default' },
+    { label: 'name', description: 'Alphabetical', mode: 'name' },
+    { label: 'recent', description: 'Current first, then kind/name', mode: 'recent' },
+  ]);
 }
 
 /** Formats diagnostic extension runtime health state outside the core controller. */

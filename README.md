@@ -95,10 +95,11 @@ LazyGitVS keeps lazygit's numbered navigation, adapted to VS Code's SCM sidebar:
 j/k         Move selection
 ↑/↓         Move selection
 Space       Toggle/action selected item
-Enter       Main action
-?           Contextual command menu
+Enter       Main action (open HUNK mode, branch/tag commits, remote branches, commit files)
+?           Contextual command menu (includes lazygit customCommands)
 /           Search/filter
-r           Refresh
+W           Diffing menu (whitespace, context size, rename similarity, r diff against ref)
+R           Refresh (or r on Files)
 z / Z       Undo / redo commit and branch actions via reflog
 Esc         Clear filter / back
 q           Close sidebar
@@ -144,6 +145,7 @@ Ctrl+J/K    Move the selected ordinary commit/range down/up one position
 C           Copy/toggle the selected commit range for cherry-pick
 V           Confirm and paste copied commits oldest-first
 Ctrl+R      Clear copied commits without changing Git
++           Load 200 more commits in the current Commits list
 ```
 
 The key follows lazygit's `keybinding.commits.viewBisectOptions` setting (default `b`). The native `Bisect` picker offers only actions valid for the current Git bisect state and asks before resetting a bisect. Drop follows lazygit's configured `keybinding.universal.remove` (default `d`), Squash-down follows `keybinding.commits.squashDown` (default `s`), Apply fixup commits follows `keybinding.commits.squashAboveCommits` (default `S`), Fixup follows `keybinding.commits.markCommitAsFixup` (default `f`), Reword follows `keybinding.commits.renameCommit` (default `r`), Edit follows `keybinding.universal.edit` (default `e`), and move follows `keybinding.commits.moveDownCommit` / `keybinding.commits.moveUpCommit` (defaults `<ctrl+j>` / `<ctrl+k>`), only in the top-level Commits list; Files, Commit-files, and HUNK/LINE keep their own routes.
@@ -212,15 +214,15 @@ Hunk/line selection is shown in the editor with highlights and gutter markers. S
 
 ## What it can do today
 
-- SCM sidebar Git cockpit with lazygit-style panels
+- SCM sidebar Git cockpit with lazygit-style panels, incremental webview updates, and virtualized row windows for large lists
 - real file previews and VS Code diff/editor integration
 - file stage/unstage, stage all, unstage all
 - range selection in Files, plus bounded partial cherry-pick ranges in Commits
 - hunk and line stage/unstage
-- branch, commit, stash, conflict, tag, and remote panels
-- push, pull/fetch, stash, discard, reset, branch, commit, conflict, and selected-commit bisect QuickPick menus
+- branch, commit, stash, conflict, tag, and remote panels (including `Tags <enter>` tag commits, `Remotes <enter>` remote-branch drilldown, and `Commits +` pagination)
+- push, pull/fetch, stash, discard, reset, branch, commit, conflict, diffing (`W`, including `r` diff against ref), and selected-commit bisect QuickPick menus
 - confirmed `z` / `Z` undo/redo for commit and branch actions via Git reflog
-- lazygit config/keybinding reading where implemented
+- lazygit `config.yml` reading (`keybinding`, `gui`, `git` diff/autoFetch settings, and `customCommands` with `prompts` and `{{.Form.*}}` / `{{.Selected*}}` templates)
 - `LazyGitVS: Reset state`, `LazyGitVS: Dump health`, and `LazyGitVS: Enter current file HUNK mode` recovery/debug commands
 - UI dogfood tests in GitHub Actions
 - VSIX packaging as CI artifacts and GitHub Releases
@@ -250,7 +252,7 @@ That discards staged, unstaged, and untracked changes. LazyGitVS cannot undo it.
 
 ## Known limitations
 
-- Single-root workspace assumption for now.
+- Workspace multi-repository switching runs one active repository at a time from `1 Status` (no side-by-side multi-repo diff split yet).
 - Git operations use the Git CLI directly.
 - Lazygit config/keybinding parity is partial and incremental.
 - HUNK/LINE mode is VS Code-adapted; it is not a literal terminal UI.
@@ -272,10 +274,12 @@ npm run package:dist
 Useful scripts:
 
 ```text
-npm test              Compile + unit/integration tests
-npm run dogfood:ui    Headless VS Code UI dogfood smoke test
-npm run package       Local dogfood VSIX build
-npm run package:dist  Portable repo-local VSIX in dist/
+npm test                 Compile + unit/integration tests
+npm run check:release    Verify package/docs version and artifact consistency
+npm run check:parity-ledger Validate normalized parity ledger invariants
+npm run dogfood:ui       Headless VS Code UI dogfood smoke test
+npm run package          Local dogfood VSIX build
+npm run package:dist     Portable repo-local VSIX in dist/
 ```
 
 Default local dogfood builds write to:
