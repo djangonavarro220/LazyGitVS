@@ -7,22 +7,25 @@ export async function toggleStageAll(files: ChangedFile[]) { if (files.some(f =>
 export async function toggleStageSelected(files: ChangedFile[]) {
   const paths = files.map(f => f.path).filter(Boolean);
   if (!paths.length) return;
-  if (files.some(f => f.untracked || f.xy[1] !== ' ')) await git(['add', '--', ...paths]);
-  else {
-    for (const file of files) {
-      if (file.xy[0] === 'A') await git(['rm', '--cached', '--', file.path]);
-      else await git(['restore', '--staged', '--', file.path]);
-    }
-  }
+  if (files.some(f => f.untracked || f.xy[1] !== ' ')) { await git(['add', '--', ...paths]); return; }
+  const addedPaths = files.filter(f => f.xy[0] === 'A' && f.path).map(f => f.path);
+  const otherPaths = files.filter(f => f.xy[0] !== 'A' && f.path).map(f => f.path);
+  if (addedPaths.length) await git(['rm', '--cached', '--', ...addedPaths]);
+  if (otherPaths.length) await git(['restore', '--staged', '--', ...otherPaths]);
 }
 
 export async function hunksForFile(file: ChangedFile, gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig()): Promise<Hunk[]> {
   if (file.untracked) return [];
+  const contextArgs = gitDiffConfigArgs(gitConfig, false).filter(arg => !arg.startsWith('--unified='));
+  const diffArgs = ['diff', '--unified=0', ...contextArgs, '--', file.path];
+  const cachedDiffArgs = ['diff', '--cached', '--unified=0', ...contextArgs, '--', file.path];
+  const [unstagedOut, stagedOut] = await Promise.all([
+    file.xy[1] !== ' ' ? git(diffArgs) : Promise.resolve(''),
+    file.staged ? git(cachedDiffArgs) : Promise.resolve('')
+  ]);
   const hunks: Hunk[] = [];
-  const diffArgs = ['diff', '--unified=0', ...gitDiffConfigArgs(gitConfig, false).filter(arg => !arg.startsWith('--unified=')), '--', file.path];
-  const cachedDiffArgs = ['diff', '--cached', '--unified=0', ...gitDiffConfigArgs(gitConfig, false).filter(arg => !arg.startsWith('--unified=')), '--', file.path];
-  if (file.xy[1] !== ' ') hunks.push(...parseDiffHunks(await git(diffArgs), false));
-  if (file.staged) hunks.push(...parseDiffHunks(await git(cachedDiffArgs), true));
+  if (unstagedOut) hunks.push(...parseDiffHunks(unstagedOut, false));
+  if (stagedOut) hunks.push(...parseDiffHunks(stagedOut, true));
   return hunks;
 }
 export function gitDiffConfigArgs(gitConfig: LazyGitGitRuntimeConfig, includeWhitespace: boolean): string[] {

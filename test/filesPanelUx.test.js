@@ -76,4 +76,25 @@ assert.deepStrictEqual(
   'sortChangedFiles("config", foldersFirst) must place folders before top-level files'
 );
 
+const Module = require('module');
+const origLoad = Module._load;
+Module._load = function (id, parent, isMain) {
+  if (id === 'vscode') return { workspace: { workspaceFolders: [], getConfiguration: () => ({ get: (_k, d) => d }) }, extensions: { getExtension: () => undefined } };
+  return origLoad.apply(this, arguments);
+};
+const { parsePorcelainZEntries } = require('../out/gitService');
+Module._load = origLoad;
+
+const parsedEntries = parsePorcelainZEntries(' M a.ts\0R  new.ts\0old.ts\0?? extra.txt\0A  added.ts\0');
+assert.deepStrictEqual(
+  parsedEntries.map(entry => [entry.xy, entry.path, entry.staged, entry.untracked]),
+  [
+    [' M', 'a.ts', false, false],
+    ['R ', 'new.ts', true, false],
+    ['??', 'extra.txt', false, true],
+    ['A ', 'added.ts', true, false],
+  ],
+  'parsePorcelainZEntries must skip rename second NUL token and classify staged/untracked entries accurately'
+);
+
 console.log('filesPanelUx tests passed');

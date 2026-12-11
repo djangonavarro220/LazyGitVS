@@ -2,6 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const Module = require('module');
 const path = require('path');
+const vm = require('vm');
 const { normalizeWebviewMessage } = require('../out/webviewSecurity');
 const { VIEW_IDS } = require('../out/panels');
 
@@ -121,6 +122,43 @@ function runIncrementalWebviewHarness() {
   assert(fakeWebviewView.lastHtml.includes("Home:'<home>',End:'<end>'"), 'webview key normalizer must map Home and End to <home>/<end>');
   assert(fakeStatusView.lastHtml.includes('status-repo'), 'Status webview must render repository rows');
   assert(fakeWebviewView.lastHtml.includes("if(d.activeRowId)syncPanelSelection();else{document.body.removeAttribute('aria-activedescendant')"), 'clearing panel focus must clear stale aria-selected row highlight');
+
+  const scriptMatch = /<script nonce="[^"]*">([\s\S]*)<\/script>/.exec(fakeStatusView.lastHtml);
+  assert(scriptMatch, 'generated webview HTML must include inline script');
+  const vmListeners = {};
+  const vmPosted = [];
+  const noopEl = {
+    style: {},
+    classList: { add() {}, remove() {}, toggle() {} },
+    setAttribute() {},
+    removeAttribute() {},
+    addEventListener() {},
+    querySelector() { return null; },
+    scrollIntoView() {},
+  };
+  const sandbox = {
+    acquireVsCodeApi: () => Object.freeze({ postMessage: msg => vmPosted.push(msg), getState: () => undefined, setState() {} }),
+    window: { addEventListener: (type, fn) => { (vmListeners[type] ||= []).push(fn); } },
+    document: {
+      body: { ...noopEl, focus() {}, getAttribute() { return ''; } },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    },
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+  };
+  vm.runInNewContext(scriptMatch[1], sandbox);
+  for (const fn of vmListeners.message || []) {
+    fn({ data: { type: 'renderUpdate', panel: 'commits', title: 'Commit files', showTitle: false, keyboardEnabled: true, commitFilesCapability: 'cap-frozen-test', selectedRowId: 'lgvs-row-0', activeRowId: 'lgvs-row-0' } });
+  }
+  for (const fn of vmListeners.keydown || []) {
+    fn({ key: 'ArrowDown', ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, preventDefault() {} });
+  }
+  assert(
+    vmPosted.some(m => m.type === 'move' && m.delta === 1 && m.capability === 'cap-frozen-test'),
+    'frozen acquireVsCodeApi() must still forward commitFilesCapability on webview messages'
+  );
 
   return (async () => {
     await fakeWebviewView.messageHandler({ type: 'webviewReady' });

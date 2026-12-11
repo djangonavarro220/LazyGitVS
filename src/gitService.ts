@@ -43,14 +43,19 @@ export function workspaceRoot(): string {
   return folder.uri.fsPath;
 }
 
-export function git(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}, origin: PerformanceGitOrigin = 'other'): Promise<string> {
+function execGit(args: string[], cwd: string, envOverrides: NodeJS.ProcessEnv, origin: PerformanceGitOrigin, input?: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...envOverrides } }, (err, stdout, stderr) => {
+    const child = cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...envOverrides } }, (err, stdout, stderr) => {
       recordGitCall(args[0] ?? '<empty>', origin, Number(process.hrtime.bigint() - started) / 1e6);
       if (err) reject(new Error((stderr || stdout || err.message).trim())); else resolve(stdout);
     });
+    if (input !== undefined) child.stdin?.end(input);
   });
+}
+
+export function git(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}, origin: PerformanceGitOrigin = 'other'): Promise<string> {
+  return execGit(args, cwd, envOverrides, origin);
 }
 
 function refreshGit(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.ProcessEnv = {}) {
@@ -58,14 +63,7 @@ function refreshGit(args: string[], cwd = workspaceRoot(), envOverrides: NodeJS.
 }
 
 export function gitInput(args: string[], input: string, cwd = workspaceRoot()): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const started = process.hrtime.bigint();
-    const child = cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
-      recordGitCall(args[0] ?? '<empty>', 'other', Number(process.hrtime.bigint() - started) / 1e6);
-      if (err) reject(new Error((stderr || stdout || err.message).trim())); else resolve(stdout);
-    });
-    child.stdin?.end(input);
-  });
+  return execGit(args, cwd, {}, 'other', input);
 }
 
 function gitMaybe(args: string[], cwd: string): Promise<string> {
@@ -90,18 +88,22 @@ async function currentBranchForRepo(repoPath: string): Promise<string> {
   return hash || '(detached)';
 }
 
-async function pendingChangeCountForRepo(repoPath: string): Promise<number> {
-  const out = await gitMaybe(['status', '--porcelain', '-z'], repoPath);
-  let count = 0;
+export function parsePorcelainZEntries(out: string): ChangedFile[] {
   const parts = out.split('\0').filter(Boolean);
+  const files: ChangedFile[] = [];
   for (let i = 0; i < parts.length; i++) {
     const entry = parts[i];
     if (entry.length < 3) continue;
-    count++;
     const xy = entry.slice(0, 2);
+    const filePath = entry.slice(3);
     if (xy[0] === 'R' || xy[0] === 'C') i++;
+    files.push({ xy, path: filePath, staged: xy[0] !== ' ' && xy[0] !== '?', untracked: xy === '??' });
   }
-  return count;
+  return files;
+}
+
+async function pendingChangeCountForRepo(repoPath: string): Promise<number> {
+  return parsePorcelainZEntries(await gitMaybe(['status', '--porcelain', '-z'], repoPath)).length;
 }
 
 async function addVsCodeGitRepositories(roots: Map<string, string>, branches: Map<string, string>): Promise<void> {
@@ -141,17 +143,18 @@ function repositoryScanHeadPatterns(maxDepth: number): string[] {
 async function addWorkspaceScannedRepositories(roots: Map<string, string>): Promise<void> {
   const maxDepth = repositoryScanMaxDepth();
   const exclude = repositoryScanIgnoredGlob();
-  for (const folder of vscode.workspace.workspaceFolders ?? []) {
-    for (const pattern of repositoryScanHeadPatterns(maxDepth)) {
-      let gitDirs: vscode.Uri[] = [];
-      try { gitDirs = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, pattern), exclude, 80); } catch { gitDirs = []; }
-      for (const uri of gitDirs) {
-        const candidate = path.dirname(path.dirname(uri.fsPath));
-        const root = await repoRootFor(candidate).catch(() => undefined);
-        if (root) roots.set(root, vscode.workspace.getWorkspaceFolder(uri)?.name ?? path.basename(root));
-      }
-    }
-  }
+  const patterns = repositoryScanHeadPatterns(maxDepth);
+  await Promise.all((vscode.workspace.workspaceFolders ?? []).map(async folder => {
+    const uriBatches = await Promise.all(patterns.map(pattern =>
+      vscode.workspace.findFiles(new vscode.RelativePattern(folder, pattern), exclude, 80).then(r => r, () => [] as vscode.Uri[])
+    ));
+    await Promise.all(uriBatches.flat().map(async uri => {
+      const candidate = path.dirname(path.dirname(uri.fsPath));
+      if (roots.has(candidate)) return;
+      const root = await repoRootFor(candidate).catch(() => undefined);
+      if (root && !roots.has(root)) roots.set(root, vscode.workspace.getWorkspaceFolder(uri)?.name ?? path.basename(root));
+    }));
+  }));
 }
 
 export async function discoverWorkspaceRepositories(): Promise<WorkspaceRepository[]> {
@@ -160,10 +163,10 @@ export async function discoverWorkspaceRepositories(): Promise<WorkspaceReposito
   const folderOrder = new Map(folders.map((folder, index) => [folder.uri.fsPath, index]));
   const roots = new Map<string, string>();
   const branchHints = new Map<string, string>();
-  for (const folder of folders) {
+  await Promise.all(folders.map(async folder => {
     const root = await repoRootFor(folder.uri.fsPath).catch(() => undefined);
     if (root) roots.set(root, folder.name);
-  }
+  }));
   await addVsCodeGitRepositories(roots, branchHints).catch(() => undefined);
   await addWorkspaceScannedRepositories(roots).catch(() => undefined);
   discoveredWorkspaceRepoCount = roots.size;
@@ -191,18 +194,7 @@ export async function discoverWorkspaceRepositories(): Promise<WorkspaceReposito
 export async function changedFiles(gitConfig: LazyGitGitRuntimeConfig = cloneGitConfig()): Promise<ChangedFile[]> {
   const renameThreshold = Number(gitConfig.renameSimilarityThreshold);
   const renameArg = Number.isInteger(renameThreshold) && renameThreshold >= 0 && renameThreshold <= 100 ? `--find-renames=${renameThreshold}%` : '--find-renames=50%';
-  const out = await refreshGit(['status', '--untracked-files=all', '--porcelain', '-z', renameArg]);
-  const parts = out.split('\0').filter(Boolean);
-  const files: ChangedFile[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    const entry = parts[i];
-    if (entry.length < 3) continue;
-    const xy = entry.slice(0, 2);
-    const filePath = entry.slice(3);
-    if (xy[0] === 'R' || xy[0] === 'C') i++;
-    files.push({ xy, path: filePath, staged: xy[0] !== ' ' && xy[0] !== '?', untracked: xy === '??' });
-  }
-  return files;
+  return parsePorcelainZEntries(await refreshGit(['status', '--untracked-files=all', '--porcelain', '-z', renameArg]));
 }
 
 function parseAheadBehind(track: string): { ahead: number; behind: number } {

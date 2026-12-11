@@ -249,12 +249,13 @@ export class CommitFilesController {
     this.selectedValue = length ? Math.max(0, Math.min(length - 1, this.selectedValue)) : 0;
   }
 
-  toggleDirectory(selectionEpoch: number): boolean {
+  toggleDirectory(selectionEpoch: number | (() => number)): boolean {
     const next = commitFileCheckout.toggledCommitFileCollapsedDirs(this.collapsedDirsValue, this.currentRow());
     if (!next) return false;
     this.collapsedDirsValue = next;
     this.selectedValue = Math.min(this.selectedValue, Math.max(0, this.rows().length - 1));
-    if (this.ownerValue) this.invalidateTransient({ selectionEpoch, selectedRowIdentity: this.currentRowIdentity() });
+    const resolvedEpoch = typeof selectionEpoch === 'function' ? selectionEpoch() : selectionEpoch;
+    if (this.ownerValue) this.invalidateTransient({ selectionEpoch: resolvedEpoch, selectedRowIdentity: this.currentRowIdentity() });
     return true;
   }
 

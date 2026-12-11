@@ -117,8 +117,11 @@ function installVSCodeVimExtension(extensionsDir) {
     fs.writeFileSync(vsixPath, r.stdout);
   }
   const unpackDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgvs-vim-vsix-'));
-  const r = spawnSync('unzip', ['-q', vsixPath, '-d', unpackDir], { encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`Failed to unpack VSCodeVim VSIX\nSTDOUT:\n${r.stdout}\nSTDERR:\n${r.stderr}`);
+  let r = spawnSync('unzip', ['-q', vsixPath, '-d', unpackDir], { encoding: 'utf8' });
+  if (r.status !== 0 && r.error?.code === 'ENOENT') {
+    r = spawnSync('python3', ['-m', 'zipfile', '-e', vsixPath, unpackDir], { encoding: 'utf8' });
+  }
+  if (r.status !== 0) throw new Error(`Failed to unpack VSCodeVim VSIX\nERR: ${r.error?.message || ''}\nSTDOUT:\n${r.stdout || ''}\nSTDERR:\n${r.stderr || ''}`);
   const pkg = JSON.parse(fs.readFileSync(path.join(unpackDir, 'extension', 'package.json'), 'utf8'));
   const dest = path.join(extensionsDir, `${pkg.publisher}.${pkg.name}-${pkg.version}`);
   fs.rmSync(dest, { recursive: true, force: true });
@@ -263,7 +266,7 @@ async function pageText(Runtime) {
   const r = await Runtime.evaluate({ expression: `document.body.innerText`, returnByValue: true });
   return r.result.value || '';
 }
-async function statusWebviewText(port = PORT) {
+async function webviewRowsText(labelPrefix, port = PORT) {
   const targets = await CDP.List({ host: '127.0.0.1', port }).catch(() => []);
   for (const target of targets) {
     if (target.type !== 'iframe' || !String(target.url || '').startsWith('vscode-webview://')) continue;
@@ -272,20 +275,24 @@ async function statusWebviewText(port = PORT) {
       webviewClient = await CDP({ host: '127.0.0.1', port, target: target.id });
       const evalResult = await webviewClient.Runtime.evaluate({
         expression: `(() => {
-          function findStatusBody(root, seen = new Set()) {
+          const prefix = ${JSON.stringify(labelPrefix)};
+          function findBody(root, seen = new Set()) {
             if (!root || seen.has(root)) return null;
             seen.add(root);
-            const exact = root.matches?.('body[aria-label="Status"]') ? root : root.querySelector?.('body[aria-label="Status"]');
-            if (exact) return exact;
+            const match = body => body?.getAttribute?.('aria-label')?.startsWith(prefix);
+            if (match(root)) return root;
+            for (const body of Array.from(root.querySelectorAll?.('body[aria-label]') || [])) {
+              if (match(body)) return body;
+            }
             for (const element of Array.from(root.querySelectorAll?.('*') || [])) {
-              if (element.shadowRoot) { const nested = findStatusBody(element.shadowRoot, seen); if (nested) return nested; }
-              if (element.tagName === 'IFRAME' && element.contentDocument) { const nested = findStatusBody(element.contentDocument, seen); if (nested) return nested; }
+              if (element.shadowRoot) { const nested = findBody(element.shadowRoot, seen); if (nested) return nested; }
+              if (element.tagName === 'IFRAME' && element.contentDocument) { const nested = findBody(element.contentDocument, seen); if (nested) return nested; }
             }
             return null;
           }
-          const body = findStatusBody(document);
+          const body = findBody(document);
           if (!body) return '';
-          return Array.from(body.querySelectorAll('.row')).map(r => [r.querySelector('.cursor')?.textContent, r.querySelector('.status')?.textContent, r.querySelector('.path')?.textContent, r.querySelector('.meta')?.textContent].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim()).join('\\n');
+          return Array.from(body.querySelectorAll('.row')).map(r => [r.querySelector('.cursor')?.textContent, r.querySelector('.status')?.textContent, r.querySelector('.path')?.textContent || r.querySelector('.tree-name')?.textContent, r.querySelector('.meta')?.textContent].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim()).join('\\n');
         })()`,
         returnByValue: true
       });
@@ -294,6 +301,9 @@ async function statusWebviewText(port = PORT) {
     finally { if (webviewClient) await webviewClient.close().catch(() => undefined); }
   }
   return '';
+}
+function statusWebviewText(port = PORT) {
+  return webviewRowsText('Status', port);
 }
 async function lazyGitPreviewTabLabels(Runtime) {
   const r = await Runtime.evaluate({ expression: `Array.from(document.querySelectorAll('.tab:not(.tab .tab)')).map(el => el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').map(s => s.replace(/\s+/g, ' ').trim()).filter(s => /^LazyGitVS\b/.test(s) || s.includes(' LazyGitVS'))`, returnByValue: true });
@@ -507,8 +517,13 @@ async function main() {
     await Promise.all([Page.enable(), Runtime.enable(), Performance.enable()]);
     async function selectPrimaryStatusFixture() {
       await chord(Input, 'ctrl+alt+1');
+      await waitForText(Runtime, /-- STATUS · LG --/, 10000);
+      await waitFor(async () => /lgvs-dogfood-/i.test(await statusWebviewText()) ? true : undefined, 10000, 150, 'primary status row loaded');
+      await sleep(150);
       await key(Input, 'Home');
+      await sleep(100);
       await key(Input, 'Enter');
+      await waitFor(async () => /lgvs-dogfood-[^\n]*current/i.test(await statusWebviewText()) ? true : undefined, 10000, 150, 'primary status current');
     }
     async function selectFirstCommitFixture() {
       await chord(Input, 'ctrl+alt+4');
@@ -550,7 +565,9 @@ async function main() {
       await chord(Input, 'ctrl+alt+4');
       await waitForText(Runtime, /-- COMMITS · LG --/, 10000);
       await chord(Input, 'ctrl+alt+enter');
+      await waitFor(async () => /target\.ts/.test(await webviewRowsText('Commit files', PORT)) ? true : undefined, 10000, 150, 'commit-file tree rows loaded');
       await chord(Input, 'ctrl+alt+4');
+      await sleep(500);
       await key(Input, 'ArrowDown');
       const expandedText = await waitForText(Runtime, /COMMIT_TREE_TARGET/, 10000);
       evidence.push({ step: 'commit-file-tree-expanded', screenshot: await screenshot(Page, '02-commit-file-tree-expanded', { force: true }), status: status(fixture), gitCommitFiles, textSample: expandedText.slice(0, 3000) });
@@ -956,7 +973,10 @@ async function main() {
     await sleep(1200);
     const primarySelectedText = (await pageText(Runtime)).slice(0, 3000);
     evidence.push({ step: 'status-select-primary-repo-before-main-flow', screenshot: await screenshot(Page, '02-status-select-primary-repo-before-main-flow'), status: status(fixture), pickedPrimary, textSample: primarySelectedText });
-    checks.push({ name: 'Dogfood explicitly selects the primary repo before file actions', ok: !!pickedPrimary && /2 FILES/i.test(primarySelectedText) && /README\.md|settings\.json|src\/app\.ts/.test(primarySelectedText), pickedPrimary, textSample: primarySelectedText.slice(0, 1200) });
+    const expectedPrimaryFiles = process.env.LGVS_DOGFOOD_EDGE_FILES
+      ? /DELETE_ME\.md|RENAMED\.md|RENAME_ME\.md|CONFLICT\.md/
+      : /README\.md|settings\.json|src\/app\.ts/;
+    checks.push({ name: 'Dogfood explicitly selects the primary repo before file actions', ok: !!pickedPrimary && /2 FILES/i.test(primarySelectedText) && expectedPrimaryFiles.test(primarySelectedText), pickedPrimary, textSample: primarySelectedText.slice(0, 1200) });
 
     await chord(Input, 'ctrl+alt+2');
     await waitForText(Runtime, /-- FILES · LG --/);

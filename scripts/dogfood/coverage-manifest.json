@@ -3,6 +3,8 @@
   "description": "Canonical dogfood scenario coverage manifest. Each scenario maps a product risk to the lane/report and check name that must prove it.",
   "reports": {
     "full-no-vim": "dogfood-output/last-run-no-vim-full.json",
+    "preview-tabs": "dogfood-output/last-run-no-vim-preview-tabs.json",
+    "commit-file-tree": "dogfood-output/last-run-no-vim-commit-file-tree.json",
     "full-vim": "dogfood-output/last-run-vim-full.json",
     "edge-files": "dogfood-output/last-run-no-vim-edge-files.json",
     "binary-file": "dogfood-output/last-run-no-vim-binary-file.json",
@@ -76,8 +78,8 @@
     {
       "id": "preview-tabs-single",
       "risk": "preview",
-      "lane": "full-no-vim",
-      "check": "Default preview tab policy keeps only one dynamic LazyGitVS tab while navigating previews"
+      "lane": "preview-tabs",
+      "check": "Commit/stash navigation physically keeps one rich-preview tab after each selection"
     },
     {
       "id": "branches-escape-stays",
@@ -100,20 +102,20 @@
     {
       "id": "commit-files-enter",
       "risk": "commits",
-      "lane": "full-no-vim",
-      "check": "Commit Enter shows changed files for the selected commit"
+      "lane": "commit-file-tree",
+      "check": "Commit Enter loads the tree before navigation reaches the nested target preview"
     },
     {
       "id": "commit-files-escape-return",
       "risk": "commits",
-      "lane": "full-no-vim",
-      "check": "Esc from commit files returns to the commit list"
+      "lane": "commit-file-tree",
+      "check": "Esc from commit-file HUNK returns to the commit-file tree"
     },
     {
       "id": "contextual-help-focus-return",
       "risk": "keyboard",
       "lane": "full-no-vim",
-      "check": "Contextual help opens and returns to LGVS focus"
+      "check": "Contextual help return keeps LGVS focus after active-panel lazy rendering"
     },
     {
       "id": "nearby-hunks-zero-context",

@@ -173,4 +173,24 @@ assert.match(extension, /if \(panel === 'status' \|\| this\.activeLength\(panel\
 assert(controller.includes('toggledCommitFileCollapsedDirs') && extension.includes('this.commitFilesController.toggleDirectory'), 'Enter on a commit directory must toggle only controller-owned commit-file collapse state');
 assert.match(extension, /if \(await this\.toggleCurrentCommitFileTreeNode\(\)\) return;[\s\S]*const f = this\.commitFilesController\.currentFile\(this\.lazygitGui\);[\s\S]*if \(f\) return this\.enterCommitFileHunkMode\(f\);/, 'Enter toggles a directory and enters HUNK mode only for the controller-selected file row');
 
-console.log('commitFileTree tests passed');
+(async () => {
+  const { CommitFilesController, createCommitFilesHostContext } = require('../out/commitFilesController');
+  let selectionEpoch = 1;
+  const commit = { hash: 'abc1234', subject: 'tree fixture', author: 'Dev', date: '1m' };
+  const ctrl = new CommitFilesController({
+    getContext: () => createCommitFilesHostContext('/repo', commit.hash, '', selectionEpoch, 'commits'),
+    runGit: async args => args[1] === '--symbolic-full-name' ? 'refs/heads/main\n' : `${commit.hash}\n`,
+    loadFiles: async () => [{ path: 'dir/target.ts', status: 'A' }],
+    treeOptions: () => tree,
+  });
+  assert.strictEqual(await ctrl.loadCommit(commit), true);
+  ctrl.setSelected(1, ++selectionEpoch);
+  const epochOnFile = selectionEpoch;
+  assert.strictEqual(ctrl.toggleDirectory(() => ++selectionEpoch), false, 'toggleDirectory on a file row returns false');
+  assert.strictEqual(selectionEpoch, epochOnFile, 'toggleDirectory on a file row must not increment selectionEpoch');
+  assert.strictEqual(ctrl.ownerIsCurrent(), true, 'file row Enter must retain ownerIsCurrent before HUNK entry');
+  ctrl.setSelected(0, ++selectionEpoch);
+  assert.strictEqual(ctrl.toggleDirectory(() => ++selectionEpoch), true, 'toggleDirectory on a dir row returns true');
+  assert.strictEqual(ctrl.ownerIsCurrent(), true, 'dir toggle updates selectionEpoch and owner coherently');
+  console.log('commitFileTree tests passed');
+})().catch(error => { console.error(error); process.exitCode = 1; });

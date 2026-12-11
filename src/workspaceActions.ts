@@ -18,11 +18,13 @@ export function branchLogArgs(gitConfig: LazyGitGitRuntimeConfig, branchName: st
   return argv[0] === 'git' ? argv.slice(1) : argv;
 }
 
-export async function closeLazyGitVSPreviewTabsIfSingle() {
+export async function closeLazyGitVSPreviewTabsIfSingle(preserveUri?: vscode.Uri) {
   const mode = vscode.workspace.getConfiguration('lazygitvs').get<'single' | 'multiple'>('previewTabs', 'single');
   if (mode !== 'single') return;
+  const preserve = preserveUri?.toString();
   const tabs = vscode.window.tabGroups.all.flatMap(group => group.tabs).filter(tab => {
     const input = tab.input as { uri?: vscode.Uri; viewType?: string } | undefined;
+    if (preserve && input?.uri?.toString() === preserve) return false;
     if (input?.uri?.scheme === VIRTUAL_PREVIEW_SCHEME) return true;
     if (input?.viewType === 'lazygitvs.preview') return true;
     if (input instanceof vscode.TabInputWebview && tab.label.startsWith('LazyGitVS:')) return true;

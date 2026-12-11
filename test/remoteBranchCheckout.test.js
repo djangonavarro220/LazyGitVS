@@ -90,6 +90,7 @@ assert(!remoteSource.includes('tooltip: item.tooltip') && remoteSource.includes(
 assert(remoteSource.includes("showWarningMessage(title, { modal: true, detail: prompt }, 'Yes')"), 'Autostash must render its short title as the primary modal text and the long prompt as detail');
 assert(extensionSource.includes("remoteBranchAction: 'checkout'") && extensionSource.includes("remoteBranchAction: 'new'"), 'Remote Space and n must use distinct remote-aware routes');
 assert(extensionSource.includes('if (!item.remoteBranchAction) await this.refresh(false);'), 'Remote checkout must own its single refresh path so cancellation does not refresh twice');
+assert(extensionSource.includes('if (!this.activeModalDepth) await this.focusPanel(\'status\', undefined, true);'), 'Repository switches during an open modal/QuickPick must not steal focus to Status before user confirmation');
 
 
 test('remote-only detached checkout uses the explicit detached route', async () => {
