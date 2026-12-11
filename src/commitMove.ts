@@ -3,6 +3,14 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { type CommitRangeSelection } from './commitCherryPick';
+import {
+  isCommitReachableFromHead,
+  isGpgSigningEnabled,
+  isWorkingTreeDirty,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+} from './commitGitHelpers';
 import { detectGitOperationState } from './gitOperationState';
 import type { GitMenuItem } from './gitMenus';
 
@@ -126,46 +134,13 @@ function moveSelection(input: CommitMoveInput): MoveSelection | Extract<CommitMo
   return { startIndex, endIndex, hashes, destinationTodoHash };
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const branch = (await runGit(cwd, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim();
-    return branch || undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function gpgSigningEnabled(cwd: string): Promise<boolean> {
-  try {
-    return (await runGit(cwd, ['config', '--bool', '--get', 'commit.gpgSign'])).trim() === 'true';
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
-async function isAncestor(cwd: string, hash: string): Promise<boolean> {
-  try {
-    await runGit(cwd, ['merge-base', '--is-ancestor', hash, 'HEAD']);
-    return true;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
 async function resolveCommit(cwd: string, todoHash: string): Promise<string | undefined> {
   try {
-    const hash = (await runGit(cwd, ['rev-parse', '--verify', `${todoHash}^{commit}`])).trim();
+    const hash = await resolveVerifiedCommit(cwd, todoHash);
     return validHash(hash) ? hash : undefined;
   } catch {
     return undefined;
   }
-}
-
-async function commitParents(cwd: string, hash: string): Promise<string[]> {
-  return (await runGit(cwd, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
 }
 
 async function firstParentHistory(cwd: string): Promise<HistoryCommit[]> {
@@ -234,27 +209,26 @@ async function preflight(input: CommitMoveInput): Promise<Preflight> {
   if ('kind' in selection) return selection;
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot move commits while ${operation.label}. Resolve it from Status first.`);
-  const status = await runGit(input.repoPath, ['status', '--porcelain=v1', '--untracked-files=all']);
-  if (status.trim()) return blocked('dirty-worktree', 'LazyGitVS: Move commit requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
-  if (await gpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Move commit is disabled while commit.gpgSign is true.');
-  const branch = await currentBranch(input.repoPath);
+  if (await isWorkingTreeDirty(input.repoPath)) return blocked('dirty-worktree', 'LazyGitVS: Move commit requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
+  if (await isGpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Move commit is disabled while commit.gpgSign is true.');
+  const branch = await readCurrentAttachedBranch(input.repoPath);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Move commit requires an attached HEAD on the current local branch.');
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD');
   const resolvedSelected: Array<{ todoHash: string; hash: string; parents: string[] }> = [];
   for (const todoHash of selection.hashes) {
     const hash = await resolveCommit(input.repoPath, todoHash);
-    if (!hash || !await isAncestor(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} no longer resolves to a reachable commit.`);
-    resolvedSelected.push({ todoHash, hash, parents: await commitParents(input.repoPath, hash) });
+    if (!hash || !await isCommitReachableFromHead(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} no longer resolves to a reachable commit.`);
+    resolvedSelected.push({ todoHash, hash, parents: await readCommitParents(input.repoPath, hash) });
   }
   if (new Set(resolvedSelected.map(commit => commit.hash)).size !== resolvedSelected.length) {
     return blocked('invalid-selection', 'LazyGitVS: selected commits resolve to duplicate history entries.');
   }
   const destinationHash = await resolveCommit(input.repoPath, selection.destinationTodoHash);
-  if (!destinationHash || !await isAncestor(input.repoPath, destinationHash)) {
+  if (!destinationHash || !await isCommitReachableFromHead(input.repoPath, destinationHash)) {
     return blocked('unreachable', `LazyGitVS: adjacent destination commit ${selection.destinationTodoHash} no longer resolves to a reachable commit.`);
   }
   if (resolvedSelected.some(commit => commit.hash === destinationHash)) return blocked('invalid-selection', 'LazyGitVS: adjacent destination commit duplicates the selected range.');
-  const destinationParents = await commitParents(input.repoPath, destinationHash);
+  const destinationParents = await readCommitParents(input.repoPath, destinationHash);
   const firstParent = await firstParentHistory(input.repoPath);
   if (!firstParent.length || firstParent[0].hash !== head) throw new Error('LazyGitVS: current HEAD changed while reading first-parent history.');
   const visiblePrefix = input.visibleHashes.map(hash => typeof hash === 'string' ? hash.trim() : '');

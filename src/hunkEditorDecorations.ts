@@ -1,5 +1,40 @@
 import * as vscode from 'vscode';
+import { gutterBadge } from './gutterBadge';
 import { hunkBodyLines, hunkChangedEditorLine, hunkSelectableLineIndexes, hunkStartLine, type Hunk } from './hunkPatch';
+
+export type HunkDecorationSet = {
+  unstagedHunk: vscode.TextEditorDecorationType;
+  stagedHunk: vscode.TextEditorDecorationType;
+  activeUnstagedHunk: vscode.TextEditorDecorationType;
+  activeStagedHunk: vscode.TextEditorDecorationType;
+  activeUnstagedLine: vscode.TextEditorDecorationType;
+  activeStagedLine: vscode.TextEditorDecorationType;
+  deletedGhost: vscode.TextEditorDecorationType;
+  unstagedGutter: vscode.TextEditorDecorationType;
+  stagedGutter: vscode.TextEditorDecorationType;
+};
+
+/** Allocates and registers all editor hunk/line decoration types on extension activation. */
+export function createHunkDecorationSet(context: vscode.ExtensionContext): HunkDecorationSet {
+  const set: HunkDecorationSet = {
+    unstagedHunk: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.13)', borderWidth: '0 0 0 2px', borderStyle: 'solid', borderColor: '#d29922' }),
+    stagedHunk: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.13)', borderWidth: '0 0 0 2px', borderStyle: 'solid', borderColor: '#2ea043' }),
+    activeUnstagedHunk: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.22)', overviewRulerColor: '#d29922', overviewRulerLane: vscode.OverviewRulerLane.Right, borderWidth: '1px 1px 1px 4px', borderStyle: 'solid', borderColor: '#d29922' }),
+    activeStagedHunk: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.22)', overviewRulerColor: '#2ea043', overviewRulerLane: vscode.OverviewRulerLane.Right, borderWidth: '1px 1px 1px 4px', borderStyle: 'solid', borderColor: '#2ea043' }),
+    activeUnstagedLine: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.32)', border: '1px solid #d29922' }),
+    activeStagedLine: vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.30)', border: '1px solid #2ea043' }),
+    deletedGhost: vscode.window.createTextEditorDecorationType({ isWholeLine: true }),
+    unstagedGutter: vscode.window.createTextEditorDecorationType({ gutterIconPath: gutterBadge('U', '#d29922'), gutterIconSize: 'contain' }),
+    stagedGutter: vscode.window.createTextEditorDecorationType({ gutterIconPath: gutterBadge('S', '#2ea043'), gutterIconSize: 'contain' }),
+  };
+  context.subscriptions.push(...Object.values(set));
+  return set;
+}
+
+/** Clears every hunk, line, ghost, and gutter decoration from an editor. */
+export function clearHunkDecorationsForEditor(set: HunkDecorationSet, editor: vscode.TextEditor): void {
+  for (const decoration of Object.values(set)) editor.setDecorations(decoration, []);
+}
 
 export function editorLineRange(editor: vscode.TextEditor, lineIndex: number): vscode.Range {
   const line = Math.min(Math.max(0, lineIndex), Math.max(0, editor.document.lineCount - 1));

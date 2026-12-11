@@ -1,12 +1,17 @@
-import * as cp from 'child_process';
 import { commitRangeBounds, type CommitRangeSelection } from './commitCherryPick';
+import {
+  isCommitReachableFromHead,
+  isWorkingTreeDirty,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+} from './commitGitHelpers';
 import { detectGitOperationState } from './gitOperationState';
 import { rewriteSelectedPickTodo, runSelectedCommitRebase } from './commitRebaseTodo';
 
 export const DROP_COMMIT_TITLE = 'Drop commit';
 export const DROP_COMMIT_PROMPT = 'Are you sure you want to drop the selected commit(s)?';
 
-type GitFailure = Error & { code?: number | string };
 export type CommitDropBlockReason = 'active-operation' | 'empty-selection' | 'invalid-selection' | 'dirty-worktree' | 'detached-head' | 'branch-mismatch' | 'unreachable' | 'merge-commit' | 'sole-root' | 'drift';
 export type CommitDropOutcome =
   | { kind: 'success'; startIndex: number; hashes: string[] }
@@ -31,18 +36,6 @@ function blocked(reason: CommitDropBlockReason, message: string): Extract<Commit
   return { kind: 'blocked', reason, message };
 }
 
-function runGit(cwd: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: process.env }, (error, stdout, stderr) => {
-      if (error) {
-        const failure = new Error((stderr || stdout || error.message).trim()) as GitFailure;
-        failure.code = error.code ?? undefined;
-        reject(failure);
-      } else resolve(String(stdout ?? ''));
-    });
-  });
-}
-
 function selection(input: CommitDropInput): { startIndex: number; hashes: string[] } | Extract<CommitDropOutcome, { kind: 'blocked' }> {
   const [startIndex, endIndex] = commitRangeBounds(input.range, input.selectedIndex, input.visibleHashes.length);
   const hashes = endIndex >= startIndex ? input.visibleHashes.slice(startIndex, endIndex + 1).map(hash => hash.trim()) : [];
@@ -51,43 +44,22 @@ function selection(input: CommitDropInput): { startIndex: number; hashes: string
   return { startIndex, hashes };
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const branch = (await runGit(cwd, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim();
-    return branch || undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function isAncestor(cwd: string, ancestor: string): Promise<boolean> {
-  try {
-    await runGit(cwd, ['merge-base', '--is-ancestor', ancestor, 'HEAD']);
-    return true;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
 async function preflight(input: CommitDropInput): Promise<Preflight> {
   const selected = selection(input);
   if ('kind' in selected) return selected;
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot drop commits while ${operation.label}. Resolve it from Status first.`);
-  const status = await runGit(input.repoPath, ['status', '--porcelain=v1', '--untracked-files=all']);
-  if (status.trim()) return blocked('dirty-worktree', 'LazyGitVS: Drop requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
-  const branch = await currentBranch(input.repoPath);
+  if (await isWorkingTreeDirty(input.repoPath)) return blocked('dirty-worktree', 'LazyGitVS: Drop requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
+  const branch = await readCurrentAttachedBranch(input.repoPath);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Drop requires an attached HEAD on the current local branch.');
   if (input.viewBranch && input.viewBranch !== branch) return blocked('branch-mismatch', `LazyGitVS: this Commits view is for ${input.viewBranch}, but HEAD is on ${branch}.`);
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD');
   const commits: SelectedCommit[] = [];
   let useRoot = false;
   for (const todoHash of selected.hashes) {
-    const hash = (await runGit(input.repoPath, ['rev-parse', '--verify', `${todoHash}^{commit}`])).trim();
-    if (!await isAncestor(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
-    const parents = (await runGit(input.repoPath, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
+    const hash = await resolveVerifiedCommit(input.repoPath, todoHash);
+    if (!await isCommitReachableFromHead(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
+    const parents = await readCommitParents(input.repoPath, hash);
     if (parents.length > 2) return blocked('merge-commit', 'LazyGitVS: Drop currently supports ordinary non-merge commits only.');
     const parent = parents[1];
     if (!parent && hash === head) return blocked('sole-root', 'LazyGitVS: cannot drop the sole root commit.');

@@ -14,7 +14,7 @@ assert(refreshBody.includes('const [files, branchItems, tagItems, remoteItems, c
 assert(refreshBody.includes('this.conflictItems = conflictsFromChangedFiles(files);'), 'Refresh must derive conflicts from the already loaded changed files');
 assert(!refreshBody.includes('conflictFiles().catch'), 'Refresh must not call conflictFiles(), which runs a duplicate git status');
 assert(refreshBody.includes('await Promise.all(['), 'Refresh must parallelize independent Git queries after repository context is resolved');
-for (const query of ['loadBranches()', 'tags().catch(() => [])', 'remotes().catch(() => [])', 'commits(this.commitListForBranch?.name).catch(() => [])', 'stashes().catch(() => [])']) {
+for (const query of ['loadBranches()', 'tags().catch(() => [])', 'remotes().catch(() => [])', 'commits(this.commitListTarget(), this.commitLimit).catch(() => [])', 'stashes().catch(() => [])']) {
   assert(refreshBody.includes(query), `Refresh parallel batch must include ${query}`);
 }
 

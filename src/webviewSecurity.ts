@@ -6,6 +6,7 @@ export type WebviewMessage = {
 };
 
 export const allowedMessageTypes = new Set([
+  'webviewReady',
   'focusArea',
   'commandPalette',
   'move',

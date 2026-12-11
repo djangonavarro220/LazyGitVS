@@ -286,6 +286,7 @@ function sourceReplayRoot(root, ledger, fail) {
   const replay = {
     root,
     cache: new Map(),
+    lsTreeCache: new Map(),
     pinnedRoot: null,
     currentRoot: null,
     temporaryRoots: [],
@@ -480,9 +481,15 @@ function replayAbsenceRecord(row, artifact, replay, record, label, fail, inherit
   const contexts = contextRanges.length ? contextRanges : (base.contextRange ? [base.contextRange] : []);
   const selected = ranges.length ? ranges : (base.checkedRange ? [base.checkedRange] : contexts.length ? contexts : []);
   const files = [];
+  const lsCommit = base.auditedCommit || base.commit || replay.lgvsCommit;
   for (const requested of requestedFiles) {
-    const listing = git(replay.root, ['ls-tree', '-r', '--name-only', base.auditedCommit || base.commit || replay.lgvsCommit, '--', requested]);
-    const listed = listing.status === 0 ? listing.stdout.split(/\r?\n/).filter(Boolean) : [];
+    const lsKey = `${lsCommit}\u0000${requested}`;
+    let listed = replay.lsTreeCache?.get(lsKey);
+    if (!listed) {
+      const listing = git(replay.root, ['ls-tree', '-r', '--name-only', lsCommit, '--', requested]);
+      listed = listing.status === 0 ? listing.stdout.split(/\r?\n/).filter(Boolean) : [];
+      replay.lsTreeCache?.set(lsKey, listed);
+    }
     files.push(...(listed.length ? listed : [requested]));
   }
   const concreteFiles = sortedUnique(files);
@@ -692,12 +699,15 @@ function checkEvidenceClosure({ root, census, ledger, inventory, fail, skipArtif
   const artifactRecordByName = new Map(artifactRecords.map(item => [item.artifact, item]));
   const union = [];
   const replay = skipArtifactSourceReplay ? null : sourceReplayRoot(root, ledger, fail);
+  const artifactDataCache = new Map();
+  const replayedArtifactRows = new Map();
   for (const name of EVIDENCE_ARTIFACTS) {
     const file = path.join(evidenceDir, name);
     const entry = entries.find(item => item.artifact === name);
     const record = artifactRecordByName.get(name);
     if (!entry || !record) { fail(`evidence closure is missing artifact ${name}`); continue; }
     const data = readJson(file);
+    artifactDataCache.set(name, data);
     const actualSha = sha256File(file);
     if (entry.status !== 'COMPLETE' || record.status !== 'COMPLETE' || data.status !== 'COMPLETE') fail(`${name}: artifact status is not COMPLETE in every layer`);
     if (!SHA256.test(entry.sha256 || '') || !SHA256.test(record.sha256 || '') || !SHA256.test(record.artifactSha256 || '') || entry.sha256 !== actualSha || record.sha256 !== actualSha || record.artifactSha256 !== actualSha) fail(`${name}: artifact SHA-256 does not match bytes in every durable layer`);
@@ -713,8 +723,10 @@ function checkEvidenceClosure({ root, census, ledger, inventory, fail, skipArtif
     if (record.pendingCoveredCount !== expectedPending.length) fail(`${name}: pending covered count is not independently derived`);
     if (record.scopeDigest !== sha256(data.scope)) fail(`${name}: scope digest does not match artifact scope`);
     for (const artifactRow of rows) {
-      if (!skipArtifactSourceReplay) validateArtifactRow(artifactRow, data, replay, fail, name);
-      else {
+      if (!skipArtifactSourceReplay) {
+        const validated = validateArtifactRow(artifactRow, data, replay, fail, name);
+        if (artifactRow?.id) replayedArtifactRows.set(`${name}\u0000${artifactRow.id}`, validated);
+      } else {
         const target = closureTarget(artifactRow);
         const kind = closureEvidenceKind(artifactRow);
         const label = `${name}:${artifactRow?.id || 'unknown'}`;
@@ -747,8 +759,8 @@ function checkEvidenceClosure({ root, census, ledger, inventory, fail, skipArtif
     if (!row || item.sourceVerdict !== 'MISSING' || !ALLOWED_VERDICTS.has(item.canonicalVerdict) || item.expectedVerdict !== item.canonicalVerdict) fail(`${label}: source/canonical/expected verdict mapping is invalid`);
     if (row && row.verdict !== item.canonicalVerdict) fail(`${label}: canonical verdict does not match current census product verdict`);
     const file = path.join(evidenceDir, item.artifact || '');
-    if (!fs.existsSync(file)) { fail(`${label}: artifact file is missing`); continue; }
-    const data = readJson(file);
+    if (!artifactDataCache.has(item.artifact) && !fs.existsSync(file)) { fail(`${label}: artifact file is missing`); continue; }
+    const data = artifactDataCache.get(item.artifact) || readJson(file);
     const artifactRow = data.rows?.[item.artifactRowIndex - 1];
     if (!artifactRow || artifactRow.id !== item.rowId || item.rowDigest !== sha256(artifactRow)) fail(`${label}: row index/digest does not match evidence bytes`);
     const target = closureTarget(artifactRow);
@@ -756,7 +768,7 @@ function checkEvidenceClosure({ root, census, ledger, inventory, fail, skipArtif
     let replayable;
     if (skipArtifactSourceReplay) replayable = true;
     else {
-      const artifactReplay = replayArtifactRow(artifactRow, data, replay, fail);
+      const artifactReplay = replayedArtifactRows.get(`${item.artifact}\u0000${artifactRow.id}`) || replayArtifactRow(artifactRow, data, replay, fail);
       replayable = kind === 'absence'
         ? artifactReplay.absenceCount > 0
         : artifactReplay.citations.some(entry => entry.commit === replay.lgvsCommit && !/near.?miss|parser-only|focused-test-source/i.test(`${entry.role || ''} ${entry.kind || ''}`));

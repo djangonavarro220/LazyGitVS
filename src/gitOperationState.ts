@@ -24,28 +24,34 @@ export type GitOperationState = {
   actions: GitOperationAction[];
 };
 
-function gitPath(cwd: string, name: string): string | undefined {
+function resolveGitDir(cwd: string): string | undefined {
+  if (!process.env.GIT_DIR) {
+    const dotGit = path.join(cwd, '.git');
+    try {
+      if (fs.statSync(dotGit).isDirectory()) return dotGit;
+    } catch { /* fall back to git rev-parse for worktrees, submodules, or subdirectories */ }
+  }
   try {
-    const out = cp.execFileSync('git', ['rev-parse', '--git-path', name], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    const raw = out.trim();
-    return raw ? (path.isAbsolute(raw) ? raw : path.resolve(cwd, raw)) : undefined;
+    const out = cp.execFileSync('git', ['rev-parse', '--git-dir'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return out ? (path.isAbsolute(out) ? out : path.resolve(cwd, out)) : undefined;
   } catch { return undefined; }
 }
 
-function existsGitPath(cwd: string, name: string): boolean {
-  const file = gitPath(cwd, name);
-  return !!file && fs.existsSync(file);
+function gitPath(gitDir: string, name: string): string {
+  return path.join(gitDir, name);
 }
 
-function readGitPath(cwd: string, name: string): string | undefined {
-  const file = gitPath(cwd, name);
-  try { return file ? fs.readFileSync(file, 'utf8').trim() : undefined; } catch { return undefined; }
+function existsGitPath(gitDir: string, name: string): boolean {
+  return fs.existsSync(gitPath(gitDir, name));
 }
 
-function operationIdentity(cwd: string, names: string[]): string {
+function readGitPath(gitDir: string, name: string): string | undefined {
+  try { return fs.readFileSync(gitPath(gitDir, name), 'utf8').trim(); } catch { return undefined; }
+}
+
+function operationIdentity(gitDir: string, names: string[]): string {
   return names.map(name => {
-    const file = gitPath(cwd, name);
-    if (!file) return `${name}:missing`;
+    const file = gitPath(gitDir, name);
     try {
       const stat = fs.statSync(file, { bigint: true });
       const value = stat.isFile() ? fs.readFileSync(file, 'utf8').trim() : '';
@@ -57,9 +63,9 @@ function operationIdentity(cwd: string, names: string[]): string {
 // Git can leave CHERRY_PICK_HEAD while a rebase is stopped. Lazygit compares
 // it with rebase-merge/stopped-sha so that this internal detail is still shown
 // and controlled as a rebase, not as a separate user cherry-pick.
-function cherryPickIsPartOfRebase(cwd: string): boolean {
-  const cherryPickHead = readGitPath(cwd, 'CHERRY_PICK_HEAD');
-  const stoppedSha = readGitPath(cwd, 'rebase-merge/stopped-sha');
+function cherryPickIsPartOfRebase(gitDir: string): boolean {
+  const cherryPickHead = readGitPath(gitDir, 'CHERRY_PICK_HEAD');
+  const stoppedSha = readGitPath(gitDir, 'rebase-merge/stopped-sha');
   return !!cherryPickHead && !!stoppedSha && cherryPickHead.startsWith(stoppedSha);
 }
 
@@ -75,17 +81,19 @@ function actions(operation: GitOperationKind, canSkip: boolean): GitOperationAct
 // Keep upstream precedence: revert > cherry-pick > merge > rebase. This
 // matters when a sequencer operation is nested inside an interactive rebase.
 export function detectGitOperationState(cwd: string): GitOperationState | undefined {
-  if (existsGitPath(cwd, 'REVERT_HEAD')) {
-    return { kind: 'revert', label: 'reverting', menuTitle: 'Revert options', identity: operationIdentity(cwd, ['REVERT_HEAD']), actions: actions('revert', true) };
+  const gitDir = resolveGitDir(cwd);
+  if (!gitDir) return undefined;
+  if (existsGitPath(gitDir, 'REVERT_HEAD')) {
+    return { kind: 'revert', label: 'reverting', menuTitle: 'Revert options', identity: operationIdentity(gitDir, ['REVERT_HEAD']), actions: actions('revert', true) };
   }
-  if (existsGitPath(cwd, 'CHERRY_PICK_HEAD') && !cherryPickIsPartOfRebase(cwd)) {
-    return { kind: 'cherry-pick', label: 'cherry-picking', menuTitle: 'Cherry-pick options', identity: operationIdentity(cwd, ['CHERRY_PICK_HEAD']), actions: actions('cherry-pick', true) };
+  if (existsGitPath(gitDir, 'CHERRY_PICK_HEAD') && !cherryPickIsPartOfRebase(gitDir)) {
+    return { kind: 'cherry-pick', label: 'cherry-picking', menuTitle: 'Cherry-pick options', identity: operationIdentity(gitDir, ['CHERRY_PICK_HEAD']), actions: actions('cherry-pick', true) };
   }
-  if (existsGitPath(cwd, 'MERGE_HEAD')) {
-    return { kind: 'merge', label: 'merging', menuTitle: 'Merge options', identity: operationIdentity(cwd, ['MERGE_HEAD', 'MERGE_MSG']), actions: actions('merge', false) };
+  if (existsGitPath(gitDir, 'MERGE_HEAD')) {
+    return { kind: 'merge', label: 'merging', menuTitle: 'Merge options', identity: operationIdentity(gitDir, ['MERGE_HEAD', 'MERGE_MSG']), actions: actions('merge', false) };
   }
-  if (existsGitPath(cwd, 'rebase-merge') || existsGitPath(cwd, 'rebase-apply')) {
-    return { kind: 'rebase', label: 'rebasing', menuTitle: 'Rebase options', identity: operationIdentity(cwd, ['rebase-merge', 'rebase-merge/orig-head', 'rebase-merge/stopped-sha', 'rebase-apply', 'rebase-apply/orig-head']), actions: actions('rebase', true) };
+  if (existsGitPath(gitDir, 'rebase-merge') || existsGitPath(gitDir, 'rebase-apply')) {
+    return { kind: 'rebase', label: 'rebasing', menuTitle: 'Rebase options', identity: operationIdentity(gitDir, ['rebase-merge', 'rebase-merge/orig-head', 'rebase-merge/stopped-sha', 'rebase-apply', 'rebase-apply/orig-head']), actions: actions('rebase', true) };
   }
   return undefined;
 }

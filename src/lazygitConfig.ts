@@ -27,6 +27,7 @@ export type LazyGitGitConfig = {
   ignoreWhitespaceInDiffView: boolean;
   renameSimilarityThreshold: number;
   branchLogCmd: string;
+  autoFetch: boolean;
   [key: string]: unknown;
 };
 
@@ -68,7 +69,8 @@ export const DEFAULT_LAZYGIT_GIT: LazyGitGitConfig = {
   diffContextSize: 3,
   ignoreWhitespaceInDiffView: false,
   renameSimilarityThreshold: 50,
-  branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
+  branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --',
+  autoFetch: true
 };
 
 export function cloneKeymap(): LazyGitKeymap { return JSON.parse(JSON.stringify(DEFAULT_LAZYGIT_KEYMAP)); }
@@ -106,22 +108,44 @@ function parseYamlScalar(value: string): string | string[] | boolean | number | 
 }
 
 export function parseSimpleYaml(content: string): any {
-  const root: any = {}; const stack: { indent: number; obj: any; parent?: any; key?: string }[] = [{ indent: -1, obj: root }];
+  const root: any = {};
+  const stack: { indent: number; obj: any; parent?: any; key?: string; isListItem?: boolean }[] = [{ indent: -1, obj: root }];
   for (const raw of content.split(/\r?\n/)) {
     const noComment = stripYamlComment(raw).replace(/\t/g, '  ');
     if (!noComment.trim()) continue;
     const indent = noComment.match(/^ */)?.[0].length ?? 0;
     const line = noComment.trim();
-    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) stack.pop();
-    const parent = stack[stack.length - 1].obj;
     if (line.startsWith('- ')) {
+      while (stack.length > 1) {
+        const top = stack[stack.length - 1];
+        if (indent < top.indent || (indent === top.indent && top.isListItem)) stack.pop();
+        else break;
+      }
       const holder = stack[stack.length - 1];
       if (holder.parent && holder.key) {
         if (!Array.isArray(holder.parent[holder.key])) holder.parent[holder.key] = [];
-        holder.parent[holder.key].push(parseYamlScalar(line.slice(2)));
+        const rest = line.slice(2).trim();
+        const itemEntryMatch = !rest.startsWith('"') && !rest.startsWith("'") ? rest.match(/^([^:]+):(.*)$/) : null;
+        if (itemEntryMatch) {
+          const item: Record<string, unknown> = {};
+          const itemKey = itemEntryMatch[1].trim();
+          const itemRawValue = itemEntryMatch[2].trim();
+          holder.parent[holder.key].push(item);
+          stack.push({ indent, obj: item, isListItem: true });
+          if (itemRawValue === '') {
+            item[itemKey] = {};
+            stack.push({ indent: indent + 2, obj: item[itemKey], parent: item, key: itemKey });
+          } else {
+            item[itemKey] = parseYamlScalar(itemRawValue);
+          }
+        } else {
+          holder.parent[holder.key].push(parseYamlScalar(rest));
+        }
       }
       continue;
     }
+    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) stack.pop();
+    const parent = stack[stack.length - 1].obj;
     const match = line.match(/^([^:]+):(.*)$/); if (!match) continue;
     const key = match[1].trim(); const rawValue = match[2].trim();
     if (rawValue === '') { parent[key] = {}; stack.push({ indent, obj: parent[key], parent, key }); }

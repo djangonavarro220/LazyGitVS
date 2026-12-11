@@ -65,7 +65,7 @@ assert.deepStrictEqual(snapshot.input, {
 assert(Object.isFrozen(snapshot));
 assert(Object.isFrozen(snapshot.git.byCommand));
 
-assert.strictEqual(pkg.version, '0.1.104');
+assert.strictEqual(pkg.version, '0.2.0');
 assert.strictEqual(pkg.scripts['benchmark:performance'], 'npm run compile && node scripts/benchmark-performance.js');
 assert.strictEqual(pkg.scripts['benchmark:performance:scenarios'], 'npm run compile && node scripts/benchmark-performance-scenarios.js');
 assert(!pkg.scripts.test.includes('benchmark:performance:scenarios'), 'the heavy scenario matrix must stay out of npm test');

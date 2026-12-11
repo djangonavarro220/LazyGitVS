@@ -33,6 +33,8 @@ let temporaryArchiveRoot;
 const reusableArchiveRoot = optionValue('--archive-root');
 const sourceContentsCache = new Map();
 const treeListingCache = new Map();
+const closureArtifactCache = new Map();
+const closureOverrideByRowId = new WeakMap();
 
 function fail(message) { errors.push(message); }
 function isHash(value) { return hashPattern.test(value || ''); }
@@ -257,12 +259,21 @@ function verifyAcceptanceProof(row, label, listedMissingIds, closureClosed = fal
 }
 
 function closureArtifactRow(inventory, row, root) {
-  const override = inventory?.evidenceClosure?.overrides?.find(item => item?.rowId === row.id);
+  let overrideMap = inventory ? closureOverrideByRowId.get(inventory) : null;
+  if (inventory && !overrideMap) {
+    overrideMap = new Map((inventory.evidenceClosure?.overrides || []).filter(item => item?.rowId).map(item => [item.rowId, item]));
+    closureOverrideByRowId.set(inventory, overrideMap);
+  }
+  const override = overrideMap ? overrideMap.get(row.id) : inventory?.evidenceClosure?.overrides?.find(item => item?.rowId === row.id);
   if (!override || typeof override.artifact !== 'string' || !Number.isInteger(override.artifactRowIndex)) return null;
   const artifactPath = path.resolve(root, 'docs', 'lazygit-parity-evidence-waves', override.artifact);
-  if (!artifactPath.startsWith(`${root}${path.sep}`) || !fs.existsSync(artifactPath)) { fail(`${row.id}: closure artifact is missing or non-portable`); return null; }
-  const artifact = jsonFile(artifactPath, `closure artifact ${override.artifact}`);
-  const artifactRow = artifact.rows?.[override.artifactRowIndex - 1];
+  if (!artifactPath.startsWith(`${root}${path.sep}`) || (!closureArtifactCache.has(artifactPath) && !fs.existsSync(artifactPath))) { fail(`${row.id}: closure artifact is missing or non-portable`); return null; }
+  let artifact = closureArtifactCache.get(artifactPath);
+  if (!artifact) {
+    artifact = jsonFile(artifactPath, `closure artifact ${override.artifact}`);
+    if (artifact) closureArtifactCache.set(artifactPath, artifact);
+  }
+  const artifactRow = artifact?.rows?.[override.artifactRowIndex - 1];
   if (!artifactRow || artifactRow.id !== row.id) { fail(`${row.id}: closure artifact row index does not resolve to the census row`); return null; }
   return { artifact, artifactRow };
 }

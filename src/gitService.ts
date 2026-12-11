@@ -248,8 +248,9 @@ export async function remotes(): Promise<Remote[]> {
   return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function commits(ref?: string): Promise<Commit[]> {
-  const args = ['log', '--decorate=short', '--max-count=80', '--pretty=format:%h%x09%D%x09%s%x09%an%x09%ar'];
+export async function commits(ref?: string, maxCount = 80): Promise<Commit[]> {
+  const safeLimit = Number.isInteger(maxCount) && maxCount > 0 ? maxCount : 80;
+  const args = ['log', '--decorate=short', `--max-count=${safeLimit}`, '--pretty=format:%h%x09%D%x09%s%x09%an%x09%ar'];
   if (ref) args.push(ref, '--');
   const out = await refreshGit(args, workspaceRoot(), { LC_ALL: 'C', LANG: 'C' });
   return out.split('\n').filter(Boolean).map(line => {

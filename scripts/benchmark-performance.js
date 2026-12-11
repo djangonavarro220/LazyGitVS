@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const BASELINE_VERSION = '0.1.104';
+const BASELINE_VERSION = '0.2.0';
 const FIXTURE_REPOSITORIES = 1;
 const EXPECTED_DISCOVERY_GIT_CALLS = 3;
 const EXPECTED_REFRESH_GIT_CALLS = 7;
@@ -37,7 +37,7 @@ function makeFixture() {
   runGit(fixture, 'commit', '-m', 'performance baseline');
   fs.appendFileSync(path.join(fixture, 'src', 'file-00.ts'), 'export const changed = true;\n');
   runGit(fixture, 'branch', 'feature/benchmark');
-  runGit(fixture, 'tag', 'v0.1.104-benchmark');
+  runGit(fixture, 'tag', 'v0.2.0-benchmark');
   runGit(fixture, 'remote', 'add', 'origin', 'https://example.invalid/lazygitvs-benchmark.git');
   return fixture;
 }

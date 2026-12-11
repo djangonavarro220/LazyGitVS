@@ -1,6 +1,6 @@
 # LazyGitVS performance benchmarks
 
-This repository keeps a pinned, observational performance baseline for LazyGitVS `0.1.104`. The baseline is a measurement gate, not an optimization: it records where refresh work goes before any behavior change is accepted.
+This repository keeps a pinned, observational performance baseline for LazyGitVS `0.2.0`. The baseline is a measurement gate, not an optimization: it records where refresh work goes before any behavior change is accepted.
 
 ## Blocking deterministic component benchmark
 
@@ -10,7 +10,7 @@ Run from a clean checkout after dependencies are available:
 npm run benchmark:performance
 ```
 
-The command compiles the extension and runs `scripts/benchmark-performance.js` against a temporary real Git repository. It has no wall-clock acceptance gate. Its stable count contract for the `0.1.104` fixture is limited to instrumented discovery, Git components, and refresh-coordinator burst behavior:
+The command compiles the extension and runs `scripts/benchmark-performance.js` against a temporary real Git repository. It has no wall-clock acceptance gate. Its stable count contract for the `0.2.0` fixture is limited to instrumented discovery, Git components, and refresh-coordinator burst behavior:
 
 | Component | Baseline / gate |
 | --- | ---: |

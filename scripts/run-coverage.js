@@ -14,6 +14,15 @@ const args = [
   '--include', 'out/lazygitConfig.js',
   '--include', 'out/lazygitMenu.js',
   '--include', 'out/gitService.js',
+  '--include', 'out/workspaceRefreshFilter.js',
+  '--include', 'out/customCommands.js',
+  '--include', 'out/commitGitHelpers.js',
+  '--include', 'out/gitOperationState.js',
+  '--include', 'out/refreshCoordinator.js',
+  '--include', 'out/webviewSecurity.js',
+  '--include', 'out/panelKeyboardRouter.js',
+  '--include', 'out/panelRows.js',
+  '--include', 'out/previewRequestGate.js',
   process.execPath,
   'scripts/run-tests.js'
 ];

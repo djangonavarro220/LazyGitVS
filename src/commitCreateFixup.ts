@@ -1,8 +1,16 @@
-import * as cp from 'child_process';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { type CommitRangeSelection } from './commitCherryPick';
+import {
+  C_LOCALE_ENV,
+  isCommitReachableFromHead,
+  isGpgSigningEnabled,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+  runCommitGit,
+} from './commitGitHelpers';
 import { detectGitOperationState } from './gitOperationState';
 import type { GitMenuItem } from './gitMenus';
 
@@ -19,7 +27,6 @@ export const CREATE_FIXUP_COMMIT_MENU_ITEMS = [
 export type CreateFixupCommitAction = typeof CREATE_FIXUP_COMMIT_MENU_ITEMS[number]['key'];
 export type CreateFixupCommitMenuItem = typeof CREATE_FIXUP_COMMIT_MENU_ITEMS[number] & { description?: string; disabled?: boolean };
 
-type GitFailure = Error & { code?: number | string };
 type WorktreeSnapshot = {
   status: string;
   stagedDiff: string;
@@ -76,19 +83,11 @@ function blocked(reason: CreateFixupCommitBlockReason, message: string): Extract
 }
 
 function localeEnv(): NodeJS.ProcessEnv {
-  return { ...process.env, LANG: 'C', LC_ALL: 'C', LC_MESSAGES: 'C' };
+  return { ...process.env, ...C_LOCALE_ENV };
 }
 
 function runGit(cwd: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, env: localeEnv() }, (error, stdout, stderr) => {
-      if (error) {
-        const failure = new Error((stderr || stdout || error.message).trim()) as GitFailure;
-        failure.code = error.code ?? undefined;
-        reject(failure);
-      } else resolve(String(stdout ?? ''));
-    });
-  });
+  return runCommitGit(cwd, args, localeEnv(), 32 * 1024 * 1024);
 }
 
 function splitCommitMessage(fullMessage: string): { summary: string; body: string } {
@@ -140,25 +139,6 @@ function sameTarget(a: PreparedCreateFixup, b: PreparedCreateFixup): boolean {
   return a.branch === b.branch && a.head === b.head && a.hash === b.hash && a.visibleHash === b.visibleHash && a.fullMessage === b.fullMessage && a.originalSubject === b.originalSubject && a.originalBody === b.originalBody && a.headTree === b.headTree;
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const branch = (await runGit(cwd, ['symbolic-ref', '--quiet', '--short', 'HEAD'])).trim();
-    return branch || undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function gpgSigningEnabled(cwd: string): Promise<boolean> {
-  try {
-    return (await runGit(cwd, ['config', '--bool', '--get', 'commit.gpgSign'])).trim().toLowerCase() === 'true';
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
 async function selectedHash(input: CreateFixupCommitInput): Promise<string | Extract<CreateFixupCommitOutcome, { kind: 'blocked' }>> {
   if (!input.isLocalCommits) return blocked('branch-view', 'LazyGitVS: Create fixup commit is only available from the attached top-level Local Commits view.');
   if (input.range.mode !== 'none') return blocked('multiple-commits', 'LazyGitVS: Create fixup commit supports one selected commit; clear the visual range first.');
@@ -175,23 +155,21 @@ async function preflight(input: CreateFixupCommitInput): Promise<Preflight> {
   if (hasConflicts(worktree.status)) return blocked('conflicts', 'LazyGitVS: Create fixup commit is disabled while conflicts are present. Resolve conflicts from Status first.');
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot create fixup commits while ${operation.label}. Resolve it from Status first.`);
-  if (await gpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Create fixup commit is disabled while commit.gpgSign is true.');
-  const branch = await currentBranch(input.repoPath);
+  const env = localeEnv();
+  if (await isGpgSigningEnabled(input.repoPath, env)) return blocked('gpg-signing', 'LazyGitVS: Create fixup commit is disabled while commit.gpgSign is true.');
+  const branch = await readCurrentAttachedBranch(input.repoPath, env);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Create fixup commit requires an attached HEAD on the current local branch.');
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD', env);
   let hash: string;
   try {
-    hash = (await runGit(input.repoPath, ['rev-parse', '--verify', `${visibleHash}^{commit}`])).trim();
+    hash = await resolveVerifiedCommit(input.repoPath, visibleHash, env);
   } catch {
     return blocked('unreachable', `LazyGitVS: selected commit ${visibleHash} no longer resolves to a reachable commit.`);
   }
-  try {
-    await runGit(input.repoPath, ['merge-base', '--is-ancestor', hash, 'HEAD']);
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return blocked('unreachable', `LazyGitVS: selected commit ${visibleHash} is no longer reachable from HEAD.`);
-    throw error;
+  if (!await isCommitReachableFromHead(input.repoPath, hash, env)) {
+    return blocked('unreachable', `LazyGitVS: selected commit ${visibleHash} is no longer reachable from HEAD.`);
   }
-  const parents = (await runGit(input.repoPath, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
+  const parents = await readCommitParents(input.repoPath, hash, env);
   if (parents.length > 2) return blocked('merge-commit', 'LazyGitVS: Create fixup commit supports ordinary non-merge commits only.');
   const fullMessage = (await runGit(input.repoPath, ['log', '--format=%B', '--max-count=1', hash])).replace(/\r\n/g, '\n').trim();
   const { summary, body } = splitCommitMessage(fullMessage);

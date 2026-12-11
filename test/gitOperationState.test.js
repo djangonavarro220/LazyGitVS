@@ -1,6 +1,7 @@
 const assert = require('assert');
 const cp = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { cleanupFixture, git, initRepo } = require('./helpers/gitFixtures');
 const { detectGitOperationState } = require('../out/gitOperationState');
@@ -158,4 +159,21 @@ test('cherry-pick skip action advances the real sequencer and clears the operati
   assert.equal(state.kind, 'cherry-pick');
   runOperationAction(dir, state.actions.find(action => action.command === 'skip'));
   assert.equal(detectGitOperationState(dir), undefined);
+});
+
+test('detects active rebase in a linked git worktree where .git is a pointer file', dir => {
+  createConflictBranches(dir);
+  const worktreeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgvs-wt-'));
+  try {
+    git(dir, 'worktree', 'add', worktreeDir, 'HEAD~0');
+    assert.equal(detectGitOperationState(worktreeDir), undefined);
+    try { git(worktreeDir, 'rebase', 'other'); } catch (_) {}
+    const state = detectGitOperationState(worktreeDir);
+    assert.equal(state.kind, 'rebase');
+    assert.equal(state.label, 'rebasing');
+    git(worktreeDir, 'rebase', '--abort');
+    assert.equal(detectGitOperationState(worktreeDir), undefined);
+  } finally {
+    fs.rmSync(worktreeDir, { recursive: true, force: true });
+  }
 });

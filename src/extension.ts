@@ -3,6 +3,9 @@ import * as crypto from 'crypto';
 import * as path from 'path';
 import * as fs from 'fs';
 import { cloneGitConfig, cloneGuiConfig, cloneKeymap, readLazyGitConfig } from './lazygitConfig';
+import { collectCustomCommandKeys, type CustomCommandTemplateContext } from './customCommands';
+import { shouldTriggerWatcherRefresh } from './workspaceRefreshFilter';
+import { buildConflictCommandCatalog, buildCustomCommandMenuItems, buildHealthSnapshot, buildRemoteCommandCatalog, buildStatusCommandCatalog, buildTagCommandCatalog, pickAndShowDiffAgainstRef, pickBranchSortMode, pickFileSortMode, pickFileStatusFilter } from './panelExtras';
 import { branches, changedFiles, commitFiles, commits, conflictsFromChangedFiles, discoverWorkspaceRepositories, getActiveWorkspaceRoot, git, remotes, setActiveWorkspaceRoot, stashes, stashFiles, tags, workspaceRoot, type Branch, type ChangedFile, type Commit, type CommitFile, type ConflictFile, type Remote, type Stash, type StashFile, type Tag, type WorkspaceRepository } from './gitService';
 import { applyHunk, applyLine, discardUnstagedLine, gitDiffConfigArgs, hunksForFile, toggleStage, toggleStageAll, toggleStageSelected } from './gitActions';
 import { normalizeWebviewMessage, scriptJson, webviewContentSecurityPolicy } from './webviewSecurity';
@@ -17,10 +20,10 @@ import { runBisectOptions, type BisectQuickPickItem } from './bisectOptions';
 import { dangerousGitMenuItem } from './destructiveActions';
 import { showGitOperationOptions } from './statusGitOperation';
 import { appendIgnore, branchLogArgs, closeLazyGitVSPreviewTabsIfSingle, commitFlow, copyText, editPath, focusActiveEditorGroup, focusOpenedEditor, openPath, previewCommitFileDiff, previewDiff, previewStashFileDiff, reconcileCommitFilePreviewPublication, revealVisibleEditorLine, showCommitPreview, showStashPreview } from './workspaceActions';
-import { deletedGhostDecorations, editorLineRange, excludeRangeLines, hunkChangedEditorRanges, rangeLineSet } from './hunkEditorDecorations';
+import { clearHunkDecorationsForEditor, createHunkDecorationSet, deletedGhostDecorations, editorLineRange, excludeRangeLines, hunkChangedEditorRanges, rangeLineSet, type HunkDecorationSet } from './hunkEditorDecorations';
 import { planAndPerformReflogAction, type ReflogDirection } from './undoRedo';
 import { panelBlockNavigationBindings } from './panelKeyboardRouter';
-import { gutterBadge } from './gutterBadge'; import { LatestWinsAsyncGate } from './previewRequestGate'; import { performanceSnapshot, recordInputMessage, recordPanelRender, recordRenderFanout } from './performanceMetrics';
+import { LatestWinsAsyncGate } from './previewRequestGate'; import { performanceSnapshot, recordInputMessage, recordPanelRender, recordRenderFanout } from './performanceMetrics';
 import { COMMIT_FILE_RANGE_MESSAGE, CommitFilesController, canInspectSingleCommit, commitFilesFocusMessageAllowed, commitFilesHostMessageAllowed, commitFilesRowIdentity, createCommitFilesHostContext, isCommitFilesOwnerRepositoryCurrent, readOnlyCommitFileHunkState } from './commitFilesController';
 import { EMPTY_COMMIT_RANGE, clampCommitRange, extendNonStickyCommitRange, findCommitIndexByHash, hasVisibleCopiedCommit, isCommitInRange, moveCommitSelection, pasteCopiedCommits as pasteCherryPickBuffer, resetCherryPickBuffer, toggleCopiedCommitRange, toggleStickyCommitRange, type CherryPickBuffer, type CommitRangeSelection } from './commitCherryPick'; import { dropSelectedCommits } from './commitDrop'; import { discardCommitFileChanges } from './commitFileDiscard'; import { FIXUP_MENU_ITEMS, FIXUP_MENU_TITLE, fixupSelectedCommits } from './commitFixup'; import { nativeCreateFixupCommitMenuItem } from './commitCreateFixupUi'; import { squashSelectedCommits } from './commitSquash'; import { chooseApplyFixupCommitsAction, commitAutosquashMenuItem } from './commitAutosquash'; import { commitEditMenuItem } from './commitEdit'; import { commitMoveMenuItem } from './commitMove'; import { commitRewordMenuItem } from './commitReword';
 import { showChangedFilesQuickPick } from './changedFilesQuickPick';
@@ -57,6 +60,9 @@ class LazyGitVSController {
     treeOptions: () => this.lazygitGui,
   });
   private commitListForBranch: Branch | undefined;
+  private commitListForTag: Tag | undefined;
+  private remoteBranchesFor: Remote | undefined;
+  private commitLimit = 80;
   private cherryPickBuffer: CherryPickBuffer = resetCherryPickBuffer(); private commitRange: CommitRangeSelection = EMPTY_COMMIT_RANGE;
   private stashItems: Stash[] = [];
   private stashFileItems: StashFile[] = [];
@@ -71,6 +77,7 @@ class LazyGitVSController {
   private branchSelected = 0;
   private tagSelected = 0;
   private remoteSelected = 0;
+  private remoteBranchSelected = 0;
   private commitSelected = 0;
   private stashSelected = 0;
 
@@ -94,42 +101,31 @@ class LazyGitVSController {
   private editorModeFilePath: string | undefined; private editorModeOwnerId: string | undefined; private readonly editorModeGate = new LatestWinsAsyncGate(); private readonly editorPublicationGate = new LatestWinsAsyncGate(); private readonly focusPublicationGate = new LatestWinsAsyncGate();
   private refreshTimer?: NodeJS.Timeout;
   private intervalTimer?: NodeJS.Timeout;
+  private runtimeIntervalRegistered = false;
+  private readonly focusTimers = new Set<ReturnType<typeof setTimeout>>();
   private pendingFilesPreviewTimer?: ReturnType<typeof setTimeout>; private filesPreviewEpoch = 0;
+  private readonly readyWebviews = new WeakSet<vscode.Webview>();
+  private readonly lastCommitFilesRendered = new WeakMap<vscode.Webview, boolean>();
+  private readonly lastRowsHtml = new Map<ViewPanel, string>();
+  private readonly dirtyPanels = new Set<ViewPanel>();
   private readonly refreshCoordinator = new RefreshCoordinator();
   private readonly filePanelListModel = new FilePanelListModel();
   private windowFocused = vscode.window.state.focused; private refreshDirtyWhileUnfocused = false;
   private selectionEpoch = 0;
   private explosion = false;
   private statusLine = '';
-  private readonly unstagedHunkDecoration: vscode.TextEditorDecorationType;
-  private readonly stagedHunkDecoration: vscode.TextEditorDecorationType;
-  private readonly activeUnstagedHunkDecoration: vscode.TextEditorDecorationType;
-  private readonly activeStagedHunkDecoration: vscode.TextEditorDecorationType;
-  private readonly activeUnstagedLineDecoration: vscode.TextEditorDecorationType;
-  private readonly activeStagedLineDecoration: vscode.TextEditorDecorationType;
-  private readonly deletedGhostDecoration: vscode.TextEditorDecorationType;
-  private readonly unstagedGutterDecoration: vscode.TextEditorDecorationType;
-  private readonly stagedGutterDecoration: vscode.TextEditorDecorationType;
+  private readonly hunkDecorations: HunkDecorationSet;
   private readonly modeStatusBarItem: vscode.StatusBarItem;
   private lazygitKeymap = cloneKeymap();
   private lazygitGui = cloneGuiConfig();
   private lazygitGit = cloneGitConfig();
+  private lazygitCustomCommands: unknown[] = [];
   private lazygitConfigFiles: string[] = [];
   private suppressWebviewAutoFocusUntil = 0;
   private pendingWebviewAutoFocus = false;
   private pendingPanelFocusTransition?: { from: ViewPanel; to: ViewPanel }; private defaultPanelsRevealed = false;
   constructor(private readonly context: vscode.ExtensionContext) {
-
-    this.unstagedHunkDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.13)', borderWidth: '0 0 0 2px', borderStyle: 'solid', borderColor: '#d29922' });
-    this.stagedHunkDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.13)', borderWidth: '0 0 0 2px', borderStyle: 'solid', borderColor: '#2ea043' });
-    this.activeUnstagedHunkDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.22)', overviewRulerColor: '#d29922', overviewRulerLane: vscode.OverviewRulerLane.Right, borderWidth: '1px 1px 1px 4px', borderStyle: 'solid', borderColor: '#d29922' });
-    this.activeStagedHunkDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.22)', overviewRulerColor: '#2ea043', overviewRulerLane: vscode.OverviewRulerLane.Right, borderWidth: '1px 1px 1px 4px', borderStyle: 'solid', borderColor: '#2ea043' });
-    this.activeUnstagedLineDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(210, 153, 34, 0.32)', border: '1px solid #d29922' });
-    this.activeStagedLineDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true, backgroundColor: 'rgba(46, 160, 67, 0.30)', border: '1px solid #2ea043' });
-    this.deletedGhostDecoration = vscode.window.createTextEditorDecorationType({ isWholeLine: true });
-    this.unstagedGutterDecoration = vscode.window.createTextEditorDecorationType({ gutterIconPath: gutterBadge('U', '#d29922'), gutterIconSize: 'contain' });
-    this.stagedGutterDecoration = vscode.window.createTextEditorDecorationType({ gutterIconPath: gutterBadge('S', '#2ea043'), gutterIconSize: 'contain' });
-    context.subscriptions.push(this.unstagedHunkDecoration, this.stagedHunkDecoration, this.activeUnstagedHunkDecoration, this.activeStagedHunkDecoration, this.activeUnstagedLineDecoration, this.activeStagedLineDecoration, this.deletedGhostDecoration, this.unstagedGutterDecoration, this.stagedGutterDecoration);
+    this.hunkDecorations = createHunkDecorationSet(context);
     this.modeStatusBarItem = vscode.window.createStatusBarItem('primary', vscode.StatusBarAlignment.Left, Number.MIN_SAFE_INTEGER);
     this.modeStatusBarItem.name = 'Vim Command Line';
     context.subscriptions.push(this.modeStatusBarItem);
@@ -137,9 +133,10 @@ class LazyGitVSController {
     this.restoreNavigationState();
     void this.updateActiveViewContext();
     const watcher = vscode.workspace.createFileSystemWatcher('**/*');
-    watcher.onDidChange(() => this.scheduleRefresh(), null, context.subscriptions);
-    watcher.onDidCreate(() => this.scheduleRefresh(), null, context.subscriptions);
-    watcher.onDidDelete(() => this.scheduleRefresh(), null, context.subscriptions);
+    const onWatch = (uri: vscode.Uri) => { if (shouldTriggerWatcherRefresh(uri.fsPath)) this.scheduleRefresh(); };
+    watcher.onDidChange(onWatch, null, context.subscriptions);
+    watcher.onDidCreate(onWatch, null, context.subscriptions);
+    watcher.onDidDelete(onWatch, null, context.subscriptions);
     context.subscriptions.push(watcher);
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration('lazygitvs.showStatusBarMode')) this.updateModeStatusBar();
@@ -157,12 +154,14 @@ class LazyGitVSController {
   attach(panel: ViewPanel, view: vscode.WebviewView) {
     this.views.set(panel, view);
     view.webview.options = { enableScripts: true };
-    view.onDidChangeVisibility(() => { if (view.visible) this.scheduleRefresh(0); else if (!this.visible()) this.clearRuntimeTimers(); }, null, this.context.subscriptions);
+    view.onDidDispose(() => { this.views.delete(panel); this.readyWebviews.delete(view.webview); this.lastRowsHtml.delete(panel); this.dirtyPanels.delete(panel); }, null, this.context.subscriptions);
+    view.onDidChangeVisibility(() => { if (view.visible) { if (this.dirtyPanels.delete(panel)) this.render(panel); this.scheduleRefresh(0); } else if (!this.visible()) this.clearRuntimeTimers(); }, null, this.context.subscriptions);
     view.webview.onDidReceiveMessage(async rawMessage => {
       try {
         const message = normalizeWebviewMessage(rawMessage);
         if (!message) return;
         const type = message.type;
+        if (type === 'webviewReady') { this.readyWebviews.add(view.webview); if (this.dirtyPanels.delete(panel)) this.render(panel); return; }
         const requestedCapability = typeof message.capability === 'string' ? message.capability : undefined;
         const commitFilesRequestAllowed = () => commitFilesHostMessageAllowed(panel, { ...this.commitFilesController.context(), capability: requestedCapability }, requestedCapability); const commitFilesFocusRequestAllowed = () => commitFilesFocusMessageAllowed(panel, { ...this.commitFilesController.context(), capability: requestedCapability }, requestedCapability);
         if (!this.commitFilesController.active && requestedCapability) return;
@@ -302,45 +301,28 @@ class LazyGitVSController {
     this.lazygitKeymap = config.keymap;
     this.lazygitGui = config.gui;
     this.lazygitGit = config.git;
+    this.lazygitCustomCommands = config.customCommands;
     this.lazygitConfigFiles = config.files;
   }
+  private static readonly NUMERIC_STATE_KEYS = ['selected', 'hunkSelected', 'branchSelected', 'tagSelected', 'remoteSelected', 'commitSelected', 'stashSelected', 'conflictSelected'] as const;
   private restoreNavigationState() {
     const state = this.context.workspaceState.get<Partial<Record<string, unknown>>>(STATE_KEY, {});
-    const panel = state.activePanel;
-    if (isPanel(panel)) this.activePanel = panel;
-    const previousPanel = state.previousPanel;
-    if (isViewPanel(previousPanel)) this.previousPanel = previousPanel;
-    this.selected = typeof state.selected === 'number' ? state.selected : this.selected;
-    this.hunkSelected = typeof state.hunkSelected === 'number' ? state.hunkSelected : this.hunkSelected;
-    this.branchSelected = typeof state.branchSelected === 'number' ? state.branchSelected : this.branchSelected;
-    this.tagSelected = typeof state.tagSelected === 'number' ? state.tagSelected : this.tagSelected;
-    this.remoteSelected = typeof state.remoteSelected === 'number' ? state.remoteSelected : this.remoteSelected;
-    this.commitSelected = typeof state.commitSelected === 'number' ? state.commitSelected : this.commitSelected;
-    this.stashSelected = typeof state.stashSelected === 'number' ? state.stashSelected : this.stashSelected;
-    this.conflictSelected = typeof state.conflictSelected === 'number' ? state.conflictSelected : this.conflictSelected;
+    if (isPanel(state.activePanel)) this.activePanel = state.activePanel;
+    if (isViewPanel(state.previousPanel)) this.previousPanel = state.previousPanel;
+    for (const key of LazyGitVSController.NUMERIC_STATE_KEYS) {
+      const value = state[key];
+      if (typeof value === 'number') (this as Record<string, unknown>)[key] = value;
+    }
     this.filterText = typeof state.filterText === 'string' ? state.filterText : this.filterText;
-    const fileStatusFilter = state.fileStatusFilter;
-    if (fileStatusFilter === 'all' || fileStatusFilter === 'staged' || fileStatusFilter === 'unstaged' || fileStatusFilter === 'tracked' || fileStatusFilter === 'untracked') this.fileStatusFilter = fileStatusFilter;
+    const f = state.fileStatusFilter;
+    if (f === 'all' || f === 'staged' || f === 'unstaged' || f === 'tracked' || f === 'untracked') this.fileStatusFilter = f;
     if (state.hunkSide === 'staged' || state.hunkSide === 'unstaged') this.hunkSide = state.hunkSide;
     if (state.hunkSelectionMode === 'hunk' || state.hunkSelectionMode === 'line') this.hunkSelectionMode = state.hunkSelectionMode;
   }
   private persistNavigationState() {
-    void this.context.workspaceState.update(STATE_KEY, {
-      activePanel: this.activePanel,
-      previousPanel: this.previousPanel,
-      selected: this.selected,
-      hunkSelected: this.hunkSelected,
-      branchSelected: this.branchSelected,
-      tagSelected: this.tagSelected,
-      remoteSelected: this.remoteSelected,
-      commitSelected: this.commitSelected,
-      stashSelected: this.stashSelected,
-      conflictSelected: this.conflictSelected,
-      filterText: this.filterText,
-      fileStatusFilter: this.fileStatusFilter,
-      hunkSide: this.hunkSide,
-      hunkSelectionMode: this.hunkSelectionMode
-    });
+    const saved: Record<string, unknown> = { activePanel: this.activePanel, previousPanel: this.previousPanel, filterText: this.filterText, fileStatusFilter: this.fileStatusFilter, hunkSide: this.hunkSide, hunkSelectionMode: this.hunkSelectionMode };
+    for (const key of LazyGitVSController.NUMERIC_STATE_KEYS) saved[key] = (this as Record<string, unknown>)[key];
+    void this.context.workspaceState.update(STATE_KEY, saved);
   }
   async focus() {
     this.loadLazyGitConfig();
@@ -391,63 +373,15 @@ class LazyGitVSController {
     vscode.window.showInformationMessage('LazyGitVS: state reset.');
   }
   private healthSnapshot() {
-    return {
-      activePanel: this.activePanel,
-      activeViewPanel: this.activeViewPanel(),
-      previousPanel: this.previousPanel,
-      focusArea: this.focusArea,
-      ownsModeStatus: this.ownsModeStatus,
-      webviewKeyboardOwner: this.webviewKeyboardOwner,
-      editorHunkMode: this.editorHunkMode,
-      editorEditMode: this.editorEditMode,
-      readOnlyHunkMode: this.readOnlyHunkMode,
-      hunkSide: this.hunkSide,
-      hunkSelectionMode: this.hunkSelectionMode,
-      selections: {
-        files: this.selected,
-        hunks: this.hunkSelected,
-        hunkLine: this.hunkLineSelected,
-        branches: this.branchSelected,
-        commits: this.commitSelected,
-        stash: this.stashSelected,
-        conflicts: this.conflictSelected,
-        tags: this.tagSelected,
-        remotes: this.remoteSelected
-      },
-      counts: {
-        views: this.views.size,
-        workspaceRepos: this.workspaceRepos.length,
-        files: this.files.length,
-        hunks: this.hunks.length,
-        allHunks: this.allHunks.length,
-        branches: this.branchItems.length,
-        commits: this.commitItems.length,
-        stash: this.stashItems.length,
-        conflicts: this.conflictItems.length,
-        tags: this.tagItems.length,
-        remotes: this.remoteItems.length
-      },
-      timers: {
-        refreshTimerActive: Boolean(this.refreshTimer),
-        intervalTimerActive: Boolean(this.intervalTimer),
-        refreshInFlight: this.refreshCoordinator.isInFlight, refreshPending: this.refreshCoordinator.hasPending,
-        windowFocused: this.windowFocused, refreshDirtyWhileUnfocused: this.refreshDirtyWhileUnfocused
-      },
-      webviewAutofocus: {
-        pending: this.pendingWebviewAutoFocus,
-        suppressUntil: this.suppressWebviewAutoFocusUntil,
-        suppressActive: Date.now() < this.suppressWebviewAutoFocusUntil
-      },
-      config: {
-        files: this.lazygitConfigFiles,
-        showStatusBarMode: vscode.workspace.getConfiguration('lazygitvs').get<boolean>('showStatusBarMode', false),
-        previewTabs: vscode.workspace.getConfiguration('lazygitvs').get<string>('previewTabs', 'single')
-      },
-      workspace: {
-        root: workspaceRoot(),
-        activeRoot: getActiveWorkspaceRoot(), performance: performanceSnapshot(), refreshCoordinator: this.refreshCoordinator.stats()
-      }
-    };
+    return buildHealthSnapshot({
+      activePanel: this.activePanel, activeViewPanel: this.activeViewPanel(), previousPanel: this.previousPanel, focusArea: this.focusArea, ownsModeStatus: this.ownsModeStatus,
+      webviewKeyboardOwner: this.webviewKeyboardOwner, editorHunkMode: this.editorHunkMode, editorEditMode: this.editorEditMode, readOnlyHunkMode: this.readOnlyHunkMode, hunkSide: this.hunkSide, hunkSelectionMode: this.hunkSelectionMode,
+      selections: { files: this.selected, hunks: this.hunkSelected, hunkLine: this.hunkLineSelected, branches: this.branchSelected, commits: this.commitSelected, stash: this.stashSelected, conflicts: this.conflictSelected, tags: this.tagSelected, remotes: this.remoteSelected },
+      counts: { views: this.views.size, workspaceRepos: this.workspaceRepos.length, files: this.files.length, hunks: this.hunks.length, allHunks: this.allHunks.length, branches: this.branchItems.length, commits: this.commitItems.length, stash: this.stashItems.length, conflicts: this.conflictItems.length, tags: this.tagItems.length, remotes: this.remoteItems.length },
+      timers: { refreshTimerActive: Boolean(this.refreshTimer), intervalTimerActive: Boolean(this.intervalTimer), refreshInFlight: this.refreshCoordinator.isInFlight, refreshPending: this.refreshCoordinator.hasPending, windowFocused: this.windowFocused, refreshDirtyWhileUnfocused: this.refreshDirtyWhileUnfocused },
+      webviewAutofocus: { pending: this.pendingWebviewAutoFocus, suppressUntil: this.suppressWebviewAutoFocusUntil, suppressActive: Date.now() < this.suppressWebviewAutoFocusUntil },
+      workspace: { root: workspaceRoot(), activeRoot: getActiveWorkspaceRoot(), performance: performanceSnapshot(), refreshCoordinator: this.refreshCoordinator.stats() }
+    }, this.lazygitConfigFiles);
   }
   async dumpHealth() {
     const snapshot = this.healthSnapshot();
@@ -475,7 +409,7 @@ class LazyGitVSController {
     await this.revealPanelView(panel);
     if (panel === 'status') await this.revealCurrentStatusRepo().catch(() => undefined);
     if (transition) this.pendingPanelFocusTransition = transition;
-    await new Promise(resolve => setTimeout(resolve, 50)); await this.views.get(panel)?.webview.postMessage({ type: 'focusBody' });
+    await new Promise<void>(resolve => this.scheduleFocusTimer(resolve, 50)); await this.views.get(panel)?.webview.postMessage({ type: 'focusBody' });
   }
   private async restorePanelFocusAfterModal(viewPanel: ViewPanel, shouldContinue: () => boolean = () => true) {
     await this.focusPublicationGate.request(async isCurrent => {
@@ -523,13 +457,22 @@ class LazyGitVSController {
     await vscode.commands.executeCommand('workbench.action.quickOpen', '>');
   }
   private visible() { return Array.from(this.views.values()).some(view => view.visible) || !!this.statusTree?.visible; }
+  private scheduleFocusTimer(fn: () => void, delayMs: number): ReturnType<typeof setTimeout> {
+    const handle = setTimeout(() => { this.focusTimers.delete(handle); fn(); }, delayMs);
+    this.focusTimers.add(handle);
+    return handle;
+  }
   private ensureRuntimeInterval() {
     if (!this.windowFocused || !this.visible()) return;
     if (this.intervalTimer) return;
     this.intervalTimer = setInterval(() => this.scheduleRefresh(0), REFRESH_INTERVAL_MS);
-    this.context.subscriptions.push({ dispose: () => { if (this.intervalTimer) clearInterval(this.intervalTimer); } });
+    if (!this.runtimeIntervalRegistered) {
+      this.runtimeIntervalRegistered = true;
+      this.context.subscriptions.push({ dispose: () => { this.dispose(); } });
+    }
   }
-  private clearRuntimeTimers() { if (this.refreshTimer) { clearTimeout(this.refreshTimer); this.refreshTimer = undefined; } if (this.intervalTimer) { clearInterval(this.intervalTimer); this.intervalTimer = undefined; } this.cancelFilesPreview(); }
+  private clearRuntimeTimers() { if (this.refreshTimer) { clearTimeout(this.refreshTimer); this.refreshTimer = undefined; } if (this.intervalTimer) { clearInterval(this.intervalTimer); this.intervalTimer = undefined; } for (const timer of this.focusTimers) clearTimeout(timer); this.focusTimers.clear(); this.cancelFilesPreview(); }
+  dispose() { this.clearRuntimeTimers(); }
   private scheduleRefresh(delayMs = 250) { if (!this.visible()) { this.clearRuntimeTimers(); return; } this.updateModeStatusBar(); if (!this.windowFocused) { this.refreshDirtyWhileUnfocused = true; return; } if (this.refreshTimer) clearTimeout(this.refreshTimer); this.refreshTimer = setTimeout(() => this.refresh(false).catch(err => vscode.window.showErrorMessage(err.message)), delayMs); }
   private handleWindowStateChanged(state: vscode.WindowState) {
     this.windowFocused = state.focused;
@@ -626,6 +569,7 @@ class LazyGitVSController {
     this.modeStatusBarItem.tooltip = this.editorHunkMode ? this.focusHint() : `LazyGitVS mode · ${this.focusHint()}`;
     if ((this.visible() && (this.ownsModeStatus || this.focusArea === 'viewer' || this.focusArea === 'panel')) || this.editorHunkMode || this.editorEditMode) this.modeStatusBarItem.show(); else this.modeStatusBarItem.hide();
   }
+  private commitListTarget(): string | undefined { return this.commitListForTag?.name ?? this.commitListForBranch?.name; }
   private async refresh(updatePreview: boolean, loadBranches: () => Promise<Branch[]> = () => branches().catch(() => []), exact = false) {
     const request = exact ? this.refreshCoordinator.requestExact.bind(this.refreshCoordinator) : this.refreshCoordinator.request.bind(this.refreshCoordinator);
     await request(updatePreview, async refreshPreview => {
@@ -643,7 +587,7 @@ class LazyGitVSController {
         this.statusLine = 'Select a repository in 1 Status'; this.clampSelections(); this.updateModeStatusBar(); this.renderAll();
         return;
       }
-      const [files, branchItems, tagItems, remoteItems, commitItems, stashItems] = await Promise.all([changedFiles(this.lazygitGit), loadBranches(), tags().catch(() => []), remotes().catch(() => []), commits(this.commitListForBranch?.name).catch(() => []), stashes().catch(() => [])]);
+      const [files, branchItems, tagItems, remoteItems, commitItems, stashItems] = await Promise.all([changedFiles(this.lazygitGit), loadBranches(), tags().catch(() => []), remotes().catch(() => []), commits(this.commitListTarget(), this.commitLimit).catch(() => []), stashes().catch(() => [])]);
       const liveRootBeforePublication = getActiveWorkspaceRoot(), ownerBeforePublication = this.commitFilesController.owner;
       if (ownerBeforePublication && (!liveRootBeforePublication || liveRootBeforePublication !== ownerBeforePublication.repoPath || !fs.existsSync(ownerBeforePublication.repoPath) || !await isCommitFilesOwnerRepositoryCurrent(ownerBeforePublication, (args, cwd) => git(args, cwd)))) { await this.resetCommitFilesState(false); return; }
       this.files = files; this.branchItems = branchItems; this.tagItems = tagItems; this.remoteItems = remoteItems; this.commitItems = commitItems; this.stashItems = stashItems;
@@ -666,6 +610,7 @@ class LazyGitVSController {
     this.branchSelected = clamp(this.branchSelected, this.filteredBranches().length);
     this.tagSelected = clamp(this.tagSelected, this.filteredTags().length);
     this.remoteSelected = clamp(this.remoteSelected, this.filteredRemotes().length);
+    this.remoteBranchSelected = clamp(this.remoteBranchSelected, this.filteredRemoteBranches().length);
     this.commitSelected = clamp(this.commitSelected, this.filteredCommits().length); this.commitRange = clampCommitRange(this.commitRange, this.filteredCommits().length);
     this.commitFilesController.clampSelection();
     this.stashSelected = clamp(this.stashSelected, this.filteredStashes().length);
@@ -673,9 +618,9 @@ class LazyGitVSController {
     this.conflictSelected = clamp(this.conflictSelected, this.filteredConflicts().length);
     this.hunkLineSelected = clamp(this.hunkLineSelected, this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0);
   }
-  private activeIndex(panel: Panel): number { return panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? this.hunkLineSelected : this.hunkSelected) : panel === 'branches' ? this.branchSelected : panel === 'tags' ? this.tagSelected : panel === 'remotes' ? this.remoteSelected : panel === 'commits' ? (this.commitFilesController.active ? this.commitFilesController.selected : this.commitSelected) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileSelected : this.stashSelected) : panel === 'conflicts' ? this.conflictSelected : this.selected; }
-  private setActiveIndex(panel: Panel, value: number) { if (panel === 'hunks') { if (this.hunkSelectionMode === 'line') this.hunkLineSelected = value; else this.hunkSelected = value; } else if (panel === 'branches') this.branchSelected = value; else if (panel === 'tags') this.tagSelected = value; else if (panel === 'remotes') this.remoteSelected = value; else if (panel === 'commits') { if (this.commitFilesController.active) this.commitFilesController.setSelected(value, this.selectionEpoch); else this.commitSelected = value; } else if (panel === 'stash') { if (this.stashFilesFor) this.stashFileSelected = value; else this.stashSelected = value; } else if (panel === 'conflicts') this.conflictSelected = value; else this.selected = value; }
-  private activeLength(panel: Panel): number { return panel === 'status' ? 0 : panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? (this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0) : this.hunks.length) : panel === 'branches' ? this.filteredBranches().length : panel === 'tags' ? this.filteredTags().length : panel === 'remotes' ? this.filteredRemotes().length : panel === 'commits' ? (this.commitFilesController.commit ? this.commitFilesController.rows(this.lazygitGui).length : this.filteredCommits().length) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileItems.length : this.filteredStashes().length) : panel === 'conflicts' ? this.filteredConflicts().length : this.fileTreeRows().length; }
+  private activeIndex(panel: Panel): number { return panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? this.hunkLineSelected : this.hunkSelected) : panel === 'branches' ? this.branchSelected : panel === 'tags' ? this.tagSelected : panel === 'remotes' ? (this.remoteBranchesFor ? this.remoteBranchSelected : this.remoteSelected) : panel === 'commits' ? (this.commitFilesController.active ? this.commitFilesController.selected : this.commitSelected) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileSelected : this.stashSelected) : panel === 'conflicts' ? this.conflictSelected : this.selected; }
+  private setActiveIndex(panel: Panel, value: number) { if (panel === 'hunks') { if (this.hunkSelectionMode === 'line') this.hunkLineSelected = value; else this.hunkSelected = value; } else if (panel === 'branches') this.branchSelected = value; else if (panel === 'tags') this.tagSelected = value; else if (panel === 'remotes') { if (this.remoteBranchesFor) this.remoteBranchSelected = value; else this.remoteSelected = value; } else if (panel === 'commits') { if (this.commitFilesController.active) this.commitFilesController.setSelected(value, this.selectionEpoch); else this.commitSelected = value; } else if (panel === 'stash') { if (this.stashFilesFor) this.stashFileSelected = value; else this.stashSelected = value; } else if (panel === 'conflicts') this.conflictSelected = value; else this.selected = value; }
+  private activeLength(panel: Panel): number { return panel === 'status' ? 0 : panel === 'hunks' ? (this.hunkSelectionMode === 'line' ? (this.hunks[this.hunkSelected] ? hunkSelectableLineIndexes(this.hunks[this.hunkSelected]).length : 0) : this.hunks.length) : panel === 'branches' ? this.filteredBranches().length : panel === 'tags' ? this.filteredTags().length : panel === 'remotes' ? (this.remoteBranchesFor ? this.filteredRemoteBranches().length : this.filteredRemotes().length) : panel === 'commits' ? (this.commitFilesController.commit ? this.commitFilesController.rows(this.lazygitGui).length : this.filteredCommits().length) : panel === 'stash' ? (this.stashFilesFor ? this.stashFileItems.length : this.filteredStashes().length) : panel === 'conflicts' ? this.filteredConflicts().length : this.fileTreeRows().length; }
   private filteredFiles(): ChangedFile[] {
     let items = this.files;
     if (this.fileStatusFilter === 'staged') items = items.filter(f => f.staged);
@@ -724,6 +669,11 @@ class LazyGitVSController {
   }
   private filteredTags(): Tag[] { return this.applyTextFilter(this.tagItems, t => `${t.name} ${t.subject}`); }
   private filteredRemotes(): Remote[] { return this.applyTextFilter(this.remoteItems, r => `${r.name} ${r.fetchUrl} ${r.pushUrl}`); }
+  private filteredRemoteBranches(): Branch[] {
+    if (!this.remoteBranchesFor) return [];
+    const prefix = `${this.remoteBranchesFor.name}/`;
+    return this.applyTextFilter(this.branchItems.filter(b => b.kind === 'remote' && b.name.startsWith(prefix)), b => b.label);
+  }
   private filteredCommits(): Commit[] { return this.applyTextFilter(this.commitItems, c => `${c.hash} ${c.subject} ${c.refs}`); }
   private filteredStashes(): Stash[] { return this.applyTextFilter(this.stashItems, s => `${s.ref} ${s.message}`); }
   private filteredConflicts(): ConflictFile[] { return this.applyTextFilter(this.conflictItems, f => f.path); }
@@ -746,6 +696,7 @@ class LazyGitVSController {
   private currentBranch(): Branch | undefined { return this.filteredBranches()[this.branchSelected]; }
   private currentTag(): Tag | undefined { return this.filteredTags()[this.tagSelected]; }
   private currentRemote(): Remote | undefined { return this.filteredRemotes()[this.remoteSelected]; }
+  private currentRemoteBranch(): Branch | undefined { return this.filteredRemoteBranches()[this.remoteBranchSelected]; }
   private currentCommit(): Commit | undefined { return this.filteredCommits()[this.commitSelected]; }
   private currentStash(): Stash | undefined { return this.filteredStashes()[this.stashSelected]; }
   private currentConflict(): ConflictFile | undefined { return this.filteredConflicts()[this.conflictSelected]; }
@@ -850,8 +801,8 @@ class LazyGitVSController {
     if (panel === 'files') { if (await this.toggleCurrentFileTreeNode()) return; return this.enterHunks(); }
     if (panel === 'hunks') return this.openCurrent('files', false);
     if (panel === 'branches') return this.enterBranchCommits();
-    if (panel === 'tags') return this.tagMenu();
-    if (panel === 'remotes') return this.remoteMenu();
+    if (panel === 'tags') return this.enterTagCommits();
+    if (panel === 'remotes') return this.enterRemote();
     if (panel === 'commits') return this.enterCommit(activationCurrent);
     if (panel === 'stash') return this.enterStash();
     if (panel === 'conflicts') return this.conflictMenu();
@@ -859,6 +810,8 @@ class LazyGitVSController {
   private async back(viewPanel: ViewPanel) {
     if (viewPanel === 'files' && this.activePanel === 'hunks') { this.activePanel = 'files'; this.updateModeStatusBar(); this.renderAll(); return; }
     if (viewPanel === 'commits' && this.commitFilesController.active) { await this.resetCommitFilesState(false); this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; }
+    if (viewPanel === 'commits' && this.commitListForTag) { this.commitListForTag = undefined; this.commitLimit = 80; await this.refresh(false); await this.focusPanel('tags'); return; }
+    if (viewPanel === 'remotes' && this.remoteBranchesFor) { this.remoteBranchesFor = undefined; this.remoteBranchSelected = 0; this.renderAll(); return; }
     if (viewPanel === 'stash' && this.stashFilesFor) { this.stashFilesFor = undefined; this.stashFileItems = []; this.stashFileSelected = 0; this.renderAll(); await this.openCurrent('stash', true).catch(() => undefined); return; }
     await this.focusPanel(viewPanel);
   }
@@ -891,7 +844,7 @@ class LazyGitVSController {
     ]);
     await this.refresh(true);
   }
-  private async resetCommitFilesState(clearCommitList = true) { const ownerId = this.editorModeOwnerId; this.commitFilesController.invalidate(); if (ownerId || this.editorHunkMode) await this.setEditorHunkMode(false, ownerId).catch(() => false); await Promise.all([this.editorPublicationGate.request(async isCurrent => { if (isCurrent()) await closeLazyGitVSPreviewTabsIfSingle(); }), this.focusPublicationGate.request(async () => undefined), reconcileCommitFilePreviewPublication()]); this.commitListForBranch = clearCommitList ? undefined : this.commitListForBranch; }
+  private async resetCommitFilesState(clearCommitList = true) { const ownerId = this.editorModeOwnerId; this.commitFilesController.invalidate(); if (ownerId || this.editorHunkMode) await this.setEditorHunkMode(false, ownerId).catch(() => false); await Promise.all([this.editorPublicationGate.request(async isCurrent => { if (isCurrent()) await closeLazyGitVSPreviewTabsIfSingle(); }), this.focusPublicationGate.request(async () => undefined), reconcileCommitFilePreviewPublication()]); if (clearCommitList) { this.commitListForBranch = undefined; this.commitListForTag = undefined; } }
   private async toggleFileTree() {
     this.lazygitGui.showFileTree = !this.lazygitGui.showFileTree;
     this.statusLine = `File tree ${this.lazygitGui.showFileTree ? 'on' : 'off'}`;
@@ -899,26 +852,17 @@ class LazyGitVSController {
     await this.restorePanelFocusAfterModal('files');
   }
   private async fileSortMenu() {
-    const picked = await vscode.window.showQuickPick([
-      { label: 'config', description: 'Use lazygit gui.fileTreeSortOrder', mode: 'config' as const },
-      { label: 'name', description: 'Sort by path/name', mode: 'name' as const },
-      { label: 'status', description: 'Sort by Git short status', mode: 'status' as const }
-    ], { title: 'Files sort order' });
+    const picked = await pickFileSortMode();
     if (!picked) return;
-    this.fileSortMode = picked.mode;
-    this.statusLine = `Files sort: ${picked.label}`;
-    this.renderAll();
-    await this.restorePanelFocusAfterModal('files');
+    this.fileSortMode = picked.mode; this.statusLine = `Files sort: ${picked.label}`; this.renderAll(); await this.restorePanelFocusAfterModal('files');
   }
   private statusCommandCatalog(): GitMenuItem[] {
-    return [
-      { key: 'o', label: '$(go-to-file) Open lazygit config', description: this.lazygitConfigFiles[0] ?? 'No config loaded', run: async () => { const cfg = this.lazygitConfigFiles[0]; if (cfg) await vscode.env.openExternal(vscode.Uri.file(cfg)); else vscode.window.showInformationMessage('LazyGitVS: lazygit config not found; using defaults.'); } },
-      { key: 'e', label: '$(edit) Edit lazygit config', description: this.lazygitConfigFiles[0] ?? 'No config loaded', run: async () => { const cfg = this.lazygitConfigFiles[0]; if (cfg) { await this.releaseEditorOwnership(); const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(cfg)), { preview: false }); await focusOpenedEditor(editor, () => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); } else vscode.window.showInformationMessage('LazyGitVS: lazygit config not found; using defaults.'); } },
-      { key: 'a', label: '$(git-commit) Show all branch log', description: 'git log --all --graph', run: async () => showText('LazyGitVS All Branch Log', await git(['log', '--all', '--graph', '--decorate=short', '--oneline', '--max-count=200'])) },
-      { key: 'A', label: '$(git-commit) Show all branch log reversed', description: 'git log --all --graph --reverse', run: async () => showText('LazyGitVS All Branch Log', await git(['log', '--all', '--graph', '--decorate=short', '--oneline', '--reverse', '--max-count=200'])) },
-      { key: 'u', label: '$(cloud-download) Check for updates', description: 'Use VS Code extension updates', run: async () => { await vscode.window.showInformationMessage('LazyGitVS updates are handled by VS Code / Marketplace.'); } },
-      { key: '<enter>', label: '$(repo) Switch to workspace repository', description: this.workspaceRepos.length ? `${this.workspaceRepos.length} repos available` : 'No repos discovered', run: async () => this.recentReposMenu() },
-    ];
+    return buildStatusCommandCatalog({
+      configFiles: this.lazygitConfigFiles,
+      editConfig: async cfg => { await this.releaseEditorOwnership(); const editor = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(cfg)), { preview: false }); await focusOpenedEditor(editor, () => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); },
+      showAllBranchLog: async reversed => showText('LazyGitVS All Branch Log', await git(['log', '--all', '--graph', '--decorate=short', '--oneline', ...(reversed ? ['--reverse'] : []), '--max-count=200'])),
+      switchRepoItem: { key: '<enter>', label: '$(repo) Switch to workspace repository', description: this.workspaceRepos.length ? `${this.workspaceRepos.length} repos available` : 'No repos discovered', run: async () => this.recentReposMenu() },
+    });
   }
   private async recentReposMenu() {
     const repos = await discoverWorkspaceRepositories();
@@ -950,7 +894,7 @@ class LazyGitVSController {
     if (!repo) return this.recentReposMenu();
     const clearedCopiedCommits = !!this.cherryPickBuffer.sourceRepoPath && this.cherryPickBuffer.sourceRepoPath !== repo.path; if (clearedCopiedCommits) this.cherryPickBuffer = resetCherryPickBuffer();
     this.cancelFilesPreview(); this.commitRange = EMPTY_COMMIT_RANGE; await this.resetCommitFilesState(); if (this.editorHunkMode || this.editorEditMode) await this.setEditorHunkMode(false);
-    setActiveWorkspaceRoot(repo.path); this.selectionEpoch++; this.workspaceRepos = repos; this.statusLine = `Repository: ${repo.name}${clearedCopiedCommits ? ' · copied commits cleared' : ''}`;
+    setActiveWorkspaceRoot(repo.path); this.selectionEpoch++; this.commitLimit = 80; this.commitListForTag = undefined; this.remoteBranchesFor = undefined; this.workspaceRepos = repos; this.statusLine = `Repository: ${repo.name}${clearedCopiedCommits ? ' · copied commits cleared' : ''}`;
     await this.refresh(true); await this.focusPanel('status');
   }
   private async statusMenu() {
@@ -1016,55 +960,37 @@ class LazyGitVSController {
     return items;
   }
   private async branchSortMenu() {
-    const picked = await vscode.window.showQuickPick([
-      { label: 'default', description: 'lazygit-style local/worktree/remote grouping', mode: 'default' as const },
-      { label: 'name', description: 'Alphabetical', mode: 'name' as const },
-      { label: 'recent', description: 'Current first, then kind/name', mode: 'recent' as const }
-    ], { title: 'Branch sort order' });
+    const picked = await pickBranchSortMode();
     if (!picked) return;
-    this.branchSortMode = picked.mode;
-    this.statusLine = `Branch sort: ${picked.label}`;
-    this.renderAll();
-    await this.restorePanelFocusAfterModal('branches');
+    this.branchSortMode = picked.mode; this.statusLine = `Branch sort: ${picked.label}`; this.renderAll(); await this.restorePanelFocusAfterModal('branches');
   }
   private tagCommandCatalog(): GitMenuItem[] {
-    const t = this.currentTag();
     const k = this.lazygitKeymap.branches, u = this.lazygitKeymap.universal;
     const key = (value: string | string[] | undefined) => this.keyLabel(value);
-    const items: GitMenuItem[] = [
-      { key: key(k.createTag) || 'T', label: '$(tag) Create tag at HEAD', description: 'git tag <name>', run: async () => { const name = await vscode.window.showInputBox({ title: 'Create tag at HEAD', validateInput: v => v.trim() ? undefined : 'Tag name required.' }); if (name?.trim()) await git(['tag', name.trim()]); } }
-    ];
-    if (!t) return items;
-    items.unshift({ key: key(u.select) || '<space>', label: '$(debug-step-over) Checkout tag detached', description: t.name, danger: true, confirm: `Checkout ${t.name} as detached HEAD?`, args: ['checkout', t.name] });
-    items.push(
-      { key: key(u.new) || 'n', label: '$(git-branch) New branch from tag', description: t.name, run: async () => { const name = await vscode.window.showInputBox({ title: `New branch from ${t.name}`, validateInput: v => v.trim() ? undefined : 'Branch name required.' }); if (name?.trim()) await git(['checkout', '-b', name.trim(), t.name]); } },
-      { key: key(k.pushTag) || 'P', label: '$(repo-push) Push tag', description: t.name, args: ['push', 'origin', t.name] },
-      { key: key(u.remove) || 'd', label: '$(trash) Delete tag', description: t.name, danger: true, confirm: `Delete tag ${t.name}?`, args: ['tag', '-d', t.name] }
-    );
-    return items;
+    return buildTagCommandCatalog({
+      tag: this.currentTag(),
+      keys: { enter: key(u.goInto) || '<enter>', select: key(u.select) || '<space>', new: key(u.new) || 'n', createTag: key(k.createTag) || 'T', pushTag: key(k.pushTag) || 'P', remove: key(u.remove) || 'd' },
+      enterTagCommits: () => this.enterTagCommits(),
+    });
   }
   private remoteCommandCatalog(): GitMenuItem[] {
-    const r = this.currentRemote();
     const k = this.lazygitKeymap.branches, u = this.lazygitKeymap.universal;
     const key = (value: string | string[] | undefined) => this.keyLabel(value);
-    const items: GitMenuItem[] = [
-      { key: key(u.new) || 'n', label: '$(add) Add remote', description: 'git remote add <name> <url>', run: async () => { const name = await vscode.window.showInputBox({ title: 'Add remote name', validateInput: v => v.trim() ? undefined : 'Remote name required.' }); if (!name?.trim()) return; const url = await vscode.window.showInputBox({ title: `URL for remote ${name.trim()}`, validateInput: v => v.trim() ? undefined : 'Remote URL required.' }); if (url?.trim()) await git(['remote', 'add', name.trim(), url.trim()]); } }
-    ];
-    if (!r) return items;
-    items.unshift({ key: key(k.fetchRemote) || 'f', label: '$(sync) Fetch remote', description: r.name, args: ['fetch', r.name] });
-    items.push(
-      { key: key(u.edit) || 'e', label: '$(edit) Edit remote URL', description: r.fetchUrl || r.pushUrl, run: async () => { const url = await vscode.window.showInputBox({ title: `Set URL for ${r.name}`, value: r.fetchUrl || r.pushUrl, validateInput: v => v.trim() ? undefined : 'Remote URL required.' }); if (url?.trim()) await git(['remote', 'set-url', r.name, url.trim()]); } },
-      { key: key(k.addForkRemote) || 'F', label: '$(repo-forked) Add fork remote', description: 'git remote add <name> <url>', run: async () => { const name = await vscode.window.showInputBox({ title: 'Fork remote name', placeHolder: 'fork', validateInput: v => v.trim() ? undefined : 'Remote name required.' }); if (!name?.trim()) return; const url = await vscode.window.showInputBox({ title: `URL for fork remote ${name.trim()}`, validateInput: v => v.trim() ? undefined : 'Remote URL required.' }); if (url?.trim()) await git(['remote', 'add', name.trim(), url.trim()]); } },
-      { key: key(u.remove) || 'd', label: '$(trash) Remove remote', description: r.name, danger: true, confirm: `Remove remote ${r.name}?`, args: ['remote', 'remove', r.name] }
-    );
-    return items;
-  } private commitListContext(): string { return this.commitListForBranch ? `branch:${this.commitListForBranch.name}` : 'local'; }
+    return buildRemoteCommandCatalog({
+      remote: this.currentRemote(),
+      remoteBranchesFor: this.remoteBranchesFor,
+      selectedRemoteBranch: this.currentRemoteBranch(),
+      keys: { enter: key(u.goInto) || '<enter>', select: key(u.select) || '<space>', new: key(u.new) || 'n', edit: key(u.edit) || 'e', remove: key(u.remove) || 'd', fetchRemote: key(k.fetchRemote) || 'f', addForkRemote: key(k.addForkRemote) || 'F' },
+      enterRemote: () => this.enterRemote(),
+      enterRemoteBranch: b => this.enterRemoteBranchCommits(b),
+    });
+  } private commitListContext(): string { return this.commitListForTag ? `tag:${this.commitListForTag.name}` : this.commitListForBranch ? `branch:${this.commitListForBranch.name}` : 'local'; }
   private isCommitRangeSelected(index: number): boolean { return !this.commitFilesController.commit && this.commitRange.mode !== 'none' && isCommitInRange(this.commitRange, this.commitSelected, index, this.filteredCommits().length); } private isVisibleCopiedCommit(commit: Commit): boolean { const repoPath = getActiveWorkspaceRoot(); return !!repoPath && hasVisibleCopiedCommit(this.cherryPickBuffer, { repoPath, listContext: this.commitListContext(), hash: commit.hash }); }
   private copyCurrentCommitRange() { if (this.commitFilesController.commit) return; const repoPath = workspaceRoot(), visibleCommits = this.filteredCommits(); if (!visibleCommits.length) return; this.cherryPickBuffer = toggleCopiedCommitRange(this.cherryPickBuffer, { repoPath, listContext: this.commitListContext(), newestFirstHashes: visibleCommits.map(commit => commit.hash), range: this.commitRange, selectedIndex: this.commitSelected }); this.statusLine = this.cherryPickBuffer.hashes.length ? `Copied ${this.cherryPickBuffer.hashes.length} commit(s) for cherry-pick` : 'Copied commits cleared'; this.renderAll(); } private resetCopiedCommits() { if (this.commitFilesController.commit) return; this.cherryPickBuffer = resetCherryPickBuffer(); this.statusLine = 'Copied commits cleared'; this.renderAll(); }
   private async pasteCopiedCommits() { if (this.commitFilesController.commit) return; const targetRepoPath = workspaceRoot(), previousTargetHash = this.currentCommit()?.hash; try { const outcome = await pasteCherryPickBuffer({ buffer: this.cherryPickBuffer, targetRepoPath, runGit: (args, cwd) => git(args, cwd), confirm: async (title, prompt) => await vscode.window.showWarningMessage(prompt, { modal: true, detail: title }, title) === title }); if (outcome.kind === 'success') { this.cherryPickBuffer = outcome.buffer; this.statusLine = `Cherry-picked ${outcome.buffer.hashes.length} copied commit(s)`; await this.refresh(false); this.commitSelected = findCommitIndexByHash(this.filteredCommits().map(commit => commit.hash), previousTargetHash, this.commitSelected); this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; } if (outcome.kind === 'cancelled') return; if (outcome.kind === 'source-mismatch') this.cherryPickBuffer = outcome.buffer; vscode.window.showWarningMessage(outcome.message); this.renderAll(); } catch (error) { await this.refresh(false).catch(() => undefined); throw error; } } private async dropCurrentCommitRange() { if (this.commitFilesController.commit) return; const repoPath = workspaceRoot(), visibleCommits = this.filteredCommits(); if (!visibleCommits.length) return; const outcome = await dropSelectedCommits({ repoPath, visibleHashes: visibleCommits.map(commit => commit.hash), selectedIndex: this.commitSelected, range: this.commitRange, viewBranch: this.commitListForBranch?.name, confirm: async (title, prompt) => await vscode.window.showWarningMessage(prompt, { modal: true, detail: title }, title) === title }); if (outcome.kind === 'success') { this.statusLine = `Dropped ${outcome.hashes.length} commit(s)`; await this.refresh(false); this.commitSelected = clamp(outcome.startIndex, this.filteredCommits().length); this.commitRange = EMPTY_COMMIT_RANGE; this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; } if (outcome.kind === 'rebase-active') { this.statusLine = 'Drop stopped during rebase; recover from Status'; await this.refresh(false); vscode.window.showWarningMessage(outcome.message); return; } if (outcome.kind === 'blocked') vscode.window.showWarningMessage(outcome.message); } private async squashCurrentCommitRange() { if (this.commitFilesController.commit) return; const repoPath = workspaceRoot(), visibleCommits = this.filteredCommits(); if (!visibleCommits.length) return; try { const outcome = await squashSelectedCommits({ repoPath, visibleHashes: visibleCommits.map(commit => commit.hash), selectedIndex: this.commitSelected, range: this.commitRange, viewBranch: this.commitListForBranch?.name, confirm: async (title, prompt) => await vscode.window.showWarningMessage(prompt, { modal: true, detail: title }, title) === title, onStart: () => { this.statusLine = 'Squashing'; this.renderAll(); } }); if (outcome.kind === 'success') { this.statusLine = `Squashed ${outcome.hashes.length} commit(s)`; await this.refresh(false); this.commitSelected = clamp(outcome.startIndex, this.filteredCommits().length); this.commitRange = EMPTY_COMMIT_RANGE; this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; } if (outcome.kind === 'rebase-active') { this.statusLine = 'Squash stopped during rebase; recover from Status'; await this.refresh(false); vscode.window.showWarningMessage(outcome.message); return; } if (outcome.kind === 'blocked') vscode.window.showWarningMessage(outcome.message); } finally { if (this.statusLine === 'Squashing') { this.statusLine = ''; this.renderAll(); } } } private async fixupCurrentCommitRange() { if (this.commitFilesController.commit) return; const repoPath = workspaceRoot(), visibleCommits = this.filteredCommits(); if (!visibleCommits.length) return; try { const outcome = await fixupSelectedCommits({ repoPath, visibleHashes: visibleCommits.map(commit => commit.hash), selectedIndex: this.commitSelected, range: this.commitRange, viewBranch: this.commitListForBranch?.name, chooseAction: async () => { let actionFlag: '' | '-C' | undefined; await pickGitAction(FIXUP_MENU_TITLE, FIXUP_MENU_ITEMS.map(action => ({ key: action.key, label: action.label, description: action.tooltip, run: async () => { actionFlag = action.actionFlag; } }))); return actionFlag; }, onStart: () => { this.statusLine = 'Fixing up'; this.renderAll(); } }); if (outcome.kind === 'success') { this.statusLine = `Fixed up ${outcome.hashes.length} commit(s)`; await this.refresh(false); this.commitSelected = clamp(outcome.startIndex, this.filteredCommits().length); this.commitRange = EMPTY_COMMIT_RANGE; this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); return; } if (outcome.kind === 'rebase-active') { this.statusLine = 'Fixup stopped during rebase; recover from Status'; await this.refresh(false); vscode.window.showWarningMessage(outcome.message); return; } if (outcome.kind === 'blocked') vscode.window.showWarningMessage(outcome.message); } finally { if (this.statusLine === 'Fixing up') { this.statusLine = ''; this.renderAll(); } } }
   private commitHistoryActionInput() {
     return { repoPath: workspaceRoot(), visibleHashes: this.filteredCommits().map(commit => commit.hash), selectedIndex: this.commitSelected, range: this.commitRange,
-      isLocalCommits: !this.commitListForBranch, onStatus: (status: string) => { this.statusLine = status; this.renderAll(); }, onMessage: (message: string) => { vscode.window.showWarningMessage(message); } };
+      isLocalCommits: !this.commitListForBranch && !this.commitListForTag, onStatus: (status: string) => { this.statusLine = status; this.renderAll(); }, onMessage: (message: string) => { vscode.window.showWarningMessage(message); } };
   }
   private commitRewordItem(key: string): GitMenuItem {
     return commitRewordMenuItem({ ...this.commitHistoryActionInput(), key, prompt: async (title, initialSummary) => vscode.window.showInputBox({ title, value: initialSummary, validateInput: value => value.trim() && !/[\r\n]/.test(value) ? undefined : 'Commit summary required.' }) });
@@ -1095,7 +1021,8 @@ class LazyGitVSController {
       { key: key(k.createTag) || key(k.tagCommit) || 'T', label: '$(tag) Tag commit', description: c.hash, run: async () => { const tag = await vscode.window.showInputBox({ title: `Tag ${c.hash}`, validateInput: v => v.trim() ? undefined : 'Tag name required.' }); if (tag?.trim()) await git(['tag', tag.trim(), c.hash]); } }, { key: key(k.viewBisectOptions) || 'b', label: '$(git-compare) View bisect options', description: c.hash, run: async () => { await this.openBisectOptions(c).catch(error => vscode.window.showErrorMessage(error.message)); } },
       { key: key(k.viewResetOptions) || 'g', label: '$(debug-restart) Reset options', description: c.hash, run: async () => showCommitResetMenu(c) },
       { key: key(k.openInBrowser) || 'o', label: '$(globe) Open commit in browser', description: 'origin remote URL', run: async () => { const url = await originCommitUrl(c.hash); if (url) await vscode.env.openExternal(vscode.Uri.parse(url)); else vscode.window.showInformationMessage('LazyGitVS: no browser URL for origin remote.'); } },
-      { key: key(k.openLogMenu) || '<ctrl+l>', label: '$(git-commit) Commit preview', description: 'rich stat + patch', run: async () => showCommitPreview(c, this.lazygitGit, false) }
+      { key: key(k.openLogMenu) || '<ctrl+l>', label: '$(git-commit) Commit preview', description: 'rich stat + patch', run: async () => showCommitPreview(c, this.lazygitGit, false) },
+      { key: '+', label: '$(history) Load more commits', description: `max ${this.commitLimit}`, run: async () => this.loadMoreCommits() }
     ];
   }
   private async openBisectOptions(commit: Commit): Promise<boolean> { const repoPath = workspaceRoot(); const changed = await runBisectOptions({ repoPath, selectedHash: commit.hash, runGit: (args, cwd) => git(args, cwd), createQuickPick: () => vscode.window.createQuickPick<BisectQuickPickItem>(), showInputBox: options => vscode.window.showInputBox(options), confirm: async prompt => await vscode.window.showWarningMessage(prompt, { modal: true }, 'Reset') === 'Reset' }); if (changed) { const selectionEpoch = this.selectionEpoch; const previousCommitHash = commit.hash; await this.refresh(false); if (selectionEpoch === this.selectionEpoch) { const i = this.filteredCommits().findIndex(candidate => candidate.hash === previousCommitHash); if (i >= 0) { this.commitSelected = i; this.renderAll(); await this.openCurrent('commits', true).catch(() => undefined); } } } return changed; }
@@ -1115,18 +1042,34 @@ class LazyGitVSController {
   }
   private conflictCommandCatalog(): GitMenuItem[] {
     const f = this.currentConflict();
-    if (!f) return [];
-    return [
-      { key: '<enter>', label: '$(merge) Open merge editor', description: f.path, run: async () => { await this.releaseEditorOwnership(); await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path.join(workspaceRoot(), f.path)), 'mergeEditor'); await focusActiveEditorGroup(() => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); } },
-      { key: 'o', label: '$(file) Open file', description: f.path, run: async () => this.editCurrent('conflicts') },
-      { key: '1', label: '$(arrow-left) Choose ours', description: 'git checkout --ours', danger: true, confirm: `Accept ours for ${f.path}?`, args: ['checkout', '--ours', '--', f.path] },
-      { key: '2', label: '$(arrow-right) Choose theirs', description: 'git checkout --theirs', danger: true, confirm: `Accept theirs for ${f.path}?`, args: ['checkout', '--theirs', '--', f.path] },
-      { key: 'b', label: '$(split-horizontal) Keep both / manual merge', description: 'open merge editor for both sides', run: async () => { await this.releaseEditorOwnership(); await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path.join(workspaceRoot(), f.path)), 'mergeEditor'); await focusActiveEditorGroup(() => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); } },
-      { key: 'm', label: '$(check) Mark resolved', description: 'git add', args: ['add', '--', f.path] }
-    ];
+    return buildConflictCommandCatalog(
+      f,
+      async filePath => { await this.releaseEditorOwnership(); await vscode.commands.executeCommand('vscode.openWith', vscode.Uri.file(path.join(workspaceRoot(), filePath)), 'mergeEditor'); await focusActiveEditorGroup(() => !this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode); },
+      { key: 'o', label: '$(file) Open file', description: f?.path ?? '', run: async () => this.editCurrent('conflicts') }
+    );
+  }
+  private customCommandContext(): CustomCommandTemplateContext {
+    const b = this.currentBranch(), rb = this.currentRemoteBranch();
+    const cf = this.commitFilesController.active ? this.commitFilesController.currentFile(this.lazygitGui) : undefined;
+    return {
+      selectedFile: this.currentFile()?.path,
+      selectedLocalBranch: b?.kind === 'local' ? b.name : undefined,
+      selectedRemoteBranch: rb?.name ?? (b?.kind === 'remote' ? b.name : undefined),
+      selectedBranch: rb?.name ?? b?.name,
+      checkedOutBranch: this.branchItems.find(item => item.current)?.name,
+      selectedCommitHash: this.currentCommit()?.hash,
+      selectedCommitFile: cf?.path,
+      selectedTag: this.currentTag()?.name,
+      selectedRemote: this.currentRemote()?.name ?? this.remoteBranchesFor?.name,
+      selectedStashIndex: this.stashSelected >= 0 && this.stashItems[this.stashSelected] ? String(this.stashSelected) : undefined,
+    };
+  }
+  private customCommandCatalog(viewPanel: ViewPanel): GitMenuItem[] {
+    return buildCustomCommandMenuItems(this.lazygitCustomCommands, viewPanel, !!this.commitFilesController.commit, this.customCommandContext(), (t, content, pf, p) => showText(t, content, pf, p));
   }
   private commandRegistry(viewPanel: ViewPanel): GitMenuItem[] {
     const panel = this.panelForView(viewPanel);
+    const custom = this.customCommandCatalog(viewPanel);
     let contextual: GitMenuItem[] = [];
     if (panel === 'status') contextual = this.statusCommandCatalog();
     else if (panel === 'files') contextual = this.filesCommandCatalog(viewPanel);
@@ -1136,8 +1079,8 @@ class LazyGitVSController {
     else if (panel === 'remotes') contextual = this.remoteCommandCatalog();
     else if (panel === 'commits') contextual = this.commitCommandCatalog();
     else if (panel === 'stash') contextual = this.stashCommandCatalog();
-    else if (panel === 'conflicts') return this.conflictCommandCatalog();
-    return [...this.reflogCommandCatalog(), ...contextual];
+    else if (panel === 'conflicts') return [...this.conflictCommandCatalog(), ...custom];
+    return [...this.reflogCommandCatalog(), ...contextual, ...custom];
   }
   async helpCurrentPanel() { await this.helpMenu(this.activeViewPanel()); }
   private async helpMenu(viewPanel: ViewPanel) {
@@ -1176,7 +1119,7 @@ class LazyGitVSController {
     const cherryPickBufferAction = !!findMenuItemByKey([{ key: key(k.cherryPickCopy) || 'C', label: 'Copy/toggle commit range' }, { key: key(k.pasteCommits) || 'V', label: 'Paste copied commits' }, { key: key(k.resetCherryPick) || '<ctrl+r>', label: 'Reset copied commits' }], typed); const dropAction = !!findMenuItemByKey([{ key: key(u.remove) || 'd', label: 'Drop selected commit(s)' }], typed); const squashAction = !!findMenuItemByKey([{ key: key(k.squashDown) || 's', label: 'Squash selected commit(s)' }], typed); const fixupAction = !!findMenuItemByKey([{ key: key(k.markCommitAsFixup) || 'f', label: 'Fixup selected commit(s)' }], typed); const autosquashAction = !!findMenuItemByKey([{ key: key(k.squashAboveCommits) || 'S', label: 'Apply fixup commits' }], typed); const moveAction = !!findMenuItemByKey([{ key: key(k.moveDownCommit) || '<ctrl+j>', label: 'Move commit down one' }, { key: key(k.moveUpCommit) || '<ctrl+k>', label: 'Move commit up one' }], typed); const editAction = !!findMenuItemByKey([{ key: key(u.edit) || 'e', label: 'Edit selected commit(s)' }], typed); if ((cherryPickBufferAction || dropAction || squashAction || fixupAction || autosquashAction) && this.commitFilesController.commit) return; if (moveAction && this.commitFilesController.commit) return; if (editAction && this.commitFilesController.commit) return; const item = findMenuItemByKey(this.commitCommandCatalog(), typed); if (!item) return;
     try {
       await executeGitMenuItem(item);
-      if (!cherryPickBufferAction && !dropAction && !squashAction && !fixupAction) await this.refresh(false);
+      if (!cherryPickBufferAction && !dropAction && !squashAction && !fixupAction && typed !== '+') await this.refresh(false);
     } finally {
       await this.restorePanelFocusAfterModal('commits');
     }
@@ -1223,7 +1166,7 @@ class LazyGitVSController {
     await editPath(file.path);
     await this.forceEditorFocus();
     await this.revealEditorHunk();
-    setTimeout(() => void this.forceEditorFocus().then(() => this.revealEditorHunk()), 80);
+    this.scheduleFocusTimer(() => void this.forceEditorFocus().then(() => this.revealEditorHunk()), 80);
   }
   async editorNextHunk(delta: number) {
     if (!this.editorHunkMode) return;
@@ -1314,10 +1257,10 @@ class LazyGitVSController {
     if (filePath) await editPath(filePath);
     await this.forceEditorFocus();
     await this.placeCursorAtEditorHunkStart();
-    setTimeout(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 80);
-    setTimeout(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 220);
-    setTimeout(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 450);
-    setTimeout(() => { if (!this.editorHunkMode && !this.editorEditMode) this.suppressWebviewAutoFocusUntil = 0; }, 2600);
+    this.scheduleFocusTimer(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 80);
+    this.scheduleFocusTimer(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 220);
+    this.scheduleFocusTimer(() => void this.forceEditorFocus().then(() => this.placeCursorAtEditorHunkStart()), 450);
+    this.scheduleFocusTimer(() => { if (!this.editorHunkMode && !this.editorEditMode) this.suppressWebviewAutoFocusUntil = 0; }, 2600);
   }
   async editorHunkNoop() {}
   private async forceEditorFocus(shouldContinue: () => boolean = () => true) {
@@ -1344,13 +1287,12 @@ class LazyGitVSController {
     this.ownsModeStatus = true;
     this.setFocusArea('panel');
     this.requestWebviewAutoFocus();
-    this.renderAll();
-    setTimeout(() => {
+    this.scheduleFocusTimer(() => {
       if (this.editorHunkMode || this.activePanel !== 'files') return;
       this.ownsModeStatus = true;
       this.setFocusArea('panel');
       this.requestWebviewAutoFocus();
-      this.renderAll();
+      this.renderActivePanel('files');
     }, 120);
   }
   private selectNearestLineToEditorLine(targetLine: number) {
@@ -1391,18 +1333,7 @@ class LazyGitVSController {
     editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
   }
   private clearEditorHunkDecorations() {
-    for (const editor of vscode.window.visibleTextEditors) this.clearEditorHunkDecorationsFor(editor);
-  }
-  private clearEditorHunkDecorationsFor(editor: vscode.TextEditor) {
-    editor.setDecorations(this.unstagedHunkDecoration, []);
-    editor.setDecorations(this.stagedHunkDecoration, []);
-    editor.setDecorations(this.activeUnstagedHunkDecoration, []);
-    editor.setDecorations(this.activeStagedHunkDecoration, []);
-    editor.setDecorations(this.activeUnstagedLineDecoration, []);
-    editor.setDecorations(this.activeStagedLineDecoration, []);
-    editor.setDecorations(this.deletedGhostDecoration, []);
-    editor.setDecorations(this.unstagedGutterDecoration, []);
-    editor.setDecorations(this.stagedGutterDecoration, []);
+    for (const editor of vscode.window.visibleTextEditors) clearHunkDecorationsForEditor(this.hunkDecorations, editor);
   }
   private updateEditorHunkDecorations() {
     const editor = vscode.window.activeTextEditor;
@@ -1422,18 +1353,18 @@ class LazyGitVSController {
     const activeLineIndex = active && changed.length ? hunkChangedEditorLine(active, changed[clamp(this.hunkLineSelected, changed.length)]) : undefined;
     const rawActiveLine = activeLineIndex !== undefined ? [editorLineRange(editor, activeLineIndex)] : [];
     const activeLine = active?.staged ? excludeRangeLines(rawActiveLine, blockedByUnstaged) : rawActiveLine;
-    editor.setDecorations(this.unstagedHunkDecoration, active?.staged ? [] : hunkRanges);
-    editor.setDecorations(this.stagedHunkDecoration, active?.staged ? hunkRanges : []);
-    editor.setDecorations(this.activeUnstagedHunkDecoration, !active?.staged && this.hunkSelectionMode !== 'line' ? activeRange : []);
-    editor.setDecorations(this.activeStagedHunkDecoration, active?.staged && this.hunkSelectionMode !== 'line' ? activeRange : []);
-    editor.setDecorations(this.activeUnstagedLineDecoration, !active?.staged && this.hunkSelectionMode === 'line' ? activeLine : []);
-    editor.setDecorations(this.activeStagedLineDecoration, active?.staged && this.hunkSelectionMode === 'line' ? activeLine : []);
-    editor.setDecorations(this.deletedGhostDecoration, this.hunks.flatMap(h => deletedGhostDecorations(h, editor)));
+    editor.setDecorations(this.hunkDecorations.unstagedHunk, active?.staged ? [] : hunkRanges);
+    editor.setDecorations(this.hunkDecorations.stagedHunk, active?.staged ? hunkRanges : []);
+    editor.setDecorations(this.hunkDecorations.activeUnstagedHunk, !active?.staged && this.hunkSelectionMode !== 'line' ? activeRange : []);
+    editor.setDecorations(this.hunkDecorations.activeStagedHunk, active?.staged && this.hunkSelectionMode !== 'line' ? activeRange : []);
+    editor.setDecorations(this.hunkDecorations.activeUnstagedLine, !active?.staged && this.hunkSelectionMode === 'line' ? activeLine : []);
+    editor.setDecorations(this.hunkDecorations.activeStagedLine, active?.staged && this.hunkSelectionMode === 'line' ? activeLine : []);
+    editor.setDecorations(this.hunkDecorations.deletedGhost, this.hunks.flatMap(h => deletedGhostDecorations(h, editor)));
     if (!this.editorHunkMode) return;
     const markerLine = activeLine[0]?.start.line ?? activeRange[0]?.start.line;
     const marker = active && markerLine !== undefined ? [{ range: new vscode.Range(markerLine, 0, markerLine, 0), hoverMessage: `${active.staged ? 'S staged' : 'U unstaged'} · ${this.hunkSelectionMode.toUpperCase()}` }] : [];
-    editor.setDecorations(this.unstagedGutterDecoration, active?.staged ? [] : marker);
-    editor.setDecorations(this.stagedGutterDecoration, active?.staged ? marker : []);
+    editor.setDecorations(this.hunkDecorations.unstagedGutter, active?.staged ? [] : marker);
+    editor.setDecorations(this.hunkDecorations.stagedGutter, active?.staged ? marker : []);
   }
   private async toggleHunkPanel() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSide = this.hunkSide === 'unstaged' ? 'staged' : 'unstaged'; this.hunkSelected = 0; this.hunkLineSelected = 0; this.filterHunks(); this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderAll(); }
   private showPendingLineMode() { if (this.activePanel !== 'hunks' && !this.editorHunkMode) return; this.hunkSelectionMode = this.hunkSelectionMode === 'hunk' ? 'line' : 'hunk'; this.hunkLineSelected = 0; this.statusLine = this.hunkSelectionMode === 'line' ? 'Line mode' : 'Hunk mode'; this.updateModeStatusBar(); this.updateEditorHunkDecorations(); this.renderAll(); }
@@ -1493,13 +1424,50 @@ class LazyGitVSController {
   private async enterBranchCommits() {
     const b = this.currentBranch();
     if (!b) return;
-    await this.resetCommitFilesState(false); this.commitListForBranch = b;
-    this.commitSelected = 0;
+    await this.resetCommitFilesState(false); this.commitListForTag = undefined; this.commitListForBranch = b;
+    this.commitSelected = 0; this.commitLimit = 80;
     this.commitItems = await commits(b.name);
     this.statusLine = `Commits for ${b.name}`;
     this.renderAll();
     await this.focusPanel('commits');
     await this.openCurrent('commits', true).catch(() => undefined);
+  }
+  private async enterTagCommits() {
+    const t = this.currentTag();
+    if (!t) return;
+    await this.resetCommitFilesState(false); this.commitListForBranch = undefined; this.commitListForTag = t;
+    this.commitSelected = 0; this.commitLimit = 80;
+    this.commitItems = await commits(t.name, this.commitLimit);
+    this.statusLine = `Commits for ${t.name}`;
+    this.renderAll();
+    await this.focusPanel('commits');
+    await this.openCurrent('commits', true).catch(() => undefined);
+  }
+  private async enterRemote() {
+    if (this.remoteBranchesFor) {
+      const rb = this.currentRemoteBranch();
+      if (rb) await this.enterRemoteBranchCommits(rb);
+      return;
+    }
+    const r = this.currentRemote();
+    if (!r) return;
+    this.remoteBranchesFor = r; this.remoteBranchSelected = 0;
+    this.renderAll();
+  }
+  private async enterRemoteBranchCommits(b: Branch) {
+    await this.resetCommitFilesState(false); this.commitListForTag = undefined; this.commitListForBranch = b;
+    this.commitSelected = 0; this.commitLimit = 80;
+    this.commitItems = await commits(b.name, this.commitLimit);
+    this.statusLine = `Commits for ${b.name}`;
+    this.renderAll();
+    await this.focusPanel('commits');
+    await this.openCurrent('commits', true).catch(() => undefined);
+  }
+  private async loadMoreCommits() {
+    this.commitLimit += 200;
+    this.commitItems = await commits(this.commitListTarget(), this.commitLimit).catch(() => this.commitItems);
+    this.statusLine = `Showing up to ${this.commitLimit} commits`;
+    this.clampSelections(); this.renderActivePanel('commits');
   }
   private async enterCommit(activationCurrent: () => boolean = () => true) {
     if (this.commitFilesController.active) { if (await this.toggleCurrentCommitFileTreeNode()) return; const f = this.commitFilesController.currentFile(this.lazygitGui); if (f) return this.enterCommitFileHunkMode(f); return; }
@@ -1529,7 +1497,7 @@ class LazyGitVSController {
   private async discardCurrentCommitFile() {
     await this.commitFilesController.discardCurrent({
       rangeMode: this.commitRange.mode,
-      isLocalCommits: !this.commitListForBranch,
+      isLocalCommits: !this.commitListForBranch && !this.commitListForTag,
       confirm: async (title, prompt) => await vscode.window.showWarningMessage(prompt, { modal: true, detail: title }, title) === title,
       onStart: () => { this.statusLine = 'Rebasing'; },
       onSuccess: async () => { await this.resetCommitFilesState(false); this.statusLine = 'Discarded selected changes from commit'; await this.refresh(true); },
@@ -1568,17 +1536,9 @@ class LazyGitVSController {
     this.renderAll();
   }
   private async statusFilterMenu() {
-    const item = await vscode.window.showQuickPick([
-      { label: 'r No filter', value: 'all' as const },
-      { label: 's Filter staged files', value: 'staged' as const },
-      { label: 'u Filter unstaged files', value: 'unstaged' as const },
-      { label: 't Filter tracked files', value: 'tracked' as const },
-      { label: 'T Filter untracked files', value: 'untracked' as const },
-    ], { title: 'Filtering menu' });
-    if (!item) return;
-    this.fileStatusFilter = item.value;
-    this.selected = 0;
-    this.selectionEpoch++;
+    const picked = await pickFileStatusFilter();
+    if (!picked) return;
+    this.fileStatusFilter = picked; this.selected = 0; this.selectionEpoch++;
     this.commitFilesController.invalidateTransient({ selectionEpoch: this.selectionEpoch, selectedRowIdentity: commitFilesRowIdentity(this.commitFilesController.currentRow(this.lazygitGui)), filterText: this.filterText });
     this.renderAll();
   }
@@ -1590,6 +1550,7 @@ class LazyGitVSController {
       { key: this.keyLabel(u.decreaseContextInDiffView) || '{', label: '$(remove) Decrease diff context size', description: String(this.lazygitGit.diffContextSize), run: async () => { this.lazygitGit.diffContextSize = Math.max(0, Number(this.lazygitGit.diffContextSize || 0) - 1); this.statusLine = `Diff context: ${this.lazygitGit.diffContextSize}`; } },
       { key: this.keyLabel(u.increaseRenameSimilarityThreshold) || ')', label: '$(diff-renamed) Increase rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.min(100, Number(this.lazygitGit.renameSimilarityThreshold || 0) + 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },
       { key: this.keyLabel(u.decreaseRenameSimilarityThreshold) || '(', label: '$(diff-renamed) Decrease rename similarity threshold', description: String(this.lazygitGit.renameSimilarityThreshold), run: async () => { this.lazygitGit.renameSimilarityThreshold = Math.max(0, Number(this.lazygitGit.renameSimilarityThreshold || 0) - 5); this.statusLine = `Rename similarity: ${this.lazygitGit.renameSimilarityThreshold}%`; } },
+      { key: 'r', label: '$(git-compare) Diff against ref...', description: 'branch, tag, commit, or HEAD~1', run: async () => pickAndShowDiffAgainstRef(this.lazygitGit, this.branchItems, this.tagItems, this.currentFile()?.path, (t, content, pf, p) => showText(t, content, pf, p)) },
     ]);
     await this.refresh(true);
     await this.restorePanelFocusAfterModal(this.activeViewPanel());
@@ -1628,16 +1589,30 @@ class LazyGitVSController {
   private render(viewPanel: ViewPanel) {
     const view = this.views.get(viewPanel);
     if (!view) return; recordPanelRender(viewPanel);
+    if (!view.visible && this.readyWebviews.has(view.webview)) { this.dirtyPanels.add(viewPanel); return; }
+    this.dirtyPanels.delete(viewPanel);
     const panel = this.panelForView(viewPanel);
     const title = this.title(panel);
     const isActiveView = this.activeViewPanel() === viewPanel;
     const shouldFocus = this.consumeWebviewAutoFocus(viewPanel);
     const commitFilesCapability = viewPanel === 'commits' && this.commitFilesController.active ? this.commitFilesController.capabilityForRender() : undefined;
+    const commitFilesActive = !!this.commitFilesController.commit;
     const showPanelSelection = isActiveView && this.focusArea === 'panel';
     const rows = this.rows(panel, showPanelSelection);
     const selectedRowId = activeDescendantId(true, panel === 'status' ? 0 : this.activeIndex(panel), panel === 'status' ? 1 : this.activeLength(panel)), activeRowId = showPanelSelection ? selectedRowId : '';
     const footer = '';
     const boom = this.explosion && (viewPanel === 'status' || viewPanel === 'files') ? '<div class="boom"><div class="bomb">💣</div><div class="blast">💥</div></div>' : '';
+    const customCommandKeys = collectCustomCommandKeys(this.lazygitCustomCommands);
+    if (this.readyWebviews.has(view.webview) && (viewPanel !== 'commits' || this.lastCommitFilesRendered.get(view.webview) === commitFilesActive)) {
+      const rowsChanged = this.lastRowsHtml.get(viewPanel) !== rows;
+      this.lastRowsHtml.set(viewPanel, rows);
+      const keyboardEnabled = this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode;
+      void view.webview.postMessage({ type: 'renderUpdate', panel, title, showTitle: panel !== viewPanel, wrapStaging: this.lazygitGui.wrapLinesInStagingView, boom, rows: rowsChanged ? rows : undefined, selectedRowId, activeRowId, shouldFocus, keyboardEnabled, commitFilesCapability: commitFilesCapability ?? null, customCommandKeys }).then(ok => { if (!ok) this.readyWebviews.delete(view.webview); }, () => { this.readyWebviews.delete(view.webview); });
+      return;
+    }
+    this.readyWebviews.delete(view.webview);
+    this.lastRowsHtml.set(viewPanel, rows);
+    this.lastCommitFilesRendered.set(view.webview, commitFilesActive);
     const nonce = crypto.randomBytes(16).toString('base64');
     const csp = webviewContentSecurityPolicy(view.webview, nonce);
     try { view.webview.html = `<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><style>
@@ -1649,7 +1624,7 @@ class LazyGitVSController {
       .status-pair{display:grid;grid-template-columns:12px 12px;column-gap:2px;align-items:center;font-family:var(--vscode-editor-font-family);font-size:10px}.slot{display:inline-grid;place-items:center;width:12px;height:14px;border-radius:2px;font-size:10px;font-weight:700;line-height:1;box-sizing:border-box;color:var(--vscode-button-foreground,#fff)}.slot.empty{visibility:hidden;background:transparent;border-color:transparent;box-shadow:none}.slot.index{background:var(--vscode-gitDecoration-addedResourceForeground,#6a9955)}.slot.worktree{background:var(--vscode-gitDecoration-modifiedResourceForeground,#e06c75)}.slot.deleted,.slot.conflict{background:var(--vscode-errorForeground,#f85149)}.slot.untracked{background:var(--vscode-gitDecoration-untrackedResourceForeground,#d7ba7d);color:var(--vscode-sideBar-background,#1e1e1e)}.row.dir,.row.file.tree{grid-template-columns:5px minmax(0,1fr);}.tree-line{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;}.tree-indent{display:inline-block;flex:0 0 auto;width:var(--tree-indent,0ch)}.tree-name{overflow:hidden;text-overflow:ellipsis;}.tree-arrow{color:var(--vscode-descriptionForeground);}.status-dashboard{padding:7px 9px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}.lg-logo{font-family:var(--vscode-editor-font-family);font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--vscode-foreground);line-height:1.05}.lg-sub{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);margin-bottom:4px}.lg-link{display:flex;align-items:center;gap:5px;min-height:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lg-link span{overflow:hidden;text-overflow:ellipsis}.lg-repo{margin-top:6px;padding-top:6px;border-top:1px solid var(--vscode-sideBarSectionHeader-border);color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.current .path,.current .status{font-weight:700}.danger .status{color:var(--vscode-errorForeground)}.hint{color:var(--vscode-descriptionForeground);font-size:var(--lgvs-meta-size);line-height:1.35;padding:4px 8px 5px;border-top:1px solid var(--vscode-sideBarSectionHeader-border);background:var(--vscode-sideBar-background);}kbd{font-family:var(--vscode-editor-font-family);font-size:10px;color:var(--vscode-keybindingLabel-foreground);background:var(--vscode-keybindingLabel-background);border:1px solid var(--vscode-keybindingLabel-border);border-bottom-color:var(--vscode-keybindingLabel-bottomBorder);border-radius:3px;padding:0 3px;margin-right:2px;}.statusline{color:var(--vscode-descriptionForeground);padding-top:3px;}
       .boom{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--vscode-sideBar-background) 55%,transparent);z-index:5;pointer-events:none;}.bomb{font-size:46px;animation:bomb .45s ease-in forwards}.blast{position:absolute;font-size:76px;opacity:0;animation:blast .5s ease-out .35s forwards}@keyframes bomb{to{transform:scale(.35) rotate(20deg);opacity:0}}@keyframes blast{0%{transform:scale(.2);opacity:0}35%{opacity:1}100%{transform:scale(1.6);opacity:0}}
     </style></head><body tabindex="0" role="listbox" aria-label="${escapeHtml(title)}"${activeRowId ? ` aria-activedescendant="${activeRowId}"` : ''}><div class="root ${this.lazygitGui.wrapLinesInStagingView ? 'wrap-staging' : ''}">${boom}<div class="title">${title}</div><div class="rows">${rows}</div>${footer}</div><script nonce="${nonce}">
-      const vscode=acquireVsCodeApi(); const commitFilesCapability=${commitFilesCapability ? scriptJson(commitFilesCapability) : 'undefined'}; const rawPostMessage=vscode.postMessage.bind(vscode); vscode.postMessage=message=>rawPostMessage(commitFilesCapability?Object.assign({},message,{capability:commitFilesCapability}):message); const panel='${viewPanel}', selectedRowId=${scriptJson(selectedRowId)}; const shouldFocus=${shouldFocus ? 'true' : 'false'}; let keyboardEnabled=${this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode ? 'true' : 'false'}; window.addEventListener('message',event=>{if(event.data&&event.data.type==='keyboardEnabled')keyboardEnabled=!!event.data.enabled;if(event.data&&event.data.type==='focusBody'){document.body.focus();markPanelFocus();}}); function syncPanelSelection(){if(!selectedRowId)return;const active=document.getElementById(selectedRowId);if(!active)return;document.querySelectorAll('.row[aria-selected="true"]').forEach(row=>{row.classList.remove('sel');row.setAttribute('aria-selected','false');const cursor=row.querySelector('.cursor');if(cursor)cursor.textContent=' ';});active.classList.add('sel');active.setAttribute('aria-selected','true');const cursor=active.querySelector('.cursor');if(cursor)cursor.textContent='›';document.body.setAttribute('aria-activedescendant',selectedRowId);} function markPanelFocus(){keyboardEnabled=true;syncPanelSelection();vscode.postMessage({type:'focusArea',area:'panel'});} window.addEventListener('focus',markPanelFocus); document.body.addEventListener('focus',markPanelFocus); setTimeout(()=>{document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'}); if(shouldFocus){ document.body.focus(); markPanelFocus(); }},0);
+      const vscode=acquireVsCodeApi(); let commitFilesCapability=${commitFilesCapability ? scriptJson(commitFilesCapability) : 'undefined'}; const rawPostMessage=vscode.postMessage.bind(vscode); vscode.postMessage=message=>rawPostMessage(commitFilesCapability?Object.assign({},message,{capability:commitFilesCapability}):message); let panel='${panel}', selectedRowId=${scriptJson(selectedRowId)}, customCommandKeys=${scriptJson(customCommandKeys)}; const shouldFocus=${shouldFocus ? 'true' : 'false'}; let keyboardEnabled=${this.focusArea === 'panel' && this.ownsModeStatus && !this.editorHunkMode && !this.editorEditMode ? 'true' : 'false'}; window.addEventListener('message',event=>{if(event.data&&event.data.type==='keyboardEnabled')keyboardEnabled=!!event.data.enabled;if(event.data&&event.data.type==='focusBody'){document.body.focus();markPanelFocus();}if(event.data&&event.data.type==='renderUpdate'){const d=event.data;panel=d.panel;selectedRowId=d.selectedRowId||'';commitFilesCapability=d.commitFilesCapability||undefined;if(Array.isArray(d.customCommandKeys))customCommandKeys=d.customCommandKeys;keyboardEnabled=!!d.keyboardEnabled;document.body.setAttribute('aria-label',d.title||'');const t=document.querySelector('.title');if(t){t.textContent=d.title||'';t.style.display=d.showTitle?'block':'none';}const r=document.querySelector('.root');if(r){r.classList.toggle('wrap-staging',!!d.wrapStaging);const oldB=r.querySelector('.boom');if(oldB)oldB.remove();if(d.boom)r.insertAdjacentHTML('afterbegin',d.boom);}if(typeof d.rows==='string'){const rowsEl=document.querySelector('.rows');if(rowsEl)rowsEl.innerHTML=d.rows;}if(d.activeRowId)syncPanelSelection();else document.body.removeAttribute('aria-activedescendant');document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'});if(d.shouldFocus){document.body.focus();markPanelFocus();}}}); function syncPanelSelection(){if(!selectedRowId)return;const active=document.getElementById(selectedRowId);if(!active)return;document.querySelectorAll('.row[aria-selected="true"]').forEach(row=>{row.classList.remove('sel');row.setAttribute('aria-selected','false');const cursor=row.querySelector('.cursor');if(cursor)cursor.textContent=' ';});active.classList.add('sel');active.setAttribute('aria-selected','true');const cursor=active.querySelector('.cursor');if(cursor)cursor.textContent='›';document.body.setAttribute('aria-activedescendant',selectedRowId);} function markPanelFocus(){keyboardEnabled=true;syncPanelSelection();vscode.postMessage({type:'focusArea',area:'panel'});} window.addEventListener('focus',markPanelFocus); document.body.addEventListener('focus',markPanelFocus); setTimeout(()=>{document.querySelector('.row.sel')?.scrollIntoView({block:'nearest'}); if(shouldFocus){ document.body.focus(); markPanelFocus(); }},0);
       const keymap=${scriptJson(this.lazygitKeymap)};
       const blockNavigation=${scriptJson(panelBlockNavigationBindings(this.lazygitKeymap.universal))};
       const panels={1:'status',2:'files',3:'branches',4:'commits',5:'stash',6:'conflicts',7:'tags',8:'remotes'};
@@ -1661,33 +1636,16 @@ class LazyGitVSController {
       window.addEventListener('keydown',e=>{ if(!keyboardEnabled)return; if((e.ctrlKey||e.metaKey)&&e.shiftKey&&String(e.key).toLowerCase()==='p'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} if(e.key==='F1'){e.preventDefault();vscode.postMessage({type:'commandPalette'});return;} const u=keymap.universal, f=keymap.files, m=keymap.main; const jump=Array.isArray(u.jumpToBlock)?u.jumpToBlock:[]; const jumpIndex=jump.indexOf(e.key); const jumpPanel = jumpIndex>=0 ? panels[String(jumpIndex+1)] : panels[e.key]; if(jumpPanel){e.preventDefault();vscode.postMessage({type:'switchPanel',panel:jumpPanel});return;}
         if(e.key==='?'){e.preventDefault();vscode.postMessage({type:'helpMenu'});return;} if(panel!=='conflicts'&&hit(e,u.undo)){e.preventDefault();vscode.postMessage({type:'dogfoodBoundary',event:'reflogUndo',key:norm(e)});vscode.postMessage({type:'reflogUndo'});return;} if(panel!=='conflicts'&&hit(e,u.redo)){e.preventDefault();vscode.postMessage({type:'reflogRedo'});return;} if(hit(e,u.focusMainView)){e.preventDefault();vscode.postMessage({type:'focusMainView'});return;} if(e.shiftKey&&e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:1});return;} if(e.shiftKey&&e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'rangeMove',delta:-1});return;} if(e.key==='ArrowDown'){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(e.key==='ArrowUp'){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;} if(hit(e,u.prevPage)){e.preventDefault();vscode.postMessage({type:'move',delta:-10});return;} if(hit(e,u.nextPage)){e.preventDefault();vscode.postMessage({type:'move',delta:10});return;} if(hit(e,u.gotoTop,u.gotoTopAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'top'});return;} if(hit(e,u.gotoBottom,u.gotoBottomAlt)){e.preventDefault();vscode.postMessage({type:'moveTo',position:'bottom'});return;} if(hit(e,u.toggleRangeSelect)){e.preventDefault();vscode.postMessage({type:'rangeToggle'});return;} if(hit(e,u.startSearch)){e.preventDefault();vscode.postMessage({type:'search'});return;} if(panel==='files'&&hit(e,f.openStatusFilter)){e.preventDefault();vscode.postMessage({type:'statusFilter'});return;} if(panel==='files'&&hit(e,f.toggleTreeView)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.collapseAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='files'&&hit(e,f.expandAll)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(hit(e,u.nextItem,u.nextItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:1});return;} if(hit(e,u.prevItem,u.prevItemAlt)){e.preventDefault();vscode.postMessage({type:'move',delta:-1});return;}
         if(hit(e,u.createRebaseOptionsMenu)){e.preventDefault();vscode.postMessage({type:'operationOptions'});return;} if(hit(e,u.diffingMenu,u.diffingMenuAlt)){e.preventDefault();vscode.postMessage({type:'diffingMenu'});return;} if(hit(e,blockNavigation.next)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:1});return;} if(hit(e,blockNavigation.previous)){e.preventDefault();vscode.postMessage({type:'moveBlock',delta:-1});return;}
-        const c=keymap.commits, cf=keymap.commitFiles; if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyCommitFileInfo'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove)){e.preventDefault();vscode.postMessage({type:'discardCommitFile'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,cf.checkoutCommitFile)){e.preventDefault();vscode.postMessage({type:'checkoutCommitFile'});return;} if(panel==='commits'&&!${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove,c.squashDown,c.squashAboveCommits,c.markCommitAsFixup,c.moveDownCommit,c.moveUpCommit,c.checkoutCommit,c.copyCommitAttributeToClipboard,c.newBranch,c.renameCommit,c.amendToCommit,u.edit,c.createFixupCommit,c.cherryPickCopy,c.pasteCommits,c.resetCherryPick,c.revertCommit,c.createTag,c.tagCommit,c.viewBisectOptions,c.viewResetOptions,c.openInBrowser,c.openLogMenu)){e.preventDefault();vscode.postMessage({type:'commitAction',key:norm(e)});return;} if(panel==='files'&&hit(e,c.viewResetOptions)){e.preventDefault();vscode.postMessage({type:'resetToUpstreamMenu'});return;}
-        const b=keymap.branches, st=keymap.stash; if(panel==='status'&&['o','e','a','A','u','<enter>'].includes(norm(e))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='hunks'&&hit(e,u.select,u.togglePanel,u.remove,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='branches'&&hit(e,u.select,u.new,u.remove,b.checkoutBranchByName,b.checkoutPreviousBranch,b.renameBranch,b.mergeIntoCurrentBranch,b.rebaseBranch,b.forceCheckoutBranch,b.setUpstream,b.fastForward,b.createTag,b.sortOrder)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='stash'&&hit(e,u.goInto,st.apply,st.popStash,st.newBranch,st.renameStash,u.remove)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='tags'&&hit(e,u.select,u.new,u.remove,b.createTag,b.pushTag)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='remotes'&&hit(e,u.new,u.edit,u.remove,b.fetchRemote,b.addForkRemote)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='conflicts'&&(hit(e,u.goInto,u.openFile)||['1','2','b','m'].includes(norm(e)))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;}
+        const c=keymap.commits, cf=keymap.commitFiles; if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyCommitFileInfo'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove)){e.preventDefault();vscode.postMessage({type:'discardCommitFile'});return;} if(panel==='commits'&&${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,cf.checkoutCommitFile)){e.preventDefault();vscode.postMessage({type:'checkoutCommitFile'});return;} if(panel==='commits'&&!${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,u.remove,c.squashDown,c.squashAboveCommits,c.markCommitAsFixup,c.moveDownCommit,c.moveUpCommit,c.checkoutCommit,c.copyCommitAttributeToClipboard,c.newBranch,c.renameCommit,c.amendToCommit,u.edit,c.createFixupCommit,c.cherryPickCopy,c.pasteCommits,c.resetCherryPick,c.revertCommit,c.createTag,c.tagCommit,c.viewBisectOptions,c.viewResetOptions,c.openInBrowser,c.openLogMenu)){e.preventDefault();vscode.postMessage({type:'commitAction',key:norm(e)});return;} if(panel==='commits'&&!${this.commitFilesController.commit ? 'true' : 'false'}&&hit(e,'+')){e.preventDefault();vscode.postMessage({type:'commitAction',key:'+'});return;} if(panel==='files'&&hit(e,c.viewResetOptions)){e.preventDefault();vscode.postMessage({type:'resetToUpstreamMenu'});return;}
+        const b=keymap.branches, st=keymap.stash; if(panel==='status'&&['o','e','a','A','u','<enter>'].includes(norm(e))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='hunks'&&hit(e,u.select,u.togglePanel,u.remove,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='branches'&&hit(e,u.select,u.new,u.remove,b.checkoutBranchByName,b.checkoutPreviousBranch,b.renameBranch,b.mergeIntoCurrentBranch,b.rebaseBranch,b.forceCheckoutBranch,b.setUpstream,b.fastForward,b.createTag,b.sortOrder)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='stash'&&hit(e,u.goInto,st.apply,st.popStash,st.newBranch,st.renameStash,u.remove)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='tags'&&hit(e,u.select,u.new,u.remove,b.createTag,b.pushTag)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='remotes'&&hit(e,u.select,u.new,u.edit,u.remove,b.fetchRemote,b.addForkRemote)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} if(panel==='conflicts'&&(hit(e,u.goInto,u.openFile)||['1','2','b','m'].includes(norm(e)))){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;}
         if(hit(e,u.select)){e.preventDefault();vscode.postMessage({type:'toggle'});return;} if(panel==='status'&&hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'repoMenu'});return;} if(hit(e,u.goInto)){e.preventDefault();vscode.postMessage({type:'enter'});return;} if(hit(e,u.openFile)){e.preventDefault();vscode.postMessage({type:'openFile'});return;} if(hit(e,u.edit)){e.preventDefault();vscode.postMessage({type:'editFile'});return;} if(panel==='files'&&hit(e,f.copyFileInfoToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.copyPath,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyPath'});return;} if(panel!=='files'&&hit(e,u.copyToClipboard)){e.preventDefault();vscode.postMessage({type:'copyInfo'});return;} if(panel==='files'&&hit(e,f.ignoreFile)){e.preventDefault();vscode.postMessage({type:'ignoreMenu'});return;} if(panel==='files'&&hit(e,f.fetch)){e.preventDefault();vscode.postMessage({type:'fetch'});return;}
         if(panel==='files'&&hit(e,f.toggleStagedAll)){e.preventDefault();vscode.postMessage({type:'stageAll'});return;} if(panel==='files'&&hit(e,f.commitChangesWithoutHook)){e.preventDefault();vscode.postMessage({type:'commitNoVerify'});return;} if(panel==='files'&&hit(e,f.amendLastCommit)){e.preventDefault();vscode.postMessage({type:'amendLastCommit'});return;} if(panel==='files'&&hit(e,f.commitChangesWithEditor)){e.preventDefault();vscode.postMessage({type:'commitWithEditor'});return;} if((panel==='files'||panel==='status')&&hit(e,f.commitChanges)){e.preventDefault();vscode.postMessage({type:'commit'});return;} if(hit(e,u.pushFiles,u.push)){e.preventDefault();vscode.postMessage({type:'push'});return;} if(hit(e,u.pullFiles,u.pull)){e.preventDefault();vscode.postMessage({type:'pull'});return;}
         if((panel==='files'||panel==='status')&&hit(e,f.stashAllChanges)){e.preventDefault();vscode.postMessage({type:'stashAll'});return;} if((panel==='files'||panel==='status')&&hit(e,f.viewStashOptions)){e.preventDefault();vscode.postMessage({type:'stashMenu'});return;} if(hit(e,u.remove)){e.preventDefault();vscode.postMessage({type:'discardMenu'});return;} if((panel==='files'||panel==='status')&&hit(e,f.viewResetOptions)){e.preventDefault();vscode.postMessage({type:'resetMenu'});return;}
-        if(hit(e,u.togglePanel)){e.preventDefault();vscode.postMessage({type:'togglePanel'});return;} if(hit(e,u.return)){e.preventDefault();vscode.postMessage({type:'back'});return;} if(e.key==='Backspace'){e.preventDefault();vscode.postMessage({type:'clearFilter'});return;} if(hit(e,u.refresh,f.refreshFiles)){e.preventDefault();vscode.postMessage({type:'refresh'});return;} if(hit(e,u.quit)){e.preventDefault();vscode.postMessage({type:'close'});return;} if(panel==='hunks'&&hit(e,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'toggleHunkSelection'});return;} });
+        if(hit(e,u.togglePanel)){e.preventDefault();vscode.postMessage({type:'togglePanel'});return;} if(hit(e,u.return)){e.preventDefault();vscode.postMessage({type:'back'});return;} if(e.key==='Backspace'){e.preventDefault();vscode.postMessage({type:'clearFilter'});return;} if(hit(e,u.refresh,f.refreshFiles)){e.preventDefault();vscode.postMessage({type:'refresh'});return;} if(hit(e,u.quit)){e.preventDefault();vscode.postMessage({type:'close'});return;} if(panel==='hunks'&&hit(e,m.toggleSelectHunk)){e.preventDefault();vscode.postMessage({type:'toggleHunkSelection'});return;} if(customCommandKeys.length&&hit(e,customCommandKeys)){e.preventDefault();vscode.postMessage({type:'panelAction',key:norm(e)});return;} });
+      vscode.postMessage({type:'webviewReady'});
     </script></body></html>`; } catch { this.views.delete(viewPanel); }
   }
-  private title(panel: Panel): string { if (panel === 'hunks') return `${this.hunkSide === 'staged' ? 'Staged' : 'Unstaged'} changes · ${escapeHtml(this.files[this.selected]?.path ?? '')}`; if (panel === 'commits' && this.commitFilesController.commit) return `Commit files · ${this.commitFilesController.commit.hash}`; if (panel === 'stash' && this.stashFilesFor) return `Stash files · ${this.stashFilesFor.ref}`; return ({ status: 'Status', files: 'Files', branches: 'Branches', commits: 'Commits', stash: 'Stash', conflicts: 'Conflicts', tags: 'Tags', remotes: 'Remotes', hunks: 'Hunks' } as Record<Panel,string>)[panel]; }
-  private help(panel: Panel): string {
-    const u = this.lazygitKeymap.universal, f = this.lazygitKeymap.files, m = this.lazygitKeymap.main, c = this.lazygitKeymap.commits;
-    const kb = (value: string | string[] | undefined) => `<kbd>${escapeHtml(Array.isArray(value) ? value.join('/') : String(value ?? ''))}</kbd>`;
-    const common = `${this.lazygitGui.showPanelJumps ? `${kb(u.jumpToBlock)} views · ` : ''}${kb([String(u.prevItemAlt), String(u.nextItemAlt)])} move · ${kb(String(u.startSearch))} search · ${kb(String(u.goInto))} action · ${kb([String(u.refresh), String(f.refreshFiles)])} refresh<br>`;
-    if (panel === 'status') return common + `${kb(String(u.goInto))} files · ${kb(String(u.pushFiles ?? u.push))}/${kb(String(u.pullFiles ?? u.pull))} push/pull · ${kb(String(f.stashAllChanges))} stash · ${kb(String(f.viewResetOptions))} nuke`;
-    if (panel === 'hunks') return common + `${kb(String(u.select))} stage/unstage · ${kb(String(u.remove))} discard/unstage · ${kb([String(u.prevBlockAlt), String(u.nextBlockAlt)])} hunk/line · ${kb(String(u.togglePanel))} staged/unstaged · ${kb(String(m.toggleSelectHunk))} line/hunk`;
-    if (panel === 'files') return common + `${kb(String(u.select))} stage · ${kb(String(u.goInto))} hunks · ${kb(String(f.openStatusFilter))} filter · ${kb(String(f.ignoreFile))} ignore · ${kb(String(f.fetch))} fetch · ${kb(String(f.commitChanges))} commit · ${kb(String(u.remove))}/${kb(String(c.viewResetOptions))}/${kb(String(f.viewResetOptions))} discard/upstream/nuke · ${kb(String(f.toggleStagedAll))} all`;
-    if (panel === 'branches') return `${this.lazygitGui.showPanelJumps ? `${kb(u.jumpToBlock)} views · ` : ''}${kb([String(u.prevItemAlt), String(u.nextItemAlt)])} move · ${kb(String(u.startSearch))} search · ${kb(String(u.focusMainView))} focus log · ${kb([String(u.refresh), String(f.refreshFiles)])} refresh<br>${kb(String(u.select))} checkout · ${kb(String(u.pushFiles ?? u.push))}/${kb(String(u.pullFiles ?? u.pull))} push/pull`;
-    if (panel === 'tags') return common + `${kb(String(u.select))} checkout · ${kb(String(u.new))} branch · ${kb(String(this.lazygitKeymap.branches.createTag))} create · ${kb(String(this.lazygitKeymap.branches.pushTag))} push`;
-    if (panel === 'remotes') return common + `${kb(String(this.lazygitKeymap.branches.fetchRemote))} fetch · ${kb(String(u.new))} add · ${kb(String(u.edit))} edit URL · ${kb(String(u.remove))} remove`;
-    if (panel === 'commits') {
-      const c = this.lazygitKeymap.commits, cf = this.lazygitKeymap.commitFiles;
-      if (this.commitFilesController.commit) return common + `${kb(String(f.copyFileInfoToClipboard))} copy menu · ${kb(String(cf.checkoutCommitFile))} checkout · ${kb(String(u.remove))} discard from commit · ${kb(String(u.goInto))} open/toggle`;
-      return common + `${kb(String(u.edit))} edit · ${kb(String(u.remove))} drop · ${kb(String(c.squashDown))} squash · ${kb(String(c.squashAboveCommits))} apply fixups · ${kb(String(c.markCommitAsFixup))} fixup · ${kb(String(c.moveDownCommit))}/${kb(String(c.moveUpCommit))} move · ${kb(String(u.goInto))} files · ${kb(String(c.checkoutCommit))} checkout · ${kb(String(c.copyCommitAttributeToClipboard ?? u.copyToClipboard))} copy · ${kb(String(c.viewBisectOptions))} bisect · ${kb(String(c.viewResetOptions))} reset · ${kb(String(c.revertCommit))}/${kb(String(c.createTag ?? c.tagCommit))} revert/tag`;
-    }
-    if (panel === 'stash') return common + `${kb(String(u.goInto))} apply/pop/drop/show · ${kb(String(f.stashAllChanges))} create stash`;
-    return common + `${kb([String(u.goInto), String(u.openFile)])} open conflict · resolve with VS Code`;
-  }
+  private title(panel: Panel): string { if (panel === 'hunks') return `${this.hunkSide === 'staged' ? 'Staged' : 'Unstaged'} changes · ${escapeHtml(this.files[this.selected]?.path ?? '')}`; if (panel === 'commits' && this.commitFilesController.commit) return `Commit files · ${this.commitFilesController.commit.hash}`; if (panel === 'commits' && this.commitListForTag) return `Commits · ${escapeHtml(this.commitListForTag.name)}`; if (panel === 'remotes' && this.remoteBranchesFor) return `Remote branches · ${escapeHtml(this.remoteBranchesFor.name)}`; if (panel === 'stash' && this.stashFilesFor) return `Stash files · ${this.stashFilesFor.ref}`; return ({ status: 'Status', files: 'Files', branches: 'Branches', commits: 'Commits', stash: 'Stash', conflicts: 'Conflicts', tags: 'Tags', remotes: 'Remotes', hunks: 'Hunks' } as Record<Panel,string>)[panel]; }
   private fileTreeLabel(row: FileTreeRow): string { return row.label; }
   private virtualRows<T>(items: readonly T[], activeIndex: number, render: (item: T, index: number) => string): string {
     const windowSize = 240;
@@ -1710,9 +1668,12 @@ class LazyGitVSController {
         : '<div class="empty">No files for current filter.</div>';
     }
     if (panel === 'hunks') return this.renderHunks(active);
-    if (panel === 'branches') { const branches = this.filteredBranches(); return branches.length ? branches.map((b,i)=>branchRow(active && i===this.branchSelected, b, i)).join('') : '<div class="empty">No branches.</div>'; }
-    if (panel === 'tags') { const tags = this.filteredTags(); return tags.length ? tags.map((t,i)=>row(active && i===this.tagSelected, 'tag', 'T', t.name, t.date || t.subject, i)).join('') : '<div class="empty">No tags. Press T to create one.</div>'; }
-    if (panel === 'remotes') { const remotes = this.filteredRemotes(); return remotes.length ? remotes.map((r,i)=>row(active && i===this.remoteSelected, 'remote', 'R', r.name, r.fetchUrl || r.pushUrl, i)).join('') : '<div class="empty">No remotes. Press n to add one.</div>'; }
+    if (panel === 'branches') { const branches = this.filteredBranches(); return branches.length ? this.virtualRows(branches, this.branchSelected, (b,i)=>branchRow(active && i===this.branchSelected, b, i)) : '<div class="empty">No branches.</div>'; }
+    if (panel === 'tags') { const tags = this.filteredTags(); return tags.length ? this.virtualRows(tags, this.tagSelected, (t,i)=>row(active && i===this.tagSelected, 'tag', 'T', t.name, t.date || t.subject, i)) : '<div class="empty">No tags. Press T to create one.</div>'; }
+    if (panel === 'remotes') {
+      if (this.remoteBranchesFor) { const remoteBranches = this.filteredRemoteBranches(); return remoteBranches.length ? this.virtualRows(remoteBranches, this.remoteBranchSelected, (b,i)=>branchRow(active && i===this.remoteBranchSelected, b, i)) : '<div class="empty">No branches for this remote. Press f to fetch.</div>'; }
+      const remotes = this.filteredRemotes(); return remotes.length ? this.virtualRows(remotes, this.remoteSelected, (r,i)=>row(active && i===this.remoteSelected, 'remote', 'R', r.name, r.fetchUrl || r.pushUrl, i)) : '<div class="empty">No remotes. Press n to add one.</div>';
+    }
     if (panel === 'commits') {
       if (this.commitFilesController.commit) {
         const commitFileRows = this.commitFilesController.rows(this.lazygitGui);
@@ -1723,13 +1684,13 @@ class LazyGitVSController {
             : fileRow(active && i===this.commitFilesController.selected, statusClass(r.file), r.file, this.fileTreeLabel(r), i))
           : '<div class="empty">No files in commit.</div>';
       }
-      const commits = this.filteredCommits(); return commits.length ? commits.map((c,i)=>commitRow(active && i===this.commitSelected, c, i, `${this.isCommitRangeSelected(i) ? 'range ' : ''}${this.isVisibleCopiedCommit(c) ? 'copied' : ''}`.trim())).join('') : '<div class="empty">No commits.</div>';
+      const commits = this.filteredCommits(); return commits.length ? this.virtualRows(commits, this.commitSelected, (c,i)=>commitRow(active && i===this.commitSelected, c, i, `${this.isCommitRangeSelected(i) ? 'range ' : ''}${this.isVisibleCopiedCommit(c) ? 'copied' : ''}`.trim())) : '<div class="empty">No commits.</div>';
     }
     if (panel === 'stash') {
-      if (this.stashFilesFor) return this.stashFileItems.length ? this.stashFileItems.map((f,i)=>row(active && i===this.stashFileSelected, '', f.status, f.path, this.stashFilesFor!.ref, i)).join('') : '<div class="empty">No files in stash.</div>';
-      const stashes = this.filteredStashes(); return stashes.length ? stashes.map((s,i)=>row(active && i===this.stashSelected, '', s.ref, s.message, '', i)).join('') : '<div class="empty">No stashes. Press s to create one.</div>';
+      if (this.stashFilesFor) return this.stashFileItems.length ? this.virtualRows(this.stashFileItems, this.stashFileSelected, (f,i)=>row(active && i===this.stashFileSelected, '', f.status, f.path, this.stashFilesFor!.ref, i)) : '<div class="empty">No files in stash.</div>';
+      const stashes = this.filteredStashes(); return stashes.length ? this.virtualRows(stashes, this.stashSelected, (s,i)=>row(active && i===this.stashSelected, '', s.ref, s.message, '', i)) : '<div class="empty">No stashes. Press s to create one.</div>';
     }
-    const conflicts = this.filteredConflicts(); return conflicts.length ? conflicts.map((f,i)=>row(active && i===this.conflictSelected, 'danger', f.xy, f.path, '', i)).join('') : '<div class="empty">No conflicts.</div>';
+    const conflicts = this.filteredConflicts(); return conflicts.length ? this.virtualRows(conflicts, this.conflictSelected, (f,i)=>row(active && i===this.conflictSelected, 'danger', f.xy, f.path, '', i)) : '<div class="empty">No conflicts.</div>';
   }
   private renderHunks(active: boolean): string {
     const f = this.currentFile(); if (!f) return '<div class="empty">No file selected.</div>'; if (f.untracked) return '<div class="empty">Untracked file. Back to Files and space stages whole file.</div>';
@@ -1762,6 +1723,7 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(EMPTY_PREVIEW_SCHEME, new EmptyProvider()));
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(VIRTUAL_PREVIEW_SCHEME, virtualPreviewProvider));
   const app = new LazyGitVSController(context);
+  context.subscriptions.push(app);
   for (const panel of PANEL_ORDER) context.subscriptions.push(vscode.window.registerWebviewViewProvider(VIEW_IDS[panel], new PanelViewProvider(app, panel), { webviewOptions: { retainContextWhenHidden: true } }));
   context.subscriptions.push(vscode.commands.registerCommand('lazygitvs.changedFiles', showChangedFilesQuickPick));
   context.subscriptions.push(vscode.commands.registerCommand('lazygitvs.enterSelected', () => app.enterSelected()));

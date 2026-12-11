@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { cloneGitConfig } from './lazygitConfig';
+import { splitCommandWords } from './customCommands';
 import { git, workspaceRoot, type ChangedFile, type Commit, type CommitFile, type ConflictFile, type LazyGitGitRuntimeConfig, type Stash, type StashFile } from './gitService';
 import { gitDiffConfigArgs } from './gitActions';
 import { EMPTY_PREVIEW_SCHEME, VIRTUAL_PREVIEW_SCHEME } from './previewDocuments';
@@ -9,28 +10,11 @@ import { commitPatchPreviewHtml } from './richPreview';
 import { PreviewRequestGate } from './previewRequestGate';
 import { LatestWinsAsyncGate } from './previewRequestGate';
 
-function shellWords(command: string): string[] {
-  const words: string[] = [];
-  let current = '';
-  let quote: 'single' | 'double' | undefined;
-  for (let i = 0; i < command.length; i++) {
-    const ch = command[i];
-    if (quote === 'single') { if (ch === "'") quote = undefined; else current += ch; continue; }
-    if (quote === 'double') { if (ch === '"') quote = undefined; else if (ch === '\\' && i + 1 < command.length) current += command[++i]; else current += ch; continue; }
-    if (ch === "'") { quote = 'single'; continue; }
-    if (ch === '"') { quote = 'double'; continue; }
-    if (/\s/.test(ch)) { if (current) { words.push(current); current = ''; } continue; }
-    if (ch === '\\' && i + 1 < command.length) current += command[++i]; else current += ch;
-  }
-  if (current) words.push(current);
-  return words;
-}
-
 export function branchLogArgs(gitConfig: LazyGitGitRuntimeConfig, branchName: string): string[] {
   const template = typeof gitConfig.branchLogCmd === 'string' && gitConfig.branchLogCmd.trim()
     ? gitConfig.branchLogCmd
     : cloneGitConfig().branchLogCmd;
-  const argv = shellWords(template.replace(/{{\s*branchName\s*}}/g, branchName));
+  const argv = splitCommandWords(template.replace(/{{\s*branchName\s*}}/g, branchName)) ?? [];
   return argv[0] === 'git' ? argv.slice(1) : argv;
 }
 

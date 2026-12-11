@@ -1,4 +1,14 @@
 import * as cp from 'child_process';
+import {
+  commitRebaseEnv,
+  isCommitReachableFromHead,
+  isGpgSigningEnabled,
+  isWorkingTreeDirty,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+  runCommitGit,
+} from './commitGitHelpers';
 import { runSelectedCommitRebase } from './commitRebaseTodo';
 import { assertValidCommitFileCheckoutPath, type CommitFileContextCheck, type CommitFileTreeRow } from './commitFileCheckout';
 import { detectGitOperationState } from './gitOperationState';
@@ -7,7 +17,6 @@ import type { CommitFile } from './gitService';
 export const COMMIT_FILE_DISCARD_TITLE = 'Discard file changes';
 export const COMMIT_FILE_DISCARD_PROMPT = 'Are you sure you want to discard changes to the selected file(s) from this commit?\n\nThis action will start a rebase, reverting these file changes. Be aware that if subsequent commits depend on these changes, you may need to resolve conflicts.';
 
-type GitFailure = Error & { code?: number | string };
 export type CommitFileDiscardBlockReason = 'not-local-commits' | 'multiple-commits' | 'empty-selection' | 'invalid-selection' | 'invalid-path' | 'unsupported-entry' | 'active-operation' | 'dirty-worktree' | 'gpg-signing' | 'detached-head' | 'unreachable' | 'merge-commit' | 'drift';
 export type CommitFileDiscardOutcome =
   | { kind: 'success'; paths: string[] }
@@ -41,22 +50,6 @@ async function contextCurrent(input: CommitFileDiscardInput): Promise<boolean> {
   return !input.isContextCurrent || await input.isContextCurrent();
 }
 
-function runGit(cwd: string, args: string[], env: NodeJS.ProcessEnv = process.env): Promise<string> {
-  return new Promise((resolve, reject) => {
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env }, (error, stdout, stderr) => {
-      if (error) {
-        const failure = new Error((stderr || stdout || error.message).trim()) as GitFailure;
-        failure.code = error.code ?? undefined;
-        reject(failure);
-      } else resolve(String(stdout ?? ''));
-    });
-  });
-}
-
-function rebaseEnv(): NodeJS.ProcessEnv {
-  return { ...process.env, GIT_EDITOR: 'true', LANG: 'C', LC_ALL: 'C', LC_MESSAGES: 'C' };
-}
-
 function rowPath(row: CommitFileTreeRow | undefined): string | undefined {
   return row?.kind === 'dir' ? row.path : row?.file.path;
 }
@@ -88,36 +81,8 @@ function selectedFiles(input: CommitFileDiscardInput): { paths: string[]; files:
   return { paths, files };
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const ref = (await runGit(cwd, ['symbolic-ref', '--quiet', 'HEAD'])).trim();
-    return ref.startsWith('refs/heads/') ? ref.slice(11) : undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function isAncestor(cwd: string, ancestor: string): Promise<boolean> {
-  try {
-    await runGit(cwd, ['merge-base', '--is-ancestor', ancestor, 'HEAD']);
-    return true;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
-async function gpgSigningEnabled(cwd: string): Promise<boolean> {
-  try { return (await runGit(cwd, ['config', '--bool', '--get', 'commit.gpgSign'])).trim() === 'true'; }
-  catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
 async function treeEntryMode(cwd: string, ref: string, filePath: string): Promise<string | undefined> {
-  const entries = (await runGit(cwd, ['ls-tree', '-z', ref, '--', filePath])).split('\0').filter(Boolean);
+  const entries = (await runCommitGit(cwd, ['ls-tree', '-z', ref, '--', filePath])).split('\0').filter(Boolean);
   if (!entries.length) return undefined;
   if (entries.length !== 1) throw new Error(`LazyGitVS: expected one tree entry for ${filePath}.`);
   const separator = entries[0].indexOf('\t');
@@ -128,7 +93,7 @@ async function treeEntryMode(cwd: string, ref: string, filePath: string): Promis
 }
 
 async function pathChangedByCommit(cwd: string, hash: string, filePath: string): Promise<boolean> {
-  return (await runGit(cwd, ['diff-tree', '--root', '--no-commit-id', '--name-only', '-z', '-r', hash, '--', filePath])).split('\0').includes(filePath);
+  return (await runCommitGit(cwd, ['diff-tree', '--root', '--no-commit-id', '--name-only', '-z', '-r', hash, '--', filePath])).split('\0').includes(filePath);
 }
 
 function ordinaryMode(mode: string | undefined): boolean {
@@ -141,15 +106,14 @@ async function preflight(input: CommitFileDiscardInput): Promise<Preflight> {
   if (typeof input.commitHash !== 'string' || !/^[0-9a-f]{4,64}$/i.test(input.commitHash)) return blocked('invalid-selection', 'LazyGitVS: Commit-files discard requires a captured commit hash.');
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot discard Commit-files changes while ${operation.label}. Resolve it from Status first.`);
-  const status = await runGit(input.repoPath, ['status', '--porcelain=v1', '--untracked-files=all']);
-  if (status.trim()) return blocked('dirty-worktree', 'LazyGitVS: Commit-files discard requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
-  if (await gpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Commit-files discard is disabled while commit.gpgSign is true.');
-  const branch = await currentBranch(input.repoPath);
+  if (await isWorkingTreeDirty(input.repoPath)) return blocked('dirty-worktree', 'LazyGitVS: Commit-files discard requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
+  if (await isGpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Commit-files discard is disabled while commit.gpgSign is true.');
+  const branch = await readCurrentAttachedBranch(input.repoPath);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Commit-files discard requires an attached HEAD on the current local branch.');
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
-  const hash = (await runGit(input.repoPath, ['rev-parse', '--verify', `${input.commitHash}^{commit}`])).trim();
-  if (!await isAncestor(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${input.commitHash} is no longer reachable from HEAD.`);
-  const parents = (await runGit(input.repoPath, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD');
+  const hash = await resolveVerifiedCommit(input.repoPath, input.commitHash);
+  if (!await isCommitReachableFromHead(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${input.commitHash} is no longer reachable from HEAD.`);
+  const parents = await readCommitParents(input.repoPath, hash);
   if (parents.length > 2) return blocked('merge-commit', 'LazyGitVS: Commit-files discard currently supports ordinary non-merge commits only.');
   const parent = parents[1];
   const paths: PreparedPath[] = [];
@@ -199,15 +163,16 @@ export async function discardCommitFileChanges(input: CommitFileDiscardInput): P
     await mutation;
     const operation = detectGitOperationState(input.repoPath);
     if (operation?.kind !== 'rebase') throw new Error('LazyGitVS: interactive rebase did not stop at the selected commit.');
-    const stoppedHead = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+    const stoppedHead = await resolveVerifiedCommit(input.repoPath, 'HEAD');
     if (stoppedHead !== initial.hash) throw new Error('LazyGitVS: interactive rebase stopped at an unexpected commit; no file changes were applied.');
+    const env = commitRebaseEnv();
     for (const { path: filePath } of initial.paths) {
       const previousExists = initial.parent ? !!await treeEntryMode(input.repoPath, 'HEAD^', filePath) : false;
-      if (previousExists) await runGit(input.repoPath, ['checkout', 'HEAD^', '--', filePath], rebaseEnv());
-      else await runGit(input.repoPath, ['rm', '--ignore-unmatch', '--', filePath], rebaseEnv());
+      if (previousExists) await runCommitGit(input.repoPath, ['checkout', 'HEAD^', '--', filePath], env);
+      else await runCommitGit(input.repoPath, ['rm', '--ignore-unmatch', '--', filePath], env);
     }
-    await runGit(input.repoPath, ['commit', '--amend', '--no-edit', '--allow-empty', '--allow-empty-message'], rebaseEnv());
-    await runGit(input.repoPath, ['rebase', '--continue'], rebaseEnv());
+    await runCommitGit(input.repoPath, ['commit', '--amend', '--no-edit', '--allow-empty', '--allow-empty-message'], env);
+    await runCommitGit(input.repoPath, ['rebase', '--continue'], env);
     return { kind: 'success', paths: initial.paths.map(path => path.path) };
   } catch (error) {
     const operation = detectGitOperationState(input.repoPath);

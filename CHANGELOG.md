@@ -4,6 +4,15 @@ All notable changes to LazyGitVS will be documented here.
 
 ## Unreleased
 
+## 0.2.0 - Incremental rendering, watcher hygiene, custom commands, and workflow parity
+
+- Replaced repeated full-webview HTML rebuilds with incremental `renderUpdate` DOM updates, `webviewReady` lifecycle synchronization, hidden-panel deferred rendering, and `virtualRows` list windowing across Branches, Tags, Remotes, Commits, Stash, and Conflicts.
+- Filtered the workspace file watcher cleanly through `workspaceRefreshFilter`, simplified `gitOperationState` to a single `resolveGitDir` check per repo/worktree, and fixed the runtime interval subscription leak in `LazyGitVSController`.
+- Added YAML object/list parsing for lazygit `customCommands` (including nested `prompts`) and `git.autoFetch`, wiring context-aware custom commands into webview key dispatch, `?` command catalogs, and Git/terminal execution.
+- Tracked focus/handoff timers centrally so `dispose()` and `resetState()` cancel pending focus work reliably, and removed duplicate full-sidebar renders on HUNK mode exit.
+- Added everyday lazygit workflows: `Tags` `<enter>` commit history drilldown (`Esc` back), `Remotes` `<enter>` remote branch view (`Esc` back, checkout, delete, fetch), `Commits` pagination (`+` Load more commits), and diffing against arbitrary refs (`r` in `Diffing menu`).
+- Extracted shared commit-history Git preflight helpers into `commitGitHelpers`, sped up parity ledger/reconciliation scripts by caching Git tree lookups and artifact JSON reads, expanded coverage gates across pure/helper modules, and added real-Git and mock-webview unit tests.
+
 ## 0.1.104 - Files workflows, commit history actions, and focus polish
 
 - Expanded `2 Files` and Commit-files workflows with lazygit-style upstream reset options, safe commit-file checkout/discard/copy actions, hunk handling, bounded range operations, and a centralized controller that keeps repository, selection, and preview state consistent.

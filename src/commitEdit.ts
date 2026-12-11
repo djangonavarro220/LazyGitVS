@@ -1,5 +1,11 @@
-import * as cp from 'child_process';
 import { commitRangeBounds, type CommitRangeSelection } from './commitCherryPick';
+import {
+  isCommitReachableFromHead,
+  isWorkingTreeDirty,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+} from './commitGitHelpers';
 import { runSelectedCommitRebase, rewriteSelectedPickTodo } from './commitRebaseTodo';
 import { detectGitOperationState } from './gitOperationState';
 import type { GitMenuItem } from './gitMenus';
@@ -7,7 +13,6 @@ import type { GitMenuItem } from './gitMenus';
 export const EDIT_COMMIT_STATUS = 'Rebasing';
 export const EDIT_STOPPED_STATUS = 'Rebase stopped for commit editing; amend changes, then continue or abort from Status.';
 
-type GitFailure = Error & { code?: number | string };
 export type CommitEditBlockReason = 'branch-view' | 'active-operation' | 'empty-selection' | 'invalid-selection' | 'dirty-worktree' | 'detached-head' | 'unreachable' | 'merge-commit' | 'noncontiguous' | 'drift';
 export type CommitEditOutcome =
   | { kind: 'stopped'; startIndex: number; hashes: string[]; message: string }
@@ -31,18 +36,6 @@ function blocked(reason: CommitEditBlockReason, message: string): Extract<Commit
   return { kind: 'blocked', reason, message };
 }
 
-function runGit(cwd: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    cp.execFile('git', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: process.env }, (error, stdout, stderr) => {
-      if (error) {
-        const failure = new Error((stderr || stdout || error.message).trim()) as GitFailure;
-        failure.code = error.code ?? undefined;
-        reject(failure);
-      } else resolve(String(stdout ?? ''));
-    });
-  });
-}
-
 function selectedVisibleHashes(input: CommitEditInput): { startIndex: number; hashes: string[] } | Extract<CommitEditOutcome, { kind: 'blocked' }> {
   if (!input.isLocalCommits) return blocked('branch-view', 'LazyGitVS: Edit is only available from the attached top-level Local Commits view.');
   const [startIndex, endIndex] = commitRangeBounds(input.range, input.selectedIndex, input.visibleHashes.length);
@@ -52,51 +45,26 @@ function selectedVisibleHashes(input: CommitEditInput): { startIndex: number; ha
   return { startIndex, hashes };
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const ref = (await runGit(cwd, ['symbolic-ref', '--quiet', 'HEAD'])).trim();
-    return ref.startsWith('refs/heads/') ? ref.slice(11) : undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function isAncestor(cwd: string, ancestor: string): Promise<boolean> {
-  try {
-    await runGit(cwd, ['merge-base', '--is-ancestor', ancestor, 'HEAD']);
-    return true;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
-async function commitParents(cwd: string, hash: string): Promise<string[]> {
-  return (await runGit(cwd, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
-}
-
 async function preflight(input: CommitEditInput): Promise<Preflight> {
   const selected = selectedVisibleHashes(input);
   if ('kind' in selected) return selected;
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot edit commits while ${operation.label}. Resolve it from Status first.`);
-  const status = await runGit(input.repoPath, ['status', '--porcelain=v1', '--untracked-files=all']);
-  if (status.trim()) return blocked('dirty-worktree', 'LazyGitVS: Edit requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
-  const branch = await currentBranch(input.repoPath);
+  if (await isWorkingTreeDirty(input.repoPath)) return blocked('dirty-worktree', 'LazyGitVS: Edit requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
+  const branch = await readCurrentAttachedBranch(input.repoPath);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Edit requires an attached HEAD on the current local branch.');
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD');
   const commits: SelectedCommit[] = [];
   for (const todoHash of selected.hashes) {
     let hash: string;
     try {
-      hash = (await runGit(input.repoPath, ['rev-parse', '--verify', `${todoHash}^{commit}`])).trim();
+      hash = await resolveVerifiedCommit(input.repoPath, todoHash);
     } catch {
       return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} no longer resolves to a reachable commit.`);
     }
-    if (!await isAncestor(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
+    if (!await isCommitReachableFromHead(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
     if (commits.some(commit => commit.hash === hash)) return blocked('invalid-selection', 'LazyGitVS: selected commits must resolve to distinct full hashes.');
-    const parents = await commitParents(input.repoPath, hash);
+    const parents = await readCommitParents(input.repoPath, hash);
     if (parents.length > 2) return blocked('merge-commit', 'LazyGitVS: Edit currently supports ordinary non-merge commits only.');
     commits.push({ todoHash, hash, parent: parents[1] });
   }
@@ -133,7 +101,7 @@ export async function editSelectedCommits(input: CommitEditInput): Promise<Commi
     await runSelectedCommitRebase({ repoPath: input.repoPath, hashes, action: 'edit', base: initial.base, useRoot: initial.useRoot, keepEmpty: false, temporaryDirectoryPrefix: 'lazygitvs-edit-' });
     const operation = detectGitOperationState(input.repoPath);
     if (operation?.kind !== 'rebase') throw new Error('LazyGitVS: interactive rebase did not stop at the selected commit.');
-    const stoppedHead = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+    const stoppedHead = await resolveVerifiedCommit(input.repoPath, 'HEAD');
     const oldest = initial.commits[initial.commits.length - 1];
     if (stoppedHead !== oldest.hash) throw new Error('LazyGitVS: interactive rebase stopped at an unexpected commit.');
     return { kind: 'stopped', startIndex: initial.startIndex, hashes, message: EDIT_STOPPED_STATUS };

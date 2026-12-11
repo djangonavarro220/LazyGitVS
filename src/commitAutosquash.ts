@@ -1,5 +1,13 @@
 import * as cp from 'child_process';
 import { type CommitRangeSelection } from './commitCherryPick';
+import {
+  isCommitReachableFromHead,
+  isGpgSigningEnabled,
+  isWorkingTreeDirty,
+  readCommitParents,
+  readCurrentAttachedBranch,
+  resolveVerifiedCommit,
+} from './commitGitHelpers';
 import { detectGitOperationState } from './gitOperationState';
 import type { GitMenuItem } from './gitMenus';
 
@@ -94,35 +102,6 @@ function selectedTodoHash(input: CommitAutosquashInput): string | Extract<Commit
   return hash;
 }
 
-async function currentBranch(cwd: string): Promise<string | undefined> {
-  try {
-    const ref = (await runGit(cwd, ['symbolic-ref', '--quiet', 'HEAD'])).trim();
-    return ref.startsWith('refs/heads/') ? ref.slice(11) : undefined;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return undefined;
-    throw error;
-  }
-}
-
-async function isAncestor(cwd: string, ancestor: string): Promise<boolean> {
-  try {
-    await runGit(cwd, ['merge-base', '--is-ancestor', ancestor, 'HEAD']);
-    return true;
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
-async function gpgSigningEnabled(cwd: string): Promise<boolean> {
-  try {
-    return (await runGit(cwd, ['config', '--bool', '--get', 'commit.gpgSign'])).trim() === 'true';
-  } catch (error) {
-    if ((error as GitFailure).code === 1) return false;
-    throw error;
-  }
-}
-
 async function firstParentHistory(cwd: string): Promise<string[]> {
   const output = (await runGit(cwd, ['rev-list', '--first-parent', 'HEAD'])).trim();
   return output ? output.split(/\r?\n/).filter(Boolean) : [];
@@ -133,20 +112,19 @@ async function preflight(input: CommitAutosquashInput): Promise<Preflight> {
   if (typeof todoHash !== 'string') return todoHash;
   const operation = detectGitOperationState(input.repoPath);
   if (operation) return blocked('active-operation', `LazyGitVS: cannot apply fixup commits while ${operation.label}. Resolve it from Status first.`);
-  const status = await runGit(input.repoPath, ['status', '--porcelain=v1', '--untracked-files=all']);
-  if (status.trim()) return blocked('dirty-worktree', 'LazyGitVS: Apply fixup commits requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
-  if (await gpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Apply fixup commits is disabled while commit.gpgSign is true.');
-  const branch = await currentBranch(input.repoPath);
+  if (await isWorkingTreeDirty(input.repoPath)) return blocked('dirty-worktree', 'LazyGitVS: Apply fixup commits requires a clean working tree including staged, unstaged, and untracked changes; dirty-tree auto-stash is not supported.');
+  if (await isGpgSigningEnabled(input.repoPath)) return blocked('gpg-signing', 'LazyGitVS: Apply fixup commits is disabled while commit.gpgSign is true.');
+  const branch = await readCurrentAttachedBranch(input.repoPath);
   if (!branch) return blocked('detached-head', 'LazyGitVS: Apply fixup commits requires an attached HEAD on the current local branch.');
-  const head = (await runGit(input.repoPath, ['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+  const head = await resolveVerifiedCommit(input.repoPath, 'HEAD');
   let hash: string;
   try {
-    hash = (await runGit(input.repoPath, ['rev-parse', '--verify', `${todoHash}^{commit}`])).trim();
+    hash = await resolveVerifiedCommit(input.repoPath, todoHash);
   } catch {
     return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} no longer resolves to a reachable commit.`);
   }
-  if (!await isAncestor(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
-  const parents = (await runGit(input.repoPath, ['rev-list', '--parents', '-n', '1', hash])).trim().split(/\s+/).filter(Boolean);
+  if (!await isCommitReachableFromHead(input.repoPath, hash)) return blocked('unreachable', `LazyGitVS: selected commit ${todoHash} is no longer reachable from HEAD.`);
+  const parents = await readCommitParents(input.repoPath, hash);
   if (parents.length > 2) return blocked('merge-commit', 'LazyGitVS: Apply fixup commits currently supports ordinary non-merge commits only.');
   const message = await runGit(input.repoPath, ['show', '-s', '--format=%B', hash]);
   const firstParent = await firstParentHistory(input.repoPath);
